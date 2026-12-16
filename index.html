@@ -4,22 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CASQ-it → BabtecQ Ellenőrzési Terv Konverter & Szerkesztő</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-hover: #263349;
-      --input-bg: #0b1120;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --purple: #a855f7;
-      --rose: #f43f5e;
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-hover: #f8fafc;
+      --input-bg: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7e22ce;
+      --purple-soft: #f3e8ff;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,50 +34,66 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 18px;
+      padding: 20px;
     }
 
-    .container { max-width: 1560px; margin: 0 auto; }
+    .container { max-width: 1580px; margin: 0 auto; }
 
     header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
       margin-bottom: 18px;
     }
 
-    h1 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: 1.32rem; font-weight: 700; display: flex; align-items: center; gap: 10px; color: var(--text); }
     h1 span.badge {
       font-size: 0.74rem;
-      background: rgba(56, 189, 248, 0.15);
+      background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 2px 9px;
+      border: 1px solid #bae6fd;
+      padding: 2px 10px;
       border-radius: 999px;
+      font-weight: 600;
     }
 
     .header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .dropzone {
-      border: 2px dashed var(--border);
+      border: 2px dashed #94a3b8;
       background: var(--panel);
       border-radius: 12px;
-      padding: 24px;
+      padding: 26px;
       text-align: center;
       cursor: pointer;
       transition: 0.2s ease;
+      box-shadow: var(--shadow);
       margin-bottom: 18px;
     }
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
+      background: var(--accent-soft);
     }
     .dropzone p { color: var(--muted); font-size: 0.9rem; margin-top: 5px; }
     .dropzone strong { color: var(--accent); }
+
+    .warn-banner {
+      display: none;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
 
     .controls {
       display: flex;
@@ -80,28 +102,31 @@
       align-items: center;
       justify-content: space-between;
       background: var(--panel);
-      padding: 12px 16px;
+      padding: 12px 18px;
       border-radius: 10px;
       border: 1px solid var(--border);
+      box-shadow: var(--shadow);
       margin-bottom: 18px;
     }
 
-    .control-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .control-group { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 
     label.toggle {
       display: flex;
       align-items: center;
       gap: 7px;
       font-size: 0.86rem;
+      font-weight: 500;
       cursor: pointer;
       user-select: none;
+      color: var(--text);
     }
 
     button {
-      background: var(--accent-dark);
-      color: #fff;
+      background: var(--accent);
+      color: #ffffff;
       border: none;
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 7px;
       font-size: 0.85rem;
       font-weight: 600;
@@ -111,37 +136,39 @@
       align-items: center;
       gap: 6px;
     }
-    button:hover { background: var(--accent); color: #0f172a; }
+    button:hover { background: var(--accent-hover); }
     button.secondary {
-      background: transparent;
+      background: #ffffff;
       border: 1px solid var(--border);
       color: var(--text);
     }
-    button.secondary:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     button.danger {
-      background: rgba(244, 63, 94, 0.15);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid #fecdd3;
       padding: 4px 8px;
       font-size: 0.78rem;
     }
-    button.danger:hover { background: var(--rose); color: #fff; }
+    button.danger:hover { background: var(--rose); color: #ffffff; }
 
     .meta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
       margin-bottom: 18px;
     }
     .meta-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
+      border-radius: 9px;
+      padding: 10px 13px;
+      box-shadow: var(--shadow);
     }
     .meta-card .label {
       font-size: 0.72rem;
       color: var(--muted);
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       display: flex;
@@ -151,7 +178,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 4px;
+      margin-top: 5px;
     }
     .meta-card input {
       width: 100%;
@@ -161,22 +188,22 @@
       padding: 5px 8px;
       border-radius: 5px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
-    .meta-card input:focus { outline: none; border-color: var(--accent); }
+    .meta-card input:focus { outline: none; border-color: var(--accent); background: #ffffff; }
 
     .copy-btn {
-      background: rgba(56, 189, 248, 0.14);
+      background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid #bae6fd;
       padding: 4px 7px;
       border-radius: 5px;
       font-size: 0.78rem;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .copy-btn:hover { background: var(--accent); color: #0f172a; }
-    .copy-btn.copied { background: var(--green) !important; color: #052e16 !important; border-color: var(--green) !important; }
+    .copy-btn:hover { background: var(--accent); color: #ffffff; }
+    .copy-btn.copied { background: var(--green) !important; color: #ffffff !important; border-color: var(--green) !important; }
 
     .section {
       background: var(--panel);
@@ -184,51 +211,960 @@
       border-radius: 10px;
       margin-bottom: 20px;
       overflow: hidden;
+      box-shadow: var(--shadow);
     }
     .section-header {
-      padding: 11px 15px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.6);
+      background: #f8fafc;
     }
     .section-title { font-weight: 700; font-size: 0.98rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .pill {
       font-size: 0.73rem;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 6px;
       font-weight: 600;
     }
-    .pill.werth { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
-    .pill.visual { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-    .pill.tester { background: rgba(168, 85, 247, 0.15); color: var(--purple); }
-    .pill.moisture { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .pill.werth { background: var(--accent-soft); color: var(--accent); }
+    .pill.visual { background: var(--green-soft); color: var(--green); }
+    .pill.tester { background: var(--purple-soft); color: var(--purple); }
+    .pill.moisture { background: var(--amber-soft); color: var(--amber); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td {
       padding: 7px 9px;
       text-align: left;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #e2e8f0;
       white-space: nowrap;
       vertical-align: middle;
     }
     th {
       color: var(--muted);
-      font-weight: 600;
-      font-size: 0.74rem;
+      font-weight: 700;
+      font-size: 0.73rem;
       text-transform: uppercase;
-      background: rgba(15, 23, 42, 0.35);
+      background: #f1f5f9;
     }
     tr:hover { background: var(--panel-hover); }
-    tr.done-row { opacity: 0.45; }
+    tr.done-row { opacity: 0.45; background: #f8fafc; }
 
     .cell-flex { display: flex; align-items: center; gap: 4px; }
     .cell-input {
       background: var(--input-bg);
-      border: 1px solid transparent;
+      border: 1px solid #e2e8f0;
       color: var(--text);
-      padding: 4px
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    .cell-input:hover { border-color: #94a3b8; }
+    .cell-input:focus { outline: none; border-color: var(--accent); background: #ffffff; }
+    .w-name { width: 250px; font-weight: 600; }
+    .w-sm { width: 64px; text-align: center; }
+    .w-num { width: 78px; text-align: right; font-family: Consolas, monospace; }
+    .w-mk { width: 92px; font-family: Consolas, monospace; }
+    .w-freq { width: 98px; }
+    .w-dev { width: 150px; }
+
+    select.cell-select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    .tol-alert {
+      display: inline-block;
+      font-size: 0.7rem;
+      background: var(--amber-soft);
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    /* Modal (Sablon & Mapping Szerkesztő) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 840px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .modal h2 { font-size: 1.18rem; margin-bottom: 6px; color: var(--text); }
+    .modal p.sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 16px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); background: #ffffff; }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .raw-box {
+      margin-top: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 1100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CASQ-it → BabtecQ Konverter <span class="badge">Sablon & Mapping Szerkesztő</span></h1>
+    <div class="header-actions">
+      <button class="secondary" id="btnOpenSettings">⚙️ BabtecQ Sablon & Megjelenés</button>
+      <button class="secondary" id="btnAddRow">+ Új tétel hozzáadása</button>
+    </div>
+  </header>
+
+  <div class="warn-banner" id="pdfWarn">
+    ⚠️ A PDF-olvasó könyvtár külső hálózatról nem érhető el (valószínűleg céges tűzfal miatt). A PDF szövegét kimásolva lent az <strong>„Elemzés szövegből”</strong> mezőbe is beillesztheted!
+  </div>
+
+  <div class="dropzone" id="dropzone">
+    <input type="file" id="fileInput" accept=".pdf" hidden />
+    <div style="font-size:1.05rem; font-weight:600;">Húzd ide a CASQ-it-ből nyomtatott PDF ellenőrzési tervet, vagy <strong>kattints a tallózáshoz</strong></div>
+    <p>Minden kiolvasott sor közvetlenül szerkeszthető, átsorolható és a ⚙️ BabtecQ Sablon ablakban testreszabható.</p>
+  </div>
+
+  <div class="controls" id="controls" style="display:none;">
+    <div class="control-group">
+      <label class="toggle">
+        <input type="checkbox" id="filterDuplicates" checked />
+        Ismétlődő szerszámblokkok (WZ2 / 500+) elrejtése
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="commaDecimal" checked />
+        Tizedesvessző (28,150)
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="includeCharNoInName" checked />
+        Sorszám a név előtt (pl. <code>110 Abstand</code>)
+      </label>
+    </div>
+    <div class="control-group">
+      <button class="secondary" id="btnExportCsv">CSV exportálás</button>
+      <button id="btnExportDfd">Q-DAS .DFD generálása</button>
+    </div>
+  </div>
+
+  <div class="meta-grid" id="metaGrid" style="display:none;"></div>
+  <div id="output"></div>
+
+  <details class="raw-box" id="rawBox">
+    <summary style="cursor:pointer; font-weight:600; color:var(--muted);">PDF nyers szöveg / szöveges beillesztés és újraelemzés</summary>
+    <textarea id="rawText" placeholder="Ha a PDF-et megnyitod és Ctrl+A / Ctrl+C-vel kimásolod belőle a szöveget, ide is beillesztheted..."></textarea>
+    <div style="margin-top:8px;">
+      <button class="secondary" id="btnReparse">Elemzés a szövegből</button>
+    </div>
+  </details>
+</div>
+
+<!-- Sablon & Mapping Szerkesztő Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2>⚙️ BabtecQ Sablon & Megjelenés Beállítások</h2>
+    <p class="sub">Itt szabhatod testre, hogyan generálja a program a tervszámokat, a munkaműveleteket, a mérőeszköz-kódokat és az MKPOS paramétereket. A beállításokat a böngésző elmenti.</p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Prüfplan-Nr. sablon ({partNo} = cikkszám)</label>
+        <input type="text" id="cfgPlanPattern" />
+      </div>
+      <div class="field">
+        <label>Prüfplan-Bez. sablon ({partNo}, {partName})</label>
+        <input type="text" id="cfgPlanNamePattern" />
+      </div>
+      <div class="field">
+        <label>Alapértelmezett Vevő kód (Kunde)</label>
+        <input type="text" id="cfgCustomer" />
+      </div>
+      <div class="field">
+        <label>Prüfart / Prüfplatz / Produktionsgruppe</label>
+        <input type="text" id="cfgProdGroup" />
+      </div>
+      <div class="field">
+        <label>Werth mérőeszköz kód (Prüfmitteltyp)</label>
+        <input type="text" id="cfgWerthDevice" />
+      </div>
+      <div class="field">
+        <label>MKPOS sorszámozás módja</label>
+        <select id="cfgMkposMode">
+          <option value="seq">1-től folyamatosan (MKPOS=1, 2, 3...)</option>
+          <option value="charNo">CASQ-it sorszám alapján (MKPOS=110, 120...)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Alapértelmezett gyakoriság (Vizuális)</label>
+        <input type="text" id="cfgFreqVisual" />
+      </div>
+      <div class="field">
+        <label>Alapértelmezett gyakoriság (Mérőgépes)</label>
+        <input type="text" id="cfgFreqWerth" />
+      </div>
+      <div class="field">
+        <label>Alapértelmezett hiba / intézkedés csoport</label>
+        <input type="text" id="cfgErrorAction" />
+      </div>
+    </div>
+
+    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);">Munkaműveletek (Arbeitsgänge) megnevezése a Babtecben</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>1. Vizuális / kézi munkaművelet</label>
+        <input type="text" id="cfgAgVisual" />
+      </div>
+      <div class="field">
+        <label>2. Teszteres / 100% munkaművelet</label>
+        <input type="text" id="cfgAgTester" />
+      </div>
+      <div class="field">
+        <label>3. Nedvességmérés munkaművelet</label>
+        <input type="text" id="cfgAgMoisture" />
+      </div>
+      <div class="field">
+        <label>4. Werth / Mérőgépes munkaművelet</label>
+        <input type="text" id="cfgAgWerth" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="secondary" id="btnResetSettings">Gyári alaphelyzet</button>
+      <div style="display:flex; gap:10px;">
+        <button class="secondary" id="btnCloseSettings">Mégse</button>
+        <button id="btnSaveSettings">Beállítások mentése és alkalmazása</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Vágólapra másolva!</div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    } else {
+      document.getElementById('pdfWarn').style.display = 'block';
+    }
+  });
+
+  const DEFAULT_CONFIG = {
+    planPattern: '{partNo}-FP',
+    planNamePattern: '{partNo}_{partName}',
+    customer: '88670',
+    prodGroup: 'SPC | FP | 4-fach Werkzeug | Stückzahl | Nest:',
+    werthDevice: 'G-E-13-020',
+    mkposMode: 'seq',
+    freqVisual: '1 / Schicht',
+    freqWerth: '4 / 1500 Stück',
+    errorAction: 'Haupt | Mensch / Maschine | Fehlermeldung INTERN',
+    agVisual: 'KS-HU / je Schicht / Allgemein',
+    agTester: '100% Prüfung / 100% controlling',
+    agMoisture: '1075_Restfeuchte-Messung',
+    agWerth: '(A,B,C,D) E=Prod.-anfang/-ende - Spritzen / Werth'
+  };
+
+  let savedCfg = {};
+  try {
+    savedCfg = JSON.parse(localStorage.getItem('babtec_converter_cfg') || '{}');
+  } catch (e) {}
+
+  let config = { ...DEFAULT_CONFIG, ...savedCfg };
+  let parsedData = {
+    meta: { partNo: '', partName: '', drawingNo: '', drawingIndex: '', drawingDate: '' },
+    items: []
+  };
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const output = document.getElementById('output');
+  const metaGrid = document.getElementById('metaGrid');
+  const controls = document.getElementById('controls');
+  const rawBox = document.getElementById('rawBox');
+  const rawTextEl = document.getElementById('rawText');
+  const toast = document.getElementById('toast');
+  const settingsModal = document.getElementById('settingsModal');
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  document.getElementById('filterDuplicates').addEventListener('change', renderAll);
+  document.getElementById('commaDecimal').addEventListener('change', renderAll);
+  document.getElementById('includeCharNoInName').addEventListener('change', renderAll);
+
+  document.getElementById('btnReparse').addEventListener('click', () => {
+    parsedData = parseCasqText(rawTextEl.value);
+    renderAll();
+    showToast('Szöveg elemezve!');
+  });
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnExportDfd').addEventListener('click', exportDfd);
+
+  document.getElementById('btnOpenSettings').addEventListener('click', () => {
+    document.getElementById('cfgPlanPattern').value = config.planPattern;
+    document.getElementById('cfgPlanNamePattern').value = config.planNamePattern;
+    document.getElementById('cfgCustomer').value = config.customer;
+    document.getElementById('cfgProdGroup').value = config.prodGroup;
+    document.getElementById('cfgWerthDevice').value = config.werthDevice;
+    document.getElementById('cfgMkposMode').value = config.mkposMode;
+    document.getElementById('cfgFreqVisual').value = config.freqVisual;
+    document.getElementById('cfgFreqWerth').value = config.freqWerth;
+    document.getElementById('cfgErrorAction').value = config.errorAction;
+    document.getElementById('cfgAgVisual').value = config.agVisual;
+    document.getElementById('cfgAgTester').value = config.agTester;
+    document.getElementById('cfgAgMoisture').value = config.agMoisture;
+    document.getElementById('cfgAgWerth').value = config.agWerth;
+    settingsModal.classList.add('open');
+  });
+
+  document.getElementById('btnCloseSettings').addEventListener('click', () => settingsModal.classList.remove('open'));
+  document.getElementById('btnResetSettings').addEventListener('click', () => {
+    config = { ...DEFAULT_CONFIG };
+    try { localStorage.setItem('babtec_converter_cfg', JSON.stringify(config)); } catch (e) {}
+    settingsModal.classList.remove('open');
+    showToast('Gyári Babtec sablon visszaállítva!');
+    if (parsedData.items.length) renderAll();
+  });
+
+  document.getElementById('btnSaveSettings').addEventListener('click', () => {
+    config = {
+      planPattern: document.getElementById('cfgPlanPattern').value.trim() || DEFAULT_CONFIG.planPattern,
+      planNamePattern: document.getElementById('cfgPlanNamePattern').value.trim() || DEFAULT_CONFIG.planNamePattern,
+      customer: document.getElementById('cfgCustomer').value.trim(),
+      prodGroup: document.getElementById('cfgProdGroup').value.trim(),
+      werthDevice: document.getElementById('cfgWerthDevice').value.trim(),
+      mkposMode: document.getElementById('cfgMkposMode').value,
+      freqVisual: document.getElementById('cfgFreqVisual').value.trim(),
+      freqWerth: document.getElementById('cfgFreqWerth').value.trim(),
+      errorAction: document.getElementById('cfgErrorAction').value.trim(),
+      agVisual: document.getElementById('cfgAgVisual').value.trim(),
+      agTester: document.getElementById('cfgAgTester').value.trim(),
+      agMoisture: document.getElementById('cfgAgMoisture').value.trim(),
+      agWerth: document.getElementById('cfgAgWerth').value.trim()
+    };
+    try { localStorage.setItem('babtec_converter_cfg', JSON.stringify(config)); } catch (e) {}
+    settingsModal.classList.remove('open');
+    showToast('Sablon beállítások elmentve!');
+    renderAll();
+  });
+
+  function genId() {
+    return 'id_' + Math.random().toString(36).slice(2, 11);
+  }
+
+  document.getElementById('btnAddRow').addEventListener('click', () => {
+    const nextNo = parsedData.items.length ? Math.max(...parsedData.items.map(i => Number(i.charNo) || 0)) + 10 : 10;
+    parsedData.items.push({
+      id: genId(),
+      charNo: nextNo,
+      cleanName: 'Új ellenőrzési tétel',
+      stampNo: '',
+      isVariable: true,
+      category: 'werth',
+      specClass: '',
+      customMkpos: '',
+      nom: '0.000',
+      lt: '-0.100',
+      ut: '0.100',
+      unit: 'mm',
+      freq: config.freqWerth,
+      device: config.werthDevice
+    });
+    renderAll();
+    showToast('Új tétel hozzáadva!');
+  });
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+  }
+
+  function copyValue(val, btnEl) {
+    if (val === undefined || val === null || val === '') return;
+    navigator.clipboard.writeText(String(val));
+    showToast(`Vágólapon: ${val}`);
+    if (btnEl) {
+      btnEl.classList.add('copied');
+      setTimeout(() => btnEl.classList.remove('copied'), 700);
+    }
+  }
+
+  async function handleFile(file) {
+    if (!window.pdfjsLib) {
+      document.getElementById('pdfWarn').style.display = 'block';
+      rawBox.open = true;
+      showToast('A PDF motor blokkolva van — illeszd be a szöveget alul!');
+      return;
+    }
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = '';
+
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const items = content.items.map(it => ({
+        str: it.str,
+        x: Math.round(it.transform[4]),
+        y: Math.round(it.transform[5])
+      }));
+      items.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
+
+      let currentY = null;
+      let line = [];
+      for (const it of items) {
+        if (currentY === null || Math.abs(it.y - currentY) <= 4) {
+          line.push(it.str);
+        } else {
+          fullText += line.join(' ').replace(/\s+/g, ' ').trim() + '\n';
+          line = [it.str];
+        }
+        currentY = it.y;
+      }
+      if (line.length) fullText += line.join(' ').replace(/\s+/g, ' ').trim() + '\n';
+    }
+
+    rawTextEl.value = fullText;
+    parsedData = parseCasqText(fullText);
+    renderAll();
+  }
+
+  function parseCasqText(text) {
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    const meta = {
+      partNo: '',
+      partName: '',
+      drawingNo: '',
+      drawingIndex: '',
+      drawingDate: ''
+    };
+
+    for (let i = 0; i < Math.min(lines.length, 30); i++) {
+      const l = lines[i];
+      const partMatch = l.match(/\b(\d{7,10})\b/);
+      if (!meta.partNo && partMatch) meta.partNo = partMatch[1];
+
+      const dwgMatch = l.match(/\b(\d{8,14}_Z\d+|\d{8,14})\b/);
+      if (dwgMatch && dwgMatch[1] !== meta.partNo) meta.drawingNo = dwgMatch[1];
+
+      const idxMatch = l.match(/(?:Index|Rev\.?)[:\s]+([A-Z0-9]{1,3})/i);
+      if (idxMatch) meta.drawingIndex = idxMatch[1];
+
+      const dateMatch = l.match(/\b(\d{2}\.\d{2}\.\d{4})\b/);
+      if (dateMatch && !meta.drawingDate) meta.drawingDate = dateMatch[1];
+
+      if (!meta.partName && /(Gehaeuse|Gehäuse|Verschaltring|Stecker|Krake|Sensor|BGR)/i.test(l)) {
+        meta.partName = l.replace(/Part Name[:\s]*/i, '').trim();
+      }
+    }
+
+    const items = [];
+    const itemRegex = /^(\d{1,4})\s+(.+)$/;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^(Page|Seite|Test Plan|Prüfplan|Part No|Drawing|Created|Modified|Valid)/i.test(line)) continue;
+
+      const m = line.match(itemRegex);
+      if (!m) continue;
+
+      const charNo = parseInt(m[1], 10);
+      let rest = m[2];
+
+      const nextLine = lines[i + 1] || '';
+      const combined = /^\d{1,4}\s+/.test(nextLine) ? rest : `${rest} ${nextLine}`;
+
+      const numTriplet = combined.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})/);
+
+      let nom = '', ut = '', lt = '', isVariable = false;
+      let cleanName = rest;
+
+      if (numTriplet) {
+        isVariable = true;
+        nom = numTriplet[1].replace(',', '.');
+        ut = numTriplet[2].replace(',', '.');
+        lt = numTriplet[3].replace(',', '.');
+        const idx = rest.indexOf(numTriplet[1]);
+        if (idx > 0) cleanName = rest.slice(0, idx).trim();
+      }
+
+      const freqMatch = combined.match(/\b(\d+\s*\/\s*\d+|100%)\b/);
+      const freq = freqMatch ? freqMatch[1].replace(/\s+/g, '') : (isVariable ? config.freqWerth : config.freqVisual);
+
+      const specMatch = combined.match(/\b(CC|SC|C)\b/);
+      const specClass = specMatch ? specMatch[1] : '';
+
+      let category = 'visual';
+      if (/100%|elektr|Tömítettség|Dichtheit|Maghúzó|Kernzug/i.test(combined)) {
+        category = 'tester';
+      } else if (/Nedvesség|Feuchte|Restfeuchte/i.test(combined)) {
+        category = 'moisture';
+      } else if (isVariable || /Werth|ScopeCheck|Poz\.|Abstand|Távolság|Höhe|Breite|Drehmoment/i.test(combined)) {
+        category = 'werth';
+      }
+
+      let device = category === 'werth' ? config.werthDevice : 'Vizuális / Kézi';
+      if (category === 'tester') device = 'Teszter / 100%';
+      if (category === 'moisture') device = 'Nedvességmérő';
+
+      cleanName = cleanName
+        .replace(/\s*[±+-]\s*\d+[.,]\d+\s*(mm|Nm)?/gi, '')
+        .replace(/\s+\d+[.,]\d+\s*mm$/i, '')
+        .trim();
+
+      items.push({
+        id: genId(),
+        charNo,
+        cleanName,
+        stampNo: '',
+        isVariable,
+        category,
+        specClass,
+        customMkpos: '',
+        nom,
+        lt,
+        ut,
+        unit: isVariable ? (/Drehmoment|Nm/i.test(combined) ? 'Nm' : 'mm') : '',
+        freq,
+        device
+      });
+    }
+
+    return { meta, items };
+  }
+
+  function formatNum(val) {
+    if (!val && val !== 0) return '';
+    const str = String(val);
+    const useComma = document.getElementById('commaDecimal').checked;
+    return useComma ? str.replace('.', ',') : str.replace(',', '.');
+  }
+
+  function applyPattern(pattern, meta) {
+    return pattern
+      .replace(/\{partNo\}/g, meta.partNo || '')
+      .replace(/\{partName\}/g, meta.partName || '')
+      .replace(/\{drawingNo\}/g, meta.drawingNo || '')
+      .replace(/\{drawingIndex\}/g, meta.drawingIndex || '');
+  }
+
+  function updateItem(id, field, value) {
+    const item = parsedData.items.find(x => x.id === id);
+    if (!item) return;
+    item[field] = value;
+    if (field === 'category' || field === 'isVariable') {
+      if (field === 'category' && value === 'werth') item.isVariable = true;
+      renderAll();
+    }
+  }
+
+  function deleteItem(id) {
+    parsedData.items = parsedData.items.filter(x => x.id !== id);
+    renderAll();
+  }
+
+  function duplicateItem(id) {
+    const idx = parsedData.items.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const orig = parsedData.items[idx];
+    const copy = {
+      ...orig,
+      id: genId(),
+      charNo: (Number(orig.charNo) || 0) + 1,
+      cleanName: orig.cleanName + ' (másolat)'
+    };
+    parsedData.items.splice(idx + 1, 0, copy);
+    renderAll();
+    showToast('Sor megkettőzve!');
+  }
+
+  function renderAll() {
+    controls.style.display = 'flex';
+    metaGrid.style.display = 'grid';
+
+    const { meta, items } = parsedData;
+    const hideDup = document.getElementById('filterDuplicates').checked;
+    const includeNo = document.getElementById('includeCharNoInName').checked;
+
+    const generatedPlanNo = applyPattern(config.planPattern, meta);
+    const generatedPlanName = applyPattern(config.planNamePattern, meta);
+
+    metaGrid.innerHTML = `
+      <div class="meta-card">
+        <div class="label"><span>Prüfplan-Nr.</span><span>Sablon: ${config.planPattern}</span></div>
+        <div class="row">
+          <input type="text" id="metaPlanNo" value="${generatedPlanNo}" />
+          <button class="copy-btn" onclick="copyValue(document.getElementById('metaPlanNo').value, this)">📋</button>
+        </div>
+      </div>
+      <div class="meta-card">
+        <div class="label"><span>Prüfplan-Bez.</span></div>
+        <div class="row">
+          <input type="text" id="metaPlanName" value="${generatedPlanName}" />
+          <button class="copy-btn" onclick="copyValue(document.getElementById('metaPlanName').value, this)">📋</button>
+        </div>
+      </div>
+      <div class="meta-card">
+        <div class="label"><span>Zeichnungs-Nr.</span></div>
+        <div class="row">
+          <input type="text" value="${meta.drawingNo}" oninput="parsedData.meta.drawingNo=this.value" id="metaDwgNo" />
+          <button class="copy-btn" onclick="copyValue(document.getElementById('metaDwgNo').value, this)">📋</button>
+        </div>
+      </div>
+      <div class="meta-card">
+        <div class="label"><span>Index / Stand dátum</span></div>
+        <div class="row">
+          <input type="text" style="width:65px" value="${meta.drawingIndex}" oninput="parsedData.meta.drawingIndex=this.value" id="metaDwgIdx" placeholder="02" />
+          <button class="copy-btn" onclick="copyValue(document.getElementById('metaDwgIdx').value, this)">📋</button>
+          <input type="text" value="${meta.drawingDate}" oninput="parsedData.meta.drawingDate=this.value" id="metaDwgDate" placeholder="23.01.2019" />
+          <button class="copy-btn" onclick="copyValue(document.getElementById('metaDwgDate').value, this)">📋</button>
+        </div>
+      </div>
+      <div class="meta-card">
+        <div class="label"><span>Kunde / Alapbeállítás</span></div>
+        <div class="row">
+          <input type="text" style="width:85px" value="${config.customer}" id="metaCust" />
+          <button class="copy-btn" onclick="copyValue(document.getElementById('metaCust').value, this)">📋</button>
+          <span style="font-size:0.75rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis;" title="${config.prodGroup}">${config.prodGroup}</span>
+        </div>
+      </div>
+    `;
+
+    const baseNames = new Set(items.filter(x => Number(x.charNo) < 500).map(x => x.cleanName.toLowerCase()));
+    const filtered = items.filter(it => {
+      if (!hideDup) return true;
+      if (Number(it.charNo) >= 500 && baseNames.has(it.cleanName.toLowerCase())) return false;
+      return true;
+    });
+
+    const groups = [
+      { key: 'visual', title: config.agVisual, badge: 'Attributiv • 1/Schicht', pillClass: 'visual' },
+      { key: 'tester', title: config.agTester, badge: 'Attributiv • 100%', pillClass: 'tester' },
+      { key: 'moisture', title: config.agMoisture, badge: 'Attributiv • 1/1500', pillClass: 'moisture' },
+      { key: 'werth', title: config.agWerth, badge: 'Variabel • automatischer Import', pillClass: 'werth' }
+    ];
+
+    output.innerHTML = groups.map(g => {
+      const rows = filtered.filter(x => x.category === g.key);
+      if (!rows.length) return '';
+
+      let mkposCounter = 0;
+      let prevTolSig = null;
+
+      return `
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>${g.title}</span>
+              <span class="pill ${g.pillClass}">${g.badge} (${rows.length} tétel)</span>
+              <button class="copy-btn" onclick="copyValue('${g.title.replace(/'/g, "\\'")}', this)">Műveletnév másolása 📋</button>
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted);">${config.errorAction}</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kész</th>
+                  <th>Művelet</th>
+                  <th>Sorszám</th>
+                  <th>Prüfmerkmal (Babtec név + másolás)</th>
+                  <th>Bélyeg</th>
+                  <th>Klasse</th>
+                  ${g.key === 'werth' ? `
+                    <th>Messparameter</th>
+                    <th>Nennmaß</th>
+                    <th>USG (Alsó)</th>
+                    <th>OSG (Felső)</th>
+                    <th>Egység</th>
+                  ` : ''}
+                  <th>Gyakoriság</th>
+                  <th>Mérőeszköz</th>
+                  <th>Műveletek</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => {
+                  if (g.key === 'werth') mkposCounter++;
+                  const autoMkpos = config.mkposMode === 'charNo' ? `MKPOS=${r.charNo}` : `MKPOS=${mkposCounter}`;
+                  const mkposVal = r.customMkpos || autoMkpos;
+
+                  const babtecDisplayName = includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName;
+                  const nomF = formatNum(r.nom);
+                  const ltF = formatNum(r.lt);
+                  const utF = formatNum(r.ut);
+
+                  const tolSig = `${ltF}|${utF}`;
+                  const tolChanged = prevTolSig !== null && prevTolSig !== tolSig && g.key === 'werth';
+                  prevTolSig = tolSig;
+
+                  return `
+                    <tr>
+                      <td><input type="checkbox" onchange="this.closest('tr').classList.toggle('done-row', this.checked)" /></td>
+                      <td>
+                        <select class="cell-select" onchange="updateItem('${r.id}', 'category', this.value)">
+                          <option value="visual" ${r.category === 'visual' ? 'selected' : ''}>1. Vizuális</option>
+                          <option value="tester" ${r.category === 'tester' ? 'selected' : ''}>2. Teszter</option>
+                          <option value="moisture" ${r.category === 'moisture' ? 'selected' : ''}>3. Nedvesség</option>
+                          <option value="werth" ${r.category === 'werth' ? 'selected' : ''}>4. Werth</option>
+                        </select>
+                      </td>
+                      <td>
+                        <input class="cell-input w-sm" value="${r.charNo}" onchange="updateItem('${r.id}', 'charNo', this.value); renderAll();" />
+                      </td>
+                      <td>
+                        <div class="cell-flex">
+                          <input class="cell-input w-name" value="${r.cleanName}" onchange="updateItem('${r.id}', 'cleanName', this.value); renderAll();" />
+                          <button class="copy-btn" title="Babtec név másolása: ${babtecDisplayName}" onclick="copyValue('${babtecDisplayName.replace(/'/g, "\\'")}', this)">📋</button>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="cell-flex">
+                          <input class="cell-input w-sm" placeholder="—" value="${r.stampNo}" oninput="updateItem('${r.id}', 'stampNo', this.value)" />
+                          ${r.stampNo ? `<button class="copy-btn" onclick="copyValue('${r.stampNo}', this)">📋</button>` : ''}
+                        </div>
+                      </td>
+                      <td>
+                        <select class="cell-select" onchange="updateItem('${r.id}', 'specClass', this.value)">
+                          <option value="" ${!r.specClass ? 'selected' : ''}>—</option>
+                          <option value="C" ${r.specClass === 'C' ? 'selected' : ''}>C</option>
+                          <option value="CC" ${r.specClass === 'CC' ? 'selected' : ''}>CC</option>
+                          <option value="SC" ${r.specClass === 'SC' ? 'selected' : ''}>SC</option>
+                        </select>
+                      </td>
+                      ${g.key === 'werth' ? `
+                        <td>
+                          <div class="cell-flex">
+                            <input class="cell-input w-mk" value="${mkposVal}" oninput="updateItem('${r.id}', 'customMkpos', this.value)" />
+                            <button class="copy-btn" onclick="copyValue('${mkposVal}', this)">📋</button>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="cell-flex">
+                            <input class="cell-input w-num" value="${nomF}" onchange="updateItem('${r.id}', 'nom', this.value.replace(',', '.')); renderAll();" />
+                            <button class="copy-btn" onclick="copyValue('${nomF}', this)">📋</button>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="cell-flex">
+                            <input class="cell-input w-num" value="${ltF}" onchange="updateItem('${r.id}', 'lt', this.value.replace(',', '.')); renderAll();" />
+                            <button class="copy-btn" onclick="copyValue('${ltF}', this)">📋</button>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="cell-flex">
+                            <input class="cell-input w-num" value="${utF}" onchange="updateItem('${r.id}', 'ut', this.value.replace(',', '.')); renderAll();" />
+                            <button class="copy-btn" onclick="copyValue('${utF}', this)">📋</button>
+                            ${tolChanged ? '<span class="tol-alert" title="Eltérő tűrés az előző sorhoz képest!">Tűrés!</span>' : ''}
+                          </div>
+                        </td>
+                        <td>
+                          <input class="cell-input w-sm" value="${r.unit}" oninput="updateItem('${r.id}', 'unit', this.value)" />
+                        </td>
+                      ` : ''}
+                      <td>
+                        <input class="cell-input w-freq" value="${r.freq}" oninput="updateItem('${r.id}', 'freq', this.value)" />
+                      </td>
+                      <td>
+                        <div class="cell-flex">
+                          <input class="cell-input w-dev" value="${r.device}" oninput="updateItem('${r.id}', 'device', this.value)" />
+                          <button class="copy-btn" onclick="copyValue('${r.device}', this)">📋</button>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="cell-flex">
+                          <button class="copy-btn" title="Sor megkettőzése" onclick="duplicateItem('${r.id}')">+1</button>
+                          <button class="danger" title="Sor törlése" onclick="deleteItem('${r.id}')">✕</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function exportCsv() {
+    const { meta, items } = parsedData;
+    const hideDup = document.getElementById('filterDuplicates').checked;
+    const includeNo = document.getElementById('includeCharNoInName').checked;
+    const baseNames = new Set(items.filter(x => Number(x.charNo) < 500).map(x => x.cleanName.toLowerCase()));
+    const filtered = items.filter(it => !(hideDup && Number(it.charNo) >= 500 && baseNames.has(it.cleanName.toLowerCase())));
+
+    const agMap = {
+      visual: config.agVisual,
+      tester: config.agTester,
+      moisture: config.agMoisture,
+      werth: config.agWerth
+    };
+
+    const header = ['Arbeitsgang', 'Pruefmerkmal', 'Stempelnummer', 'Merkmalsart', 'Merkmalsklasse', 'Messparameter', 'Nennmass', 'USG', 'OSG', 'Einheit', 'Intervall', 'Pruefmittel'];
+    const lines = [header.join(';')];
+
+    let mkCounter = 0;
+    for (const r of filtered) {
+      if (r.category === 'werth') mkCounter++;
+      const autoMk = config.mkposMode === 'charNo' ? `MKPOS=${r.charNo}` : `MKPOS=${mkCounter}`;
+      lines.push([
+        agMap[r.category] || r.category,
+        includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName,
+        r.stampNo,
+        r.isVariable ? 'Variabel' : 'Attributiv',
+        r.specClass,
+        r.category === 'werth' ? (r.customMkpos || autoMk) : '',
+        formatNum(r.nom),
+        formatNum(r.lt),
+        formatNum(r.ut),
+        r.unit,
+        r.freq,
+        r.device
+      ].join(';'));
+    }
+
+    const planNo = applyPattern(config.planPattern, meta) || 'Babtec_Plan';
+    downloadFile(`${planNo}_export.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+  }
+
+  function exportDfd() {
+    const { meta, items } = parsedData;
+    const includeNo = document.getElementById('includeCharNoInName').checked;
+    const werthItems = items.filter(x => x.category === 'werth' && x.isVariable);
+    if (!werthItems.length) {
+      showToast('Nincs mérőgépes (Variabel) tétel a DFD exporthoz!');
+      return;
+    }
+
+    const out = [
+      `K0100 ${werthItems.length}`,
+      `K1001 ${meta.partNo || '30000000'}`,
+      `K1002 ${meta.partName || 'Bauteil'}`,
+      `K1041 ${meta.drawingNo || ''}`
+    ];
+
+    werthItems.forEach((it, idx) => {
+      const n = idx + 1;
+      const name = includeNo ? `${it.charNo} ${it.cleanName}` : it.cleanName;
+      out.push(`K2001/${n} ${it.charNo}`);
+      out.push(`K2002/${n} ${name}`);
+      out.push(`K2004/${n} 0`);
+      out.push(`K2101/${n} ${String(it.nom).replace(',', '.')}`);
+      out.push(`K2110/${n} ${String(it.lt).replace(',', '.')}`);
+      out.push(`K2111/${n} ${String(it.ut).replace(',', '.')}`);
+      out.push(`K2142/${n} ${it.unit || 'mm'}`);
+    });
+
+    const planNo = applyPattern(config.planPattern, meta) || 'Babtec_Plan';
+    downloadFile(`${planNo}.dfd`, out.join('\r\n'), 'text/plain;charset=utf-8;');
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+</script>
+</body>
+</html>
