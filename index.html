@@ -277,10 +277,8 @@
     .w-sm { width: 58px; text-align: center; }
     .w-num { width: 76px; text-align: right; font-family: Consolas, monospace; }
     .w-mk { width: 90px; font-family: Consolas, monospace; }
-    .w-freq { width: 92px; }
-    .w-dev { width: 135px; }
 
-    select.cell-select, select.toolbar-select {
+    select.cell-select {
       background: var(--input-bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -301,7 +299,6 @@
       margin-left: 4px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -410,7 +407,7 @@
 <body>
 <div class="container">
   <header>
-    <h1>CASQ-it → BabtecQ XML Konverter <span class="badge">BabtecQ 8.2.3.0 XML Ready</span></h1>
+    <h1>CASQ-it → BabtecQ XML Konverter <span class="badge">XML 1.0 Tisztított + BabtecQ 8.2.3.0</span></h1>
     <div class="header-actions">
       <button class="secondary" id="btnOpenSettings">⚙️ BabtecQ Sablon & XML ID-k</button>
       <button class="secondary" id="btnAddRow">+ Új tétel hozzáadása</button>
@@ -424,7 +421,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div style="font-size:1.05rem; font-weight:600;">Húzd ide a CASQ-it-ből nyomtatott PDF ellenőrzési tervet, vagy <strong>kattints a tallózáshoz</strong></div>
-    <p>A program kiszámolja a Babtec határértékeket (USG / OSG), rendezi a műveleteket, és közvetlenül importálható <strong>BabtecQ .XML</strong> fájlt generál.</p>
+    <p>Automatikusan kiszűri az illegális PDF-vezérlőkaraktereket (pl. 0x04), kiszámolja a Babtec határértékeket, és tiszta <strong>BabtecQ .XML</strong> fájlt generál.</p>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -599,6 +596,11 @@
     }
   });
 
+  // Illegális XML vezérlőkarakterek (pl. 0x04) eltávolítása
+  function stripInvalidXmlChars(str) {
+    return String(str ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
+  }
+
   const DEFAULT_CONFIG = {
     planPattern: '{partNo}-FP',
     planNamePattern: '{partNo}_{partName}',
@@ -661,15 +663,16 @@
   document.getElementById('includeCharNoInName').addEventListener('change', renderAll);
 
   document.getElementById('btnReparse').addEventListener('click', () => {
-    parsedData = parseCasqText(rawTextEl.value);
+    const clean = stripInvalidXmlChars(rawTextEl.value);
+    rawTextEl.value = clean;
+    parsedData = parseCasqText(clean);
     renderAll();
-    showToast('Szöveg elemezve!');
+    showToast('Szöveg tisztítva és elemezve!');
   });
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('btnExportDfd').addEventListener('click', exportDfd);
   document.getElementById('btnExportXml').addEventListener('click', exportBabtecXml);
 
-  // Minta Babtec XML beolvasása az ID-k kinyeréséhez
   document.getElementById('sampleXmlInput').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -832,7 +835,7 @@
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
       const items = content.items.map(it => ({
-        str: it.str,
+        str: stripInvalidXmlChars(it.str),
         x: Math.round(it.transform[4]),
         y: Math.round(it.transform[5])
       }));
@@ -852,14 +855,16 @@
       if (line.length) fullText += line.join(' ').replace(/\s+/g, ' ').trim() + '\n';
     }
 
+    fullText = stripInvalidXmlChars(fullText);
     rawTextEl.value = fullText;
     parsedData = parseCasqText(fullText);
     renderAll();
-    showToast(`Kiolvasva: ${parsedData.items.length} tétel`);
+    showToast(`Kiolvasva és tisztítva: ${parsedData.items.length} tétel`);
   }
 
   function parseCasqText(text) {
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    const cleanText = stripInvalidXmlChars(text);
+    const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
     const meta = {
       partNo: '',
       partName: '',
@@ -959,7 +964,7 @@
       if (/Zeiss|Calypso|CMM/i.test(lookahead)) machineType = 'Zeiss';
       else if (/Keyence/i.test(lookahead)) machineType = 'Keyence';
 
-      cleanName = cleanName
+      cleanName = stripInvalidXmlChars(cleanName)
         .replace(/\s*[±+-]\s*\d+[.,]\d+\s*(mm|Nm)?/gi, '')
         .replace(/\s+\d+[.,]\d+\s*mm$/i, '')
         .trim();
@@ -990,7 +995,6 @@
     const nom = parseFloat(String(item.nom).replace(',', '.')) || 0;
     const low = parseFloat(String(item.tolLow).replace(',', '.')) || 0;
     const high = parseFloat(String(item.tolHigh).replace(',', '.')) || 0;
-    // Ha a CASQ-it pozitív számként adta meg a tűrésmezőt (pl. 0.050 és -0.050 vagy 0.050 és 0.050)
     const usg = low <= 0 ? (nom + low) : (nom - low);
     const osg = nom + Math.abs(high);
     return {
@@ -1010,17 +1014,17 @@
   }
 
   function applyPattern(pattern, meta) {
-    return pattern
+    return stripInvalidXmlChars(pattern
       .replace(/\{partNo\}/g, meta.partNo || '')
       .replace(/\{partName\}/g, meta.partName || '')
       .replace(/\{drawingNo\}/g, meta.drawingNo || '')
-      .replace(/\{drawingIndex\}/g, meta.drawingIndex || '');
+      .replace(/\{drawingIndex\}/g, meta.drawingIndex || ''));
   }
 
   function updateItem(id, field, value) {
     const item = parsedData.items.find(x => x.id === id);
     if (!item) return;
-    item[field] = value;
+    item[field] = typeof value === 'string' ? stripInvalidXmlChars(value) : value;
 
     if (field === 'category') {
       item.isVariable = (value === 'cmm');
@@ -1068,7 +1072,7 @@
       <div class="meta-card">
         <div class="label"><span>Cikkszám (ART_NR)</span></div>
         <div class="row">
-          <input type="text" value="${meta.partNo}" oninput="parsedData.meta.partNo=this.value; renderAll();" placeholder="30004388" />
+          <input type="text" value="${meta.partNo}" oninput="parsedData.meta.partNo=stripInvalidXmlChars(this.value); renderAll();" placeholder="30004388" />
         </div>
       </div>
       <div class="meta-card">
@@ -1088,15 +1092,15 @@
       <div class="meta-card">
         <div class="label"><span>Zeichnungs-Nr.</span></div>
         <div class="row">
-          <input type="text" value="${meta.drawingNo}" oninput="parsedData.meta.drawingNo=this.value" id="metaDwgNo" />
+          <input type="text" value="${meta.drawingNo}" oninput="parsedData.meta.drawingNo=stripInvalidXmlChars(this.value)" id="metaDwgNo" />
           <button class="copy-btn" onclick="copyValue(document.getElementById('metaDwgNo').value, this)">📋</button>
         </div>
       </div>
       <div class="meta-card">
         <div class="label"><span>Index / Stand dátum</span></div>
         <div class="row">
-          <input type="text" style="width:65px" value="${meta.drawingIndex}" oninput="parsedData.meta.drawingIndex=this.value" id="metaDwgIdx" placeholder="00" />
-          <input type="text" value="${meta.drawingDate}" oninput="parsedData.meta.drawingDate=this.value" id="metaDwgDate" placeholder="23.01.2019" />
+          <input type="text" style="width:65px" value="${meta.drawingIndex}" oninput="parsedData.meta.drawingIndex=stripInvalidXmlChars(this.value)" id="metaDwgIdx" placeholder="00" />
+          <input type="text" value="${meta.drawingDate}" oninput="parsedData.meta.drawingDate=stripInvalidXmlChars(this.value)" id="metaDwgDate" placeholder="23.01.2019" />
         </div>
       </div>
     `;
@@ -1248,7 +1252,7 @@
   }
 
   function escapeXml(str) {
-    return String(str ?? '')
+    return stripInvalidXmlChars(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -1277,9 +1281,9 @@
       return;
     }
 
-    const planNo = document.getElementById('metaPlanNo')?.value || applyPattern(config.planPattern, meta) || '30000000-FP';
-    const planName = document.getElementById('metaPlanName')?.value || applyPattern(config.planNamePattern, meta) || 'Pruefplan';
-    const partNo = meta.partNo || planNo.replace(/-FP$/i, '');
+    const planNo = stripInvalidXmlChars(document.getElementById('metaPlanNo')?.value || applyPattern(config.planPattern, meta) || '30000000-FP');
+    const planName = stripInvalidXmlChars(document.getElementById('metaPlanName')?.value || applyPattern(config.planNamePattern, meta) || 'Pruefplan');
+    const partNo = stripInvalidXmlChars(meta.partNo || planNo.replace(/-FP$/i, ''));
     const nowIso = new Date().toISOString();
     const standIso = isoDateOrNow(meta.drawingDate);
 
@@ -1428,7 +1432,7 @@
   </PMTYPEN>`;
     });
 
-    const xmlContent = `<?xml version="1.0" standalone="yes"?>
+    const xmlContent = stripInvalidXmlChars(`<?xml version="1.0" standalone="yes"?>
 <TestPlanImportExportSet xmlns="http://tempuri.org/TestPlanImportExportSet.xsd">
   <xs:schema id="TestPlanImportExportSet" targetNamespace="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:mstns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
     <xs:element name="TestPlanImportExportSet" msdata:IsDataSet="true" msdata:Locale="en" msdata:EnforceConstraints="False" msprop:ModuleId="Pruefplanung" msprop:BusinessVersion="8.2.3.0" msprop:Target="PRUEFPLAN" msprop:DatabaseVersion="8023">
@@ -1506,6 +1510,13 @@
             <xs:element name="PMTYP_PRF_BEI_NEU" type="xs:short" /><xs:element name="PMTYP_INTV_FROM_PMTYP" type="xs:short" />
             <xs:element name="PMTYP_PRF_INTV_DYN" type="xs:short" /><xs:element name="PMTYP_PRF_EREIGNIS_IGNORIEREN" type="xs:short" />
           </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="QRKDATA"><xs:complexType><xs:sequence>
+            <xs:element name="QRK_ID" type="xs:int" /><xs:element name="QRK_NR" type="xs:string" minOccurs="0" />
+            <xs:element name="QRK_VKARTE" type="xs:int" minOccurs="0" /><xs:element name="QRK_AKARTE" type="xs:int" minOccurs="0" />
+            <xs:element name="QRK_AUTOVORLAUF" type="xs:short" /><xs:element name="QRK_STICHPROBEN" type="xs:int" minOccurs="0" />
+            <xs:element name="QRK_DEAKTIVIERT" type="xs:short" /><xs:element name="QRK_STATISTIKFENSTER" type="xs:short" />
+            <xs:element name="QRK_NOTIZ" type="xs:int" /><xs:element name="QRK_NOTIZ_PFLICHT" type="xs:short" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
           <xs:element name="KONFIG_SYS"><xs:complexType><xs:sequence>
             <xs:element name="NAME" type="xs:string" /><xs:element name="WERT" type="xs:int" minOccurs="0" />
           </xs:sequence></xs:complexType></xs:element>
@@ -1567,14 +1578,26 @@
     <PL_ISTMOBIL>0</PL_ISTMOBIL>
     <PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD>
   </PRUEFPLATZ>${agMasterXml}${pmMasterXml}
+  <QRKDATA>
+    <QRK_ID>${config.qrkId}</QRK_ID>
+    <QRK_NR>Nur Sollgrenzen / Debit Limits</QRK_NR>
+    <QRK_VKARTE>0</QRK_VKARTE>
+    <QRK_AKARTE>0</QRK_AKARTE>
+    <QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF>
+    <QRK_STICHPROBEN>1</QRK_STICHPROBEN>
+    <QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT>
+    <QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER>
+    <QRK_NOTIZ>1</QRK_NOTIZ>
+    <QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT>
+  </QRKDATA>
   <KONFIG_SYS>
     <NAME>DATABASE VERSION</NAME>
     <WERT>8023</WERT>
   </KONFIG_SYS>
-</TestPlanImportExportSet>`;
+</TestPlanImportExportSet>`);
 
     downloadFile(`${planNo}_BabtecQ.xml`, xmlContent, 'application/xml;charset=utf-8;');
-    showToast(`BabtecQ XML elkészült (${filtered.length} tétel)!`);
+    showToast(`Tiszta BabtecQ XML elkészült (${filtered.length} tétel)!`);
   }
 
   function exportCsv() {
