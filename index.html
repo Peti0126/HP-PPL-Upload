@@ -48,7 +48,6 @@
       flex: 1;
     }
 
-    /* HP Metrology Suite stílusú fejléc */
     header {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -82,7 +81,6 @@
       gap: 14px;
     }
 
-    /* HU / DE / EN kapszula kapcsoló */
     .lang-switch {
       display: inline-flex;
       align-items: center;
@@ -136,7 +134,6 @@
       margin-bottom: 14px;
     }
 
-    /* HP stílusú kék szaggatott dropzone */
     .dropzone {
       border: 1.5px dashed #38bdf8;
       background: #f0f9ff;
@@ -328,6 +325,7 @@
     }
     tr:hover { background: var(--panel-hover); }
     tr.done-row { opacity: 0.45; background: #f8fafc; }
+    tr.highlight-new { background: #bae6fd !important; transition: background 1.2s ease; }
 
     .cell-flex { display: flex; align-items: center; gap: 4px; }
     .cell-input {
@@ -444,7 +442,6 @@
       margin-top: 8px;
     }
 
-    /* HP Metrology Suite stílusú jogi lábléc */
     footer.site-footer {
       max-width: 1640px;
       width: 100%;
@@ -493,8 +490,8 @@
   </header>
 
   <div class="action-bar">
-    <button class="btn secondary" id="btnOpenSettings" data-i18n="btnSettings">⚙️ BabtecQ Sablon & XML ID-k</button>
-    <button class="btn secondary" id="btnAddRow" data-i18n="btnAddRow">+ Új tétel hozzáadása</button>
+    <button type="button" class="btn secondary" id="btnOpenSettings" data-i18n="btnSettings">⚙️ BabtecQ Sablon & XML ID-k</button>
+    <button type="button" class="btn secondary" id="btnAddRow" data-i18n="btnAddRow">+ Új tétel hozzáadása</button>
   </div>
 
   <div class="dropzone" id="dropzone">
@@ -519,9 +516,9 @@
       </label>
     </div>
     <div class="control-group">
-      <button class="btn secondary" id="btnExportCsv" data-i18n="btnCsv">CSV export</button>
-      <button class="btn secondary" id="btnExportDfd" data-i18n="btnDfd">Q-DAS .DFD</button>
-      <button class="btn xml-btn" id="btnExportXml" data-i18n="btnXml">⬇️ BabtecQ .XML generálása</button>
+      <button type="button" class="btn secondary" id="btnExportCsv" data-i18n="btnCsv">CSV export</button>
+      <button type="button" class="btn secondary" id="btnExportDfd" data-i18n="btnDfd">Q-DAS .DFD</button>
+      <button type="button" class="btn xml-btn" id="btnExportXml" data-i18n="btnXml">⬇️ BabtecQ .XML generálása</button>
     </div>
   </div>
 
@@ -532,7 +529,7 @@
     <summary style="cursor:pointer; font-weight:600; color:var(--muted);" data-i18n="rawSummary">PDF nyers szöveg / szöveges beillesztés és újraelemzés</summary>
     <textarea id="rawText" data-i18n-placeholder="rawPlaceholder" placeholder="Ha szükséges, ide is beillesztheted a PDF szövegét..."></textarea>
     <div style="margin-top:8px;">
-      <button class="btn secondary" id="btnReparse" data-i18n="btnReparse">Elemzés a szövegből</button>
+      <button type="button" class="btn secondary" id="btnReparse" data-i18n="btnReparse">Elemzés a szövegből</button>
     </div>
   </details>
 </div>
@@ -650,10 +647,10 @@
     </div>
 
     <div class="modal-footer">
-      <button class="btn secondary" id="btnResetSettings" data-i18n="btnReset">Gyári alaphelyzet</button>
+      <button type="button" class="btn secondary" id="btnResetSettings" data-i18n="btnReset">Gyári alaphelyzet</button>
       <div style="display:flex; gap:10px;">
-        <button class="btn secondary" id="btnCloseSettings" data-i18n="btnCancel">Mégse</button>
-        <button class="btn" id="btnSaveSettings" data-i18n="btnSave">Beállítások mentése</button>
+        <button type="button" class="btn secondary" id="btnCloseSettings" data-i18n="btnCancel">Mégse</button>
+        <button type="button" class="btn" id="btnSaveSettings" data-i18n="btnSave">Beállítások mentése</button>
       </div>
     </div>
   </div>
@@ -722,7 +719,7 @@
       toastNoData: 'Nincs exportálható tétel!',
       toastCopied: 'Vágólapon: {v}',
       toastSaved: 'Beállítások elmentve!',
-      toastAdded: 'Új tétel hozzáadva!',
+      toastAdded: 'Új tétel hozzáadva a táblázat aljára!',
       toastDup: 'Sor megkettőzve!'
     },
     de: {
@@ -1047,10 +1044,11 @@
 
   document.getElementById('btnAddRow').addEventListener('click', () => {
     const nextNo = parsedData.items.length ? Math.max(...parsedData.items.map(i => Number(i.charNo) || 0)) + 10 : 10;
+    const newId = genId();
     parsedData.items.push({
-      id: genId(),
+      id: newId,
       charNo: nextNo,
-      cleanName: 'Neues Merkmal / Új tétel',
+      cleanName: currentLang === 'de' ? 'Neues Merkmal' : (currentLang === 'en' ? 'New Characteristic' : 'Új ellenőrzési tétel'),
       stampNo: '',
       isVariable: true,
       category: 'cmm',
@@ -1066,6 +1064,16 @@
     });
     renderAll();
     showToast(t('toastAdded'));
+    setTimeout(() => {
+      const rowEl = document.getElementById('row_' + newId);
+      if (rowEl) {
+        rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        rowEl.classList.add('highlight-new');
+        const nameInput = rowEl.querySelector('.w-name');
+        if (nameInput) { nameInput.focus(); nameInput.select(); }
+        setTimeout(() => rowEl.classList.remove('highlight-new'), 1400);
+      }
+    }, 50);
   });
 
   function showToast(msg) {
@@ -1341,21 +1349,21 @@
         <div class="label"><span>${t('metaPlanNo')}</span></div>
         <div class="row">
           <input type="text" id="metaPlanNo" value="${generatedPlanNo}" />
-          <button class="copy-btn" onclick="copyValue(document.getElementById('metaPlanNo').value, this)">📋</button>
+          <button type="button" class="copy-btn" onclick="copyValue(document.getElementById('metaPlanNo').value, this)">📋</button>
         </div>
       </div>
       <div class="meta-card">
         <div class="label"><span>${t('metaPlanName')}</span></div>
         <div class="row">
           <input type="text" id="metaPlanName" value="${generatedPlanName}" />
-          <button class="copy-btn" onclick="copyValue(document.getElementById('metaPlanName').value, this)">📋</button>
+          <button type="button" class="copy-btn" onclick="copyValue(document.getElementById('metaPlanName').value, this)">📋</button>
         </div>
       </div>
       <div class="meta-card">
         <div class="label"><span>${t('metaDwgNo')}</span></div>
         <div class="row">
           <input type="text" value="${meta.drawingNo}" oninput="parsedData.meta.drawingNo=stripInvalidXmlChars(this.value)" id="metaDwgNo" />
-          <button class="copy-btn" onclick="copyValue(document.getElementById('metaDwgNo').value, this)">📋</button>
+          <button type="button" class="copy-btn" onclick="copyValue(document.getElementById('metaDwgNo').value, this)">📋</button>
         </div>
       </div>
       <div class="meta-card">
@@ -1431,7 +1439,7 @@
                   prevTolSig = tolSig;
 
                   return `
-                    <tr>
+                    <tr id="row_${r.id}">
                       <td><input type="checkbox" onchange="this.closest('tr').classList.toggle('done-row', this.checked)" /></td>
                       <td>
                         <select class="cell-select" onchange="updateItem('${r.id}', 'category', this.value)">
@@ -1447,7 +1455,7 @@
                       <td>
                         <div class="cell-flex">
                           <input class="cell-input w-name" value="${r.cleanName}" onchange="updateItem('${r.id}', 'cleanName', this.value); renderAll();" />
-                          <button class="copy-btn" title="${babtecDisplayName}" onclick="copyValue('${babtecDisplayName.replace(/'/g, "\\'")}', this)">📋</button>
+                          <button type="button" class="copy-btn" title="${babtecDisplayName}" onclick="copyValue('${babtecDisplayName.replace(/'/g, "\\'")}', this)">📋</button>
                         </div>
                       </td>
                       <td>
@@ -1497,8 +1505,8 @@
                       </td>
                       <td>
                         <div class="cell-flex">
-                          <button class="copy-btn" onclick="duplicateItem('${r.id}')">+1</button>
-                          <button class="danger" onclick="deleteItem('${r.id}')">✕</button>
+                          <button type="button" class="copy-btn" onclick="duplicateItem('${r.id}')">+1</button>
+                          <button type="button" class="danger" onclick="deleteItem('${r.id}')">✕</button>
                         </div>
                       </td>
                     </tr>
