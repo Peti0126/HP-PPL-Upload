@@ -207,6 +207,14 @@
       padding: 8px 16px;
     }
     button.xml-btn:hover { background: var(--green-hover); }
+    button.dfq-btn {
+      background: #ffffff;
+      border: 1px solid #0284c7;
+      color: #0284c7;
+    }
+    button.dfq-btn:hover {
+      background: var(--accent-soft);
+    }
     button.secondary {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -284,6 +292,11 @@
       margin-bottom: 20px;
       overflow: hidden;
       box-shadow: var(--shadow);
+      transition: border-color 0.15s;
+    }
+    .section.drag-target-section {
+      border: 2px dashed var(--accent);
+      background: #f0f9ff;
     }
     .section-header {
       padding: 12px 16px;
@@ -327,6 +340,33 @@
     tr.done-row { opacity: 0.45; background: #f8fafc; }
     tr.highlight-new { background: #bae6fd !important; transition: background 1.2s ease; }
 
+    /* Drag & Drop fogantyú és visszajelzés */
+    .drag-handle {
+      cursor: grab;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      user-select: none;
+      display: inline-block;
+    }
+    .drag-handle:hover {
+      background: #e2e8f0;
+      color: var(--accent);
+    }
+    .drag-handle:active { cursor: grabbing; }
+    tr.dragging {
+      opacity: 0.45;
+      background: #e0f2fe !important;
+    }
+    tr.drag-over-top {
+      box-shadow: inset 0 3px 0 0 var(--accent);
+    }
+    tr.drag-over-bottom {
+      box-shadow: inset 0 -3px 0 0 var(--accent);
+    }
+
     .cell-flex { display: flex; align-items: center; gap: 4px; }
     .cell-input {
       background: var(--input-bg);
@@ -339,7 +379,7 @@
     }
     .cell-input:hover { border-color: #94a3b8; }
     .cell-input:focus { outline: none; border-color: var(--accent); background: #ffffff; }
-    .w-name { width: 250px; font-weight: 600; }
+    .w-name { width: 245px; font-weight: 600; }
     .w-sm { width: 58px; text-align: center; }
     .w-num { width: 76px; text-align: right; font-family: Consolas, monospace; }
     .w-mk { width: 90px; font-family: Consolas, monospace; }
@@ -351,6 +391,7 @@
       padding: 5px 8px;
       border-radius: 5px;
       font-size: 0.83rem;
+      max-width: 210px;
     }
 
     .tol-alert {
@@ -477,7 +518,7 @@
   <header>
     <div class="brand-block">
       <h1>HP BabtecQ Plan Converter 2026</h1>
-      <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás • 2. Művelet & Tűrés szerkesztés • 3. BabtecQ XML / DFD / CSV export</div>
+      <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás • 2. Művelet & Tűrés szerkesztés • 3. BabtecQ XML / DFQ / CSV export</div>
     </div>
     <div class="header-right">
       <div class="lang-switch" role="group" aria-label="Language switcher">
@@ -491,13 +532,15 @@
 
   <div class="action-bar">
     <button type="button" class="btn secondary" id="btnOpenSettings" data-i18n="btnSettings">⚙️ BabtecQ Sablon & XML ID-k</button>
+    <button type="button" class="btn secondary" id="btnOpenDfqSettings" data-i18n="btnDfqSettings">⚙️ Q-DAS / DFQ Sablon & K-mezők</button>
+    <button type="button" class="btn secondary" id="btnAddGroup" data-i18n="btnAddGroup">+ Új munkaművelet (blokk)</button>
     <button type="button" class="btn secondary" id="btnAddRow" data-i18n="btnAddRow">+ Új tétel hozzáadása</button>
   </div>
 
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet</div>
-    <div class="dz-sub" data-i18n="dzSub">Automatikus Nennmaß / USG / OSG számítás, XML 1.0 karakterszűrés és közvetlen BabtecQ 8.2.3.0 XML generálás</div>
+    <div class="dz-sub" data-i18n="dzSub">Automatikus Nennmaß / USG / OSG számítás, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export</div>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -517,7 +560,7 @@
     </div>
     <div class="control-group">
       <button type="button" class="btn secondary" id="btnExportCsv" data-i18n="btnCsv">CSV export</button>
-      <button type="button" class="btn secondary" id="btnExportDfd" data-i18n="btnDfd">Q-DAS .DFD</button>
+      <button type="button" class="btn dfq-btn" id="btnExportDfq" data-i18n="btnDfq">Q-DAS .DFQ</button>
       <button type="button" class="btn xml-btn" id="btnExportXml" data-i18n="btnXml">⬇️ BabtecQ .XML generálása</button>
     </div>
   </div>
@@ -538,7 +581,7 @@
   © 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.
 </footer>
 
-<!-- Sablon & XML ID Szerkesztő Modal -->
+<!-- 1. Modal: BabtecQ Sablon & XML ID Szerkesztő -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <h2 data-i18n="modalTitle">⚙️ BabtecQ Sablon & XML Adatbázis ID-k</h2>
@@ -590,7 +633,7 @@
       </div>
     </div>
 
-    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);" data-i18n="secAgTitle">Munkaműveletek (AG_ID) és Megnevezések</h3>
+    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);" data-i18n="secAgTitle">Alapértelmezett Munkaműveletek (AG_ID)</h3>
     <div class="form-grid">
       <div class="field">
         <label>1. Visual (KS-HU) — AG_ID</label>
@@ -656,22 +699,181 @@
   </div>
 </div>
 
+<!-- 2. Modal: Q-DAS / DFQ Sablon & K-mezők Szerkesztő -->
+<div class="modal-backdrop" id="dfqModal">
+  <div class="modal">
+    <h2 data-i18n="dfqModalTitle">⚙️ Q-DAS / DFQ Sablon & K-mező Beállítások</h2>
+    <p class="sub" data-i18n="dfqModalSub">Itt szabhatod testre a generált Q-DAS fájl fejléc K-mezőit, a tizedes elválasztót és a fájlkiterjesztést (.dfq vagy .dfd).</p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label data-i18n="dfqExtLbl">Fájlkiterjesztés</label>
+        <select id="dfqExt">
+          <option value="dfq">.DFQ (Q-DAS Data Format Quality)</option>
+          <option value="dfd">.DFD (Q-DAS Data Format Definition)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="dfqDecLbl">Tizedes elválasztó a Q-DAS fájlban</label>
+        <select id="dfqDecSep">
+          <option value=".">Pont (pl. 21.000 — Q-DAS szabvány)</option>
+          <option value=",">Vessző (pl. 21,000)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="dfqScopeLbl">Exportálandó jellemzők</label>
+        <select id="dfqScope">
+          <option value="cmm" data-i18n="dfqScopeCmm">Csak mérőgépes (Variabel)</option>
+          <option value="all" data-i18n="dfqScopeAll">Összes aktív tétel</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>K1005 — Vevő / Projekt (Kunde)</label>
+        <input type="text" id="dfqK1005" placeholder="pl. Continental / 88670" />
+      </div>
+      <div class="field">
+        <label>K1085 — Mérőgép / Eszköz (Prüfmittel)</label>
+        <input type="text" id="dfqK1085" placeholder="pl. Werth VideoCheck / Zeiss O-Inspect" />
+      </div>
+      <div class="field">
+        <label>K1086 — Munkaművelet / Állomás (Arbeitsgang)</label>
+        <input type="text" id="dfqK1086" placeholder="pl. Fertigungsprüfung MS" />
+      </div>
+      <div class="field">
+        <label>K2004/n — Jellemző típus kód (0 = Variabel)</label>
+        <input type="text" id="dfqK2004" />
+      </div>
+      <div class="field">
+        <label>K2022/n — Tizedesjegyek száma (pl. 3)</label>
+        <input type="number" id="dfqK2022" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn secondary" id="btnResetDfq" data-i18n="btnReset">Gyári alaphelyzet</button>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn secondary" id="btnCloseDfq" data-i18n="btnCancel">Mégse</button>
+        <button type="button" class="btn" id="btnSaveDfq" data-i18n="btnSave">Beállítások mentése</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Modal: Új munkaművelet (blokk) hozzáadása -->
+<div class="modal-backdrop" id="addGroupModal">
+  <div class="modal" style="max-width:600px;">
+    <h2 data-i18n="grpModalTitle">+ Új munkaművelet (vastag betűs blokk) létrehozása</h2>
+    <p class="sub" data-i18n="grpModalSub">Hozz létre saját munkaművelet-blokkot (pl. külön Zeiss CMM, Keyence, Endkontrolle), amelybe tételeket vehetsz fel vagy húzhatsz át.</p>
+
+    <div class="form-grid">
+      <div class="field" style="grid-column: 1 / -1;">
+        <label data-i18n="grpNameLbl">Művelet-blokk megnevezése (fejlécben megjelenő név)</label>
+        <input type="text" id="newGroupTitle" placeholder="pl. (A,B,C,D) E=Prod.-anfang/-ende - Zeiss O-Inspect" />
+      </div>
+      <div class="field">
+        <label>BabtecQ AG_ID (Művelet azonosító)</label>
+        <input type="number" id="newGroupAgId" value="448" />
+      </div>
+      <div class="field">
+        <label data-i18n="grpTypeLbl">Blokk típusa</label>
+        <select id="newGroupType">
+          <option value="cmm" data-i18n="grpTypeVar">Mérőgépes (Variabel — Nennmaß / USG / OSG)</option>
+          <option value="visual" data-i18n="grpTypeAttr">Vizuális / Teszter (Attributiv)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div></div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn secondary" id="btnCloseAddGroup" data-i18n="btnCancel">Mégse</button>
+        <button type="button" class="btn xml-btn" id="btnConfirmAddGroup" data-i18n="grpConfirmBtn">Blokk létrehozása</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Modal: Új tétel hozzáadása űrlap -->
+<div class="modal-backdrop" id="addRowModal">
+  <div class="modal" style="max-width:640px;">
+    <h2 data-i18n="addModalTitle">+ Új ellenőrzési tétel hozzáadása</h2>
+    <p class="sub" data-i18n="addModalSub">Add meg az új mérési pont vagy vizuális ellenőrzés adatait, és a program beszúrja a kiválasztott blokkba.</p>
+
+    <div class="form-grid">
+      <div class="field" style="grid-column: 1 / -1;">
+        <label data-i18n="thOp">Művelet (Blokk)</label>
+        <select id="newCategory"></select>
+      </div>
+      <div class="field">
+        <label data-i18n="thNo">Sorszám</label>
+        <input type="number" id="newCharNo" />
+      </div>
+      <div class="field">
+        <label data-i18n="thMachine">Mérőgép</label>
+        <select id="newMachine">
+          <option value="Werth">Werth</option>
+          <option value="Zeiss">Zeiss / O-Inspect</option>
+          <option value="Keyence">Keyence</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label data-i18n="thChar">Prüfmerkmal (Megnevezés)</label>
+        <input type="text" id="newCleanName" placeholder="pl. Länge 25,0 ±0,1 vagy Vizuális ellenőrzés" />
+      </div>
+      <div class="field">
+        <label data-i18n="thNom">Nennmaß (Névleges)</label>
+        <input type="text" id="newNom" value="10.000" />
+      </div>
+      <div class="field">
+        <label data-i18n="thUsg">USG (Alsó határ)</label>
+        <input type="text" id="newUsg" value="9.900" />
+      </div>
+      <div class="field">
+        <label data-i18n="thOsg">OSG (Felső határ)</label>
+        <input type="text" id="newOsg" value="10.100" />
+      </div>
+      <div class="field">
+        <label data-i18n="thUnit">Egység</label>
+        <input type="text" id="newUnit" value="mm" />
+      </div>
+      <div class="field">
+        <label>Mintaszám (Stichprobe)</label>
+        <input type="number" id="newSample" value="4" />
+      </div>
+      <div class="field">
+        <label>Gyakoriság (Frequenz)</label>
+        <input type="number" id="newFreq" value="500" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div></div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn secondary" id="btnCloseAddRow" data-i18n="btnCancel">Mégse</button>
+        <button type="button" class="btn xml-btn" id="btnConfirmAddRow" data-i18n="btnAddConfirm">Hozzáadás a tervhez</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">Kész!</div>
 
 <script>
   const I18N = {
     hu: {
-      subtitle: '1. CASQ-it PDF beolvasás • 2. Művelet & Tűrés szerkesztés • 3. BabtecQ XML / DFD / CSV export',
+      subtitle: '1. CASQ-it PDF beolvasás • 2. Művelet & Tűrés szerkesztés • 3. BabtecQ XML / DFQ / CSV export',
       devCredit: 'Fejlesztő: Horváth Péter © 2026',
       btnSettings: '⚙️ BabtecQ Sablon & XML ID-k',
+      btnDfqSettings: '⚙️ Q-DAS / DFQ Sablon & K-mezők',
+      btnAddGroup: '+ Új munkaművelet (blokk)',
       btnAddRow: '+ Új tétel hozzáadása',
       dzTitle: 'Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet',
-      dzSub: 'Automatikus Nennmaß / USG / OSG számítás, XML 1.0 karakterszűrés és közvetlen BabtecQ 8.2.3.0 XML generálás',
+      dzSub: 'Automatikus Nennmaß / USG / OSG számítás, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export',
       chkDup: 'Ismétlődő szerszámblokkok (WZ2 / 500+) elrejtése',
       chkComma: 'Tizedesvessző (nézetben)',
       chkCharNo: 'Sorszám a név előtt (pl. 900 Poz.Ø...)',
       btnCsv: 'CSV export',
-      btnDfd: 'Q-DAS .DFD',
+      btnDfq: 'Q-DAS .DFQ',
       btnXml: '⬇️ BabtecQ .XML generálása',
       rawSummary: 'PDF nyers szöveg / szöveges beillesztés és újraelemzés',
       rawPlaceholder: 'Ha szükséges, ide is beillesztheted a PDF szövegét...',
@@ -679,12 +881,29 @@
       footerCopyright: '© 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.',
       modalTitle: '⚙️ BabtecQ Sablon & XML Adatbázis ID-k',
       modalSub: 'Az XML importáláshoz a BabtecQ az adatbázisban szereplő belső azonosítókat használja.',
+      dfqModalTitle: '⚙️ Q-DAS / DFQ Sablon & K-mező Beállítások',
+      dfqModalSub: 'Itt szabhatod testre a generált Q-DAS fájl fejléc K-mezőit, a tizedes elválasztót és a fájlkiterjesztést (.dfq vagy .dfd).',
+      dfqExtLbl: 'Fájlkiterjesztés',
+      dfqDecLbl: 'Tizedes elválasztó a Q-DAS fájlban',
+      dfqScopeLbl: 'Exportálandó jellemzők',
+      dfqScopeCmm: 'Csak mérőgépes (Variabel)',
+      dfqScopeAll: 'Összes aktív tétel',
+      grpModalTitle: '+ Új munkaművelet (vastag betűs blokk) létrehozása',
+      grpModalSub: 'Hozz létre saját munkaművelet-blokkot (pl. külön Zeiss CMM, Keyence, Endkontrolle), amelybe tételeket vehetsz fel vagy húzhatsz át.',
+      grpNameLbl: 'Művelet-blokk megnevezése (fejlécben megjelenő név)',
+      grpTypeLbl: 'Blokk típusa',
+      grpTypeVar: 'Mérőgépes (Variabel — Nennmaß / USG / OSG)',
+      grpTypeAttr: 'Vizuális / Teszter (Attributiv)',
+      grpConfirmBtn: 'Blokk létrehozása',
+      addModalTitle: '+ Új ellenőrzési tétel hozzáadása',
+      addModalSub: 'Add meg az új mérési pont vagy vizuális ellenőrzés adatait, és a program beszúrja a kiválasztott blokkba.',
+      btnAddConfirm: 'Hozzáadás a tervhez',
       lblPlanPat: 'Prüfplan-Nr. sablon ({partNo} = cikkszám)',
       lblPlanNamePat: 'Prüfplan-Bez. sablon ({partNo}, {partName})',
       lblMkposMode: 'MKPOS sorszámozás módja',
       optSeq: '1-től folyamatosan (MKPOS=1, 2, 3...)',
       optCharNo: 'CASQ-it sorszám alapján (MKPOS=900, 901...)',
-      secAgTitle: 'Munkaműveletek (AG_ID) és Megnevezések',
+      secAgTitle: 'Alapértelmezett Munkaműveletek (AG_ID)',
       secPmTitle: 'Mérőeszköz típus ID-k (PMTYP_ID & PMK_ID)',
       btnReset: 'Gyári alaphelyzet',
       btnCancel: 'Mégse',
@@ -714,26 +933,32 @@
       opCmm: '4. Mérőgép',
       tolAlert: 'Tűrés!',
       itemsUnit: 'tétel',
+      emptyGroupHint: 'Húzz ide egy sort (⋮⋮) vagy adj hozzá új tételt ebbe a blokkba!',
       toastParsed: 'Kiolvasva: {n} tétel',
       toastXmlOk: 'BabtecQ XML elkészült ({n} tétel)!',
+      toastDfqOk: 'Q-DAS fájl elkészült ({n} tétel)!',
       toastNoData: 'Nincs exportálható tétel!',
       toastCopied: 'Vágólapon: {v}',
       toastSaved: 'Beállítások elmentve!',
-      toastAdded: 'Új tétel hozzáadva a táblázat aljára!',
+      toastAdded: 'Új tétel hozzáadva!',
+      toastGroupAdded: 'Új munkaművelet-blokk létrehozva!',
+      toastMoved: 'Sor áthelyezve!',
       toastDup: 'Sor megkettőzve!'
     },
     de: {
-      subtitle: '1. CASQ-it PDF einlesen • 2. Arbeitsgänge & Toleranzen bearbeiten • 3. BabtecQ XML / DFD / CSV Export',
+      subtitle: '1. CASQ-it PDF einlesen • 2. Arbeitsgänge & Toleranzen bearbeiten • 3. BabtecQ XML / DFQ / CSV Export',
       devCredit: 'Entwickler: Péter Horváth © 2026',
       btnSettings: '⚙️ BabtecQ Vorlage & XML IDs',
+      btnDfqSettings: '⚙️ Q-DAS / DFQ Vorlage & K-Felder',
+      btnAddGroup: '+ Neuer Arbeitsgang (Block)',
       btnAddRow: '+ Neues Merkmal hinzufügen',
       dzTitle: 'Hier klicken oder den aus CASQ-it gedruckten Prüfplan (PDF) hineinziehen',
-      dzSub: 'Automatische Nennmaß / USG / OSG Berechnung, XML 1.0 Zeichenfilter und direkter BabtecQ 8.2.3.0 XML-Export',
+      dzSub: 'Automatische Nennmaß / USG / OSG Berechnung, frei ziehbare Zeilen (⋮⋮), eigene Arbeitsgang-Blöcke und BabtecQ XML / DFQ Export',
       chkDup: 'Wiederholte Werkzeugblöcke (WZ2 / 500+) ausblenden',
       chkComma: 'Dezimalkomma (Ansicht)',
       chkCharNo: 'Merkmalsnr. vor Bezeichnung (z.B. 900 Poz.Ø...)',
       btnCsv: 'CSV-Export',
-      btnDfd: 'Q-DAS .DFD',
+      btnDfq: 'Q-DAS .DFQ',
       btnXml: '⬇️ BabtecQ .XML generieren',
       rawSummary: 'PDF-Rohtext / Text einfügen und neu analysieren',
       rawPlaceholder: 'Bei Bedarf können Sie hier den PDF-Text direkt einfügen...',
@@ -741,12 +966,29 @@
       footerCopyright: '© 2026 Péter Horváth. Eigenentwicklung. Geistiges Eigentum und Quellcode sind urheberrechtlich geschützt.',
       modalTitle: '⚙️ BabtecQ Vorlage & XML-Datenbank-IDs',
       modalSub: 'Für den XML-Import verwendet BabtecQ die internen Datenbank-IDs.',
+      dfqModalTitle: '⚙️ Q-DAS / DFQ Vorlage & K-Feld Einstellungen',
+      dfqModalSub: 'Konfigurieren Sie hier die K-Felder, das Dezimaltrennzeichen und die Dateiendung (.dfq oder .dfd).',
+      dfqExtLbl: 'Dateiendung',
+      dfqDecLbl: 'Dezimaltrennzeichen in der Q-DAS Datei',
+      dfqScopeLbl: 'Zu exportierende Merkmale',
+      dfqScopeCmm: 'Nur Messmaschine (Variabel)',
+      dfqScopeAll: 'Alle aktiven Merkmale',
+      grpModalTitle: '+ Neuen Arbeitsgang (Block) erstellen',
+      grpModalSub: 'Erstellen Sie einen eigenen Arbeitsgang-Block (z.B. Zeiss CMM, Keyence), in den Sie Merkmale einfügen oder ziehen können.',
+      grpNameLbl: 'Bezeichnung des Arbeitsgangs',
+      grpTypeLbl: 'Blocktyp',
+      grpTypeVar: 'Messmaschine (Variabel — Nennmaß / USG / OSG)',
+      grpTypeAttr: 'Visuell / Prüfer (Attributiv)',
+      grpConfirmBtn: 'Block erstellen',
+      addModalTitle: '+ Neues Prüfmerkmal hinzufügen',
+      addModalSub: 'Geben Sie die Daten für das neue Prüfmerkmal ein.',
+      btnAddConfirm: 'Zum Prüfplan hinzufügen',
       lblPlanPat: 'Prüfplan-Nr. Vorlage ({partNo} = Teilenummer)',
       lblPlanNamePat: 'Prüfplan-Bez. Vorlage ({partNo}, {partName})',
       lblMkposMode: 'MKPOS-Nummerierungsmodus',
       optSeq: 'Fortlaufend ab 1 (MKPOS=1, 2, 3...)',
       optCharNo: 'Nach CASQ-it Merkmalsnr. (MKPOS=900, 901...)',
-      secAgTitle: 'Arbeitsgänge (AG_ID) und Bezeichnungen',
+      secAgTitle: 'Standard-Arbeitsgänge (AG_ID)',
       secPmTitle: 'Prüfmitteltyp-IDs (PMTYP_ID & PMK_ID)',
       btnReset: 'Werkseinstellungen',
       btnCancel: 'Abbrechen',
@@ -776,26 +1018,32 @@
       opCmm: '4. Messmaschine',
       tolAlert: 'Toleranz!',
       itemsUnit: 'Merkmale',
+      emptyGroupHint: 'Ziehen Sie eine Zeile (⋮⋮) hierher oder fügen Sie ein Merkmal hinzu!',
       toastParsed: 'Eingelesen: {n} Merkmale',
       toastXmlOk: 'BabtecQ XML erstellt ({n} Merkmale)!',
+      toastDfqOk: 'Q-DAS Datei erstellt ({n} Merkmale)!',
       toastNoData: 'Keine exportierbaren Merkmale vorhanden!',
       toastCopied: 'Kopiert: {v}',
       toastSaved: 'Einstellungen gespeichert!',
       toastAdded: 'Neues Merkmal hinzugefügt!',
+      toastGroupAdded: 'Neuer Arbeitsgang erstellt!',
+      toastMoved: 'Zeile verschoben!',
       toastDup: 'Zeile dupliziert!'
     },
     en: {
-      subtitle: '1. Parse CASQ-it PDF • 2. Edit Operations & Tolerances • 3. BabtecQ XML / DFD / CSV Export',
+      subtitle: '1. Parse CASQ-it PDF • 2. Edit Operations & Tolerances • 3. BabtecQ XML / DFQ / CSV Export',
       devCredit: 'Developer: Péter Horváth © 2026',
       btnSettings: '⚙️ BabtecQ Template & XML IDs',
+      btnDfqSettings: '⚙️ Q-DAS / DFQ Template & K-Fields',
+      btnAddGroup: '+ Add Operation (Block)',
       btnAddRow: '+ Add New Characteristic',
       dzTitle: 'Click here or drag & drop the CASQ-it Inspection Plan PDF',
-      dzSub: 'Automatic Nominal / LSL / USL calculation, XML 1.0 character sanitization and direct BabtecQ 8.2.3.0 XML export',
+      dzSub: 'Automatic Nominal / LSL / USL calculation, drag & drop rows (⋮⋮), custom operation blocks and BabtecQ XML / DFQ export',
       chkDup: 'Hide duplicate cavity/tool blocks (WZ2 / 500+)',
       chkComma: 'Decimal comma (view)',
       chkCharNo: 'Prefix number to name (e.g. 900 Poz.Ø...)',
       btnCsv: 'CSV Export',
-      btnDfd: 'Q-DAS .DFD',
+      btnDfq: 'Q-DAS .DFQ',
       btnXml: '⬇️ Generate BabtecQ .XML',
       rawSummary: 'PDF Raw Text / Paste Text & Re-parse',
       rawPlaceholder: 'If needed, paste raw PDF text here...',
@@ -803,12 +1051,29 @@
       footerCopyright: '© 2026 Péter Horváth. Proprietary development. Intellectual property and source code are protected.',
       modalTitle: '⚙️ BabtecQ Template & XML Database IDs',
       modalSub: 'BabtecQ requires internal database IDs for XML test plan import.',
+      dfqModalTitle: '⚙️ Q-DAS / DFQ Template & K-Field Settings',
+      dfqModalSub: 'Customize Q-DAS header K-fields, decimal separator, and file extension (.dfq or .dfd).',
+      dfqExtLbl: 'File extension',
+      dfqDecLbl: 'Decimal separator in Q-DAS file',
+      dfqScopeLbl: 'Characteristics to export',
+      dfqScopeCmm: 'CMM / Variable only',
+      dfqScopeAll: 'All active characteristics',
+      grpModalTitle: '+ Create New Operation Block',
+      grpModalSub: 'Create a custom operation section (e.g., Zeiss CMM, Keyence) to add or drag characteristics into.',
+      grpNameLbl: 'Operation Block Title',
+      grpTypeLbl: 'Block Type',
+      grpTypeVar: 'CMM / Optical (Variable — Nominal / LSL / USL)',
+      grpTypeAttr: 'Visual / Tester (Attributive)',
+      grpConfirmBtn: 'Create Block',
+      addModalTitle: '+ Add New Characteristic',
+      addModalSub: 'Enter the details for the new characteristic to insert it into the selected block.',
+      btnAddConfirm: 'Add to Plan',
       lblPlanPat: 'Test Plan No. pattern ({partNo} = part number)',
       lblPlanNamePat: 'Test Plan Desc. pattern ({partNo}, {partName})',
       lblMkposMode: 'MKPOS numbering mode',
       optSeq: 'Sequential from 1 (MKPOS=1, 2, 3...)',
       optCharNo: 'By CASQ-it char. no. (MKPOS=900, 901...)',
-      secAgTitle: 'Operations (AG_ID) and Descriptions',
+      secAgTitle: 'Default Operations (AG_ID)',
       secPmTitle: 'Measuring Equipment Type IDs (PMTYP_ID & PMK_ID)',
       btnReset: 'Reset Defaults',
       btnCancel: 'Cancel',
@@ -838,12 +1103,16 @@
       opCmm: '4. CMM / Optical',
       tolAlert: 'Tol!',
       itemsUnit: 'items',
+      emptyGroupHint: 'Drag a row (⋮⋮) here or add a new characteristic to this block!',
       toastParsed: 'Parsed: {n} items',
       toastXmlOk: 'BabtecQ XML generated ({n} items)!',
+      toastDfqOk: 'Q-DAS file generated ({n} items)!',
       toastNoData: 'No items to export!',
       toastCopied: 'Copied: {v}',
       toastSaved: 'Settings saved!',
       toastAdded: 'New characteristic added!',
+      toastGroupAdded: 'New operation block created!',
+      toastMoved: 'Row moved!',
       toastDup: 'Row duplicated!'
     }
   };
@@ -877,7 +1146,13 @@
       el.placeholder = t(key);
     });
 
-    if (parsedData.items.length) renderAll();
+    updateDfqButtonLabel();
+    if (parsedData.items.length || customGroups.length) renderAll();
+  }
+
+  function updateDfqButtonLabel() {
+    const ext = (dfqConfig.ext || 'dfq').toUpperCase();
+    document.getElementById('btnExportDfq').textContent = `Q-DAS .${ext}`;
   }
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -919,16 +1194,46 @@
     pmIdKeyence: 114
   };
 
+  const DEFAULT_DFQ_CONFIG = {
+    ext: 'dfq',
+    decSep: '.',
+    scope: 'cmm',
+    k1005: '',
+    k1085: 'Werth / Zeiss / Keyence',
+    k1086: 'Fertigungsprüfung MS',
+    k2004: '0',
+    k2022: 3
+  };
+
   let savedCfg = {};
+  let savedDfqCfg = {};
   try {
     savedCfg = JSON.parse(localStorage.getItem('babtec_xml_cfg_v4') || '{}');
+    savedDfqCfg = JSON.parse(localStorage.getItem('babtec_dfq_cfg_v1') || '{}');
   } catch (e) {}
 
   let config = { ...DEFAULT_CONFIG, ...savedCfg };
+  let dfqConfig = { ...DEFAULT_DFQ_CONFIG, ...savedDfqCfg };
+  let customGroups = []; // Felhasználó által hozzáadott extra munkaművelet-blokkok
   let parsedData = {
     meta: { partNo: '', partName: '', drawingNo: '', drawingIndex: '', drawingDate: '' },
     items: []
   };
+
+  function getAllGroups() {
+    return [
+      { key: 'visual', title: config.agVisual, agId: config.agIdVisual, isVar: false, pillClass: 'visual', isCustom: false },
+      { key: 'tester', title: config.agTester, agId: config.agIdTester, isVar: false, pillClass: 'tester', isCustom: false },
+      { key: 'moisture', title: config.agMoisture, agId: config.agIdMoisture, isVar: false, pillClass: 'moisture', isCustom: false },
+      { key: 'cmm', title: config.agCmm, agId: config.agIdCmm, isVar: true, pillClass: 'cmm', isCustom: false },
+      ...customGroups
+    ];
+  }
+
+  function isGroupVariable(catKey) {
+    const g = getAllGroups().find(x => x.key === catKey);
+    return g ? Boolean(g.isVar) : (catKey === 'cmm');
+  }
 
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('fileInput');
@@ -938,6 +1243,9 @@
   const rawTextEl = document.getElementById('rawText');
   const toast = document.getElementById('toast');
   const settingsModal = document.getElementById('settingsModal');
+  const dfqModal = document.getElementById('dfqModal');
+  const addGroupModal = document.getElementById('addGroupModal');
+  const addRowModal = document.getElementById('addRowModal');
 
   dropzone.addEventListener('click', () => fileInput.click());
   dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -963,9 +1271,10 @@
     showToast(t('toastParsed', { n: parsedData.items.length }));
   });
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
-  document.getElementById('btnExportDfd').addEventListener('click', exportDfd);
+  document.getElementById('btnExportDfq').addEventListener('click', exportDfq);
   document.getElementById('btnExportXml').addEventListener('click', exportBabtecXml);
 
+  // --- BabtecQ XML Sablon Modal ---
   document.getElementById('btnOpenSettings').addEventListener('click', () => {
     document.getElementById('cfgPlanPattern').value = config.planPattern;
     document.getElementById('cfgPlanNamePattern').value = config.planNamePattern;
@@ -1001,7 +1310,7 @@
     try { localStorage.setItem('babtec_xml_cfg_v4', JSON.stringify(config)); } catch (e) {}
     settingsModal.classList.remove('open');
     showToast(t('toastSaved'));
-    if (parsedData.items.length) renderAll();
+    if (parsedData.items.length || customGroups.length) renderAll();
   });
 
   document.getElementById('btnSaveSettings').addEventListener('click', () => {
@@ -1038,39 +1347,146 @@
     renderAll();
   });
 
+  // --- Q-DAS / DFQ Sablon Modal ---
+  document.getElementById('btnOpenDfqSettings').addEventListener('click', () => {
+    document.getElementById('dfqExt').value = dfqConfig.ext;
+    document.getElementById('dfqDecSep').value = dfqConfig.decSep;
+    document.getElementById('dfqScope').value = dfqConfig.scope;
+    document.getElementById('dfqK1005').value = dfqConfig.k1005;
+    document.getElementById('dfqK1085').value = dfqConfig.k1085;
+    document.getElementById('dfqK1086').value = dfqConfig.k1086;
+    document.getElementById('dfqK2004').value = dfqConfig.k2004;
+    document.getElementById('dfqK2022').value = dfqConfig.k2022;
+    dfqModal.classList.add('open');
+  });
+
+  document.getElementById('btnCloseDfq').addEventListener('click', () => dfqModal.classList.remove('open'));
+  document.getElementById('btnResetDfq').addEventListener('click', () => {
+    dfqConfig = { ...DEFAULT_DFQ_CONFIG };
+    try { localStorage.setItem('babtec_dfq_cfg_v1', JSON.stringify(dfqConfig)); } catch (e) {}
+    updateDfqButtonLabel();
+    dfqModal.classList.remove('open');
+    showToast(t('toastSaved'));
+  });
+
+  document.getElementById('btnSaveDfq').addEventListener('click', () => {
+    dfqConfig = {
+      ext: document.getElementById('dfqExt').value || 'dfq',
+      decSep: document.getElementById('dfqDecSep').value || '.',
+      scope: document.getElementById('dfqScope').value || 'cmm',
+      k1005: document.getElementById('dfqK1005').value.trim(),
+      k1085: document.getElementById('dfqK1085').value.trim(),
+      k1086: document.getElementById('dfqK1086').value.trim(),
+      k2004: document.getElementById('dfqK2004').value.trim() || '0',
+      k2022: Number(document.getElementById('dfqK2022').value) || 3
+    };
+    try { localStorage.setItem('babtec_dfq_cfg_v1', JSON.stringify(dfqConfig)); } catch (e) {}
+    updateDfqButtonLabel();
+    dfqModal.classList.remove('open');
+    showToast(t('toastSaved'));
+  });
+
+  // --- Új munkaművelet (blokk) Modal ---
   function genId() {
     return 'id_' + Math.random().toString(36).slice(2, 11);
   }
 
+  document.getElementById('btnAddGroup').addEventListener('click', () => {
+    document.getElementById('newGroupTitle').value = '';
+    document.getElementById('newGroupAgId').value = config.agIdCmm || 448;
+    document.getElementById('newGroupType').value = 'cmm';
+    addGroupModal.classList.add('open');
+    setTimeout(() => document.getElementById('newGroupTitle').focus(), 50);
+  });
+
+  document.getElementById('btnCloseAddGroup').addEventListener('click', () => addGroupModal.classList.remove('open'));
+
+  document.getElementById('btnConfirmAddGroup').addEventListener('click', () => {
+    const title = stripInvalidXmlChars(document.getElementById('newGroupTitle').value.trim()) ||
+      '(A,B,C,D) E=Prod.-anfang/-ende - Mérőgép';
+    const agId = Number(document.getElementById('newGroupAgId').value) || 448;
+    const isVar = document.getElementById('newGroupType').value === 'cmm';
+    const key = 'custom_' + genId();
+
+    customGroups.push({
+      key,
+      title,
+      agId,
+      isVar,
+      pillClass: isVar ? 'cmm' : 'visual',
+      isCustom: true
+    });
+
+    addGroupModal.classList.remove('open');
+    renderAll();
+    showToast(t('toastGroupAdded'));
+
+    setTimeout(() => {
+      const secEl = document.getElementById('sec_' + key);
+      if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  });
+
+  function deleteCustomGroup(key) {
+    // Ha volt benne tétel, áttesszük a mérőgépes/vizuális alapcsoportba, hogy ne vesszen el adat
+    parsedData.items.forEach(it => {
+      if (it.category === key) it.category = it.isVariable ? 'cmm' : 'visual';
+    });
+    customGroups = customGroups.filter(g => g.key !== key);
+    renderAll();
+  }
+
+  // --- Új tétel hozzáadása Modal ---
   document.getElementById('btnAddRow').addEventListener('click', () => {
     const nextNo = parsedData.items.length ? Math.max(...parsedData.items.map(i => Number(i.charNo) || 0)) + 10 : 10;
+    document.getElementById('newCharNo').value = nextNo;
+    document.getElementById('newCleanName').value = '';
+
+    const catSel = document.getElementById('newCategory');
+    catSel.innerHTML = getAllGroups().map(g => `<option value="${g.key}">${g.title}</option>`).join('');
+    catSel.value = customGroups.length ? customGroups[customGroups.length - 1].key : 'cmm';
+
+    addRowModal.classList.add('open');
+    setTimeout(() => document.getElementById('newCleanName').focus(), 50);
+  });
+
+  document.getElementById('btnCloseAddRow').addEventListener('click', () => addRowModal.classList.remove('open'));
+
+  document.getElementById('btnConfirmAddRow').addEventListener('click', () => {
+    const cat = document.getElementById('newCategory').value;
+    const isVar = isGroupVariable(cat);
+    const charNo = Number(document.getElementById('newCharNo').value) || 10;
+    const cleanName = stripInvalidXmlChars(document.getElementById('newCleanName').value.trim()) ||
+      (currentLang === 'de' ? 'Neues Merkmal' : (currentLang === 'en' ? 'New Characteristic' : 'Új ellenőrzési tétel'));
     const newId = genId();
+
     parsedData.items.push({
       id: newId,
-      charNo: nextNo,
-      cleanName: currentLang === 'de' ? 'Neues Merkmal' : (currentLang === 'en' ? 'New Characteristic' : 'Új ellenőrzési tétel'),
+      charNo,
+      cleanName,
       stampNo: '',
-      isVariable: true,
-      category: 'cmm',
-      machineType: 'Werth',
+      isVariable: isVar,
+      category: cat,
+      machineType: document.getElementById('newMachine').value,
       specClass: '',
       customMkpos: '',
-      nom: '10.000',
-      usgDirect: '9.900',
-      osgDirect: '10.100',
-      unit: 'mm',
-      sampleSize: 4,
-      freqVal: 500
+      nom: isVar ? document.getElementById('newNom').value.replace(',', '.') : '',
+      usgDirect: isVar ? document.getElementById('newUsg').value.replace(',', '.') : '',
+      osgDirect: isVar ? document.getElementById('newOsg').value.replace(',', '.') : '',
+      unit: isVar ? (document.getElementById('newUnit').value.trim() || 'mm') : '',
+      sampleSize: Number(document.getElementById('newSample').value) || 4,
+      freqVal: Number(document.getElementById('newFreq').value) || 500
     });
+
+    addRowModal.classList.remove('open');
     renderAll();
     showToast(t('toastAdded'));
+
     setTimeout(() => {
       const rowEl = document.getElementById('row_' + newId);
       if (rowEl) {
         rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         rowEl.classList.add('highlight-new');
-        const nameInput = rowEl.querySelector('.w-name');
-        if (nameInput) { nameInput.focus(); nameInput.select(); }
         setTimeout(() => rowEl.classList.remove('highlight-new'), 1400);
       }
     }, 50);
@@ -1302,7 +1718,13 @@
     item[field] = typeof value === 'string' ? stripInvalidXmlChars(value) : value;
 
     if (field === 'category') {
-      item.isVariable = (value === 'cmm');
+      item.isVariable = isGroupVariable(value);
+      if (item.isVariable && !item.nom) {
+        item.nom = '0.000';
+        item.usgDirect = '0.000';
+        item.osgDirect = '0.000';
+        item.unit = 'mm';
+      }
       renderAll();
     }
   }
@@ -1325,6 +1747,106 @@
     parsedData.items.splice(idx + 1, 0, copy);
     renderAll();
     showToast(t('toastDup'));
+  }
+
+  // --- Biztonságos Drag & Drop sorrendezés (csak a ⋮⋮ fogantyúval) ---
+  let draggedItemId = null;
+
+  function enableRowDrag(handleEl) {
+    const tr = handleEl.closest('tr');
+    if (tr) tr.setAttribute('draggable', 'true');
+  }
+
+  function disableRowDrag(tr) {
+    if (tr) tr.removeAttribute('draggable');
+  }
+
+  function onRowDragStart(e, id) {
+    draggedItemId = id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
+    setTimeout(() => {
+      const tr = document.getElementById('row_' + id);
+      if (tr) tr.classList.add('dragging');
+    }, 0);
+  }
+
+  function onRowDragEnd(e, id) {
+    draggedItemId = null;
+    document.querySelectorAll('tr.dragging, tr.drag-over-top, tr.drag-over-bottom').forEach(el => {
+      el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+      el.removeAttribute('draggable');
+    });
+    document.querySelectorAll('.section.drag-target-section').forEach(el => el.classList.remove('drag-target-section'));
+  }
+
+  function onRowDragOver(e) {
+    if (!draggedItemId) return;
+    e.preventDefault();
+    const tr = e.currentTarget;
+    if (tr.id === 'row_' + draggedItemId) return;
+    const rect = tr.getBoundingClientRect();
+    const isAfter = (e.clientY - rect.top) > (rect.height / 2);
+    tr.classList.toggle('drag-over-bottom', isAfter);
+    tr.classList.toggle('drag-over-top', !isAfter);
+  }
+
+  function onRowDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over-top', 'drag-over-bottom');
+  }
+
+  function onRowDrop(e, targetId) {
+    e.preventDefault();
+    e.stopPropagation();
+    const tr = e.currentTarget;
+    const isAfter = tr.classList.contains('drag-over-bottom');
+    tr.classList.remove('drag-over-top', 'drag-over-bottom');
+
+    if (!draggedItemId || draggedItemId === targetId) return;
+
+    const fromIdx = parsedData.items.findIndex(x => x.id === draggedItemId);
+    const targetItem = parsedData.items.find(x => x.id === targetId);
+    if (fromIdx === -1 || !targetItem) return;
+
+    const [moved] = parsedData.items.splice(fromIdx, 1);
+    moved.category = targetItem.category;
+    moved.isVariable = isGroupVariable(targetItem.category);
+
+    let toIdx = parsedData.items.findIndex(x => x.id === targetId);
+    if (isAfter) toIdx++;
+    parsedData.items.splice(toIdx, 0, moved);
+
+    draggedItemId = null;
+    renderAll();
+    showToast(t('toastMoved'));
+  }
+
+  function onSectionDragOver(e) {
+    if (!draggedItemId) return;
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-target-section');
+  }
+
+  function onSectionDragLeave(e) {
+    e.currentTarget.classList.remove('drag-target-section');
+  }
+
+  function onSectionDrop(e, targetCatKey) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-target-section');
+    if (!draggedItemId) return;
+
+    const fromIdx = parsedData.items.findIndex(x => x.id === draggedItemId);
+    if (fromIdx === -1) return;
+
+    const [moved] = parsedData.items.splice(fromIdx, 1);
+    moved.category = targetCatKey;
+    moved.isVariable = isGroupVariable(targetCatKey);
+    parsedData.items.push(moved);
+
+    draggedItemId = null;
+    renderAll();
+    showToast(t('toastMoved'));
   }
 
   function renderAll() {
@@ -1382,40 +1904,43 @@
       return true;
     });
 
-    const groups = [
-      { key: 'visual', title: config.agVisual, badge: `AG_ID: ${config.agIdVisual} • Attributiv`, pillClass: 'visual' },
-      { key: 'tester', title: config.agTester, badge: `AG_ID: ${config.agIdTester} • Attributiv`, pillClass: 'tester' },
-      { key: 'moisture', title: config.agMoisture, badge: `AG_ID: ${config.agIdMoisture} • Attributiv`, pillClass: 'moisture' },
-      { key: 'cmm', title: config.agCmm, badge: `AG_ID: ${config.agIdCmm} • Variabel`, pillClass: 'cmm' }
-    ];
+    const allGroups = getAllGroups();
 
-    output.innerHTML = groups.map(g => {
+    output.innerHTML = allGroups.map(g => {
       const rows = filtered.filter(x => x.category === g.key);
-      if (!rows.length) return '';
+      // Az egyedi (saját) blokkokat akkor is mutatjuk, ha még üresek, hogy bele lehessen húzni sorokat
+      if (!rows.length && !g.isCustom) return '';
 
       let mkposCounter = 0;
       let prevTolSig = null;
 
       return `
-        <div class="section">
+        <div class="section" id="sec_${g.key}"
+             ondragover="onSectionDragOver(event)"
+             ondragleave="onSectionDragLeave(event)"
+             ondrop="onSectionDrop(event, '${g.key}')">
           <div class="section-header">
             <div class="section-title">
               <span>${g.title}</span>
-              <span class="pill ${g.pillClass}">${g.badge} (${rows.length} ${t('itemsUnit')})</span>
+              <span class="pill ${g.pillClass}">AG_ID: ${g.agId} • ${g.isVar ? 'Variabel' : 'Attributiv'} (${rows.length} ${t('itemsUnit')})</span>
             </div>
-            <div style="font-size:0.78rem; color:var(--muted);">PL_ID: ${config.plId} | PEGRP_ID: ${config.pegrpId}</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:0.78rem; color:var(--muted);">PL_ID: ${config.plId} | PEGRP_ID: ${config.pegrpId}</span>
+              ${g.isCustom ? `<button type="button" class="danger" onclick="deleteCustomGroup('${g.key}')">✕</button>` : ''}
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
+                  <th style="width:32px;"></th>
                   <th>${t('thDone')}</th>
                   <th>${t('thOp')}</th>
                   <th>${t('thNo')}</th>
                   <th>${t('thChar')}</th>
                   <th>${t('thStamp')}</th>
                   <th>${t('thClass')}</th>
-                  ${g.key === 'cmm' ? `
+                  ${g.isVar ? `
                     <th>${t('thMachine')}</th>
                     <th>${t('thParam')}</th>
                     <th>${t('thNom')}</th>
@@ -1428,25 +1953,32 @@
                 </tr>
               </thead>
               <tbody>
-                ${rows.map(r => {
-                  if (g.key === 'cmm') mkposCounter++;
+                ${rows.length ? rows.map(r => {
+                  if (g.isVar) mkposCounter++;
                   const autoMkpos = config.mkposMode === 'charNo' ? `MKPOS=${r.charNo}` : `MKPOS=${mkposCounter}`;
                   const mkposVal = r.customMkpos || autoMkpos;
                   const babtecDisplayName = includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName;
 
                   const tolSig = `${r.usgDirect}|${r.osgDirect}`;
-                  const tolChanged = prevTolSig !== null && prevTolSig !== tolSig && g.key === 'cmm';
+                  const tolChanged = prevTolSig !== null && prevTolSig !== tolSig && g.isVar;
                   prevTolSig = tolSig;
 
                   return `
-                    <tr id="row_${r.id}">
+                    <tr id="row_${r.id}"
+                        ondragstart="onRowDragStart(event, '${r.id}')"
+                        ondragend="onRowDragEnd(event, '${r.id}')"
+                        ondragover="onRowDragOver(event)"
+                        ondragleave="onRowDragLeave(event)"
+                        ondrop="onRowDrop(event, '${r.id}')">
+                      <td>
+                        <span class="drag-handle" title="Fogd meg és húzd a sor átrendezéséhez"
+                              onmousedown="enableRowDrag(this)"
+                              onmouseup="disableRowDrag(this.closest('tr'))">⋮⋮</span>
+                      </td>
                       <td><input type="checkbox" onchange="this.closest('tr').classList.toggle('done-row', this.checked)" /></td>
                       <td>
                         <select class="cell-select" onchange="updateItem('${r.id}', 'category', this.value)">
-                          <option value="visual" ${r.category === 'visual' ? 'selected' : ''}>${t('opVisual')}</option>
-                          <option value="tester" ${r.category === 'tester' ? 'selected' : ''}>${t('opTester')}</option>
-                          <option value="moisture" ${r.category === 'moisture' ? 'selected' : ''}>${t('opMoisture')}</option>
-                          <option value="cmm" ${r.category === 'cmm' ? 'selected' : ''}>${t('opCmm')}</option>
+                          ${allGroups.map(opt => `<option value="${opt.key}" ${r.category === opt.key ? 'selected' : ''}>${opt.title.slice(0, 28)}</option>`).join('')}
                         </select>
                       </td>
                       <td>
@@ -1469,7 +2001,7 @@
                           <option value="W" ${r.specClass === 'W' ? 'selected' : ''}>W</option>
                         </select>
                       </td>
-                      ${g.key === 'cmm' ? `
+                      ${g.isVar ? `
                         <td>
                           <select class="cell-select" onchange="updateItem('${r.id}', 'machineType', this.value)">
                             <option value="Werth" ${r.machineType === 'Werth' ? 'selected' : ''}>Werth</option>
@@ -1511,7 +2043,9 @@
                       </td>
                     </tr>
                   `;
-                }).join('')}
+                }).join('') : `
+                  <tr><td colspan="15" style="text-align:center; color:var(--muted); padding:14px;">${t('emptyGroupHint')}</td></tr>
+                `}
               </tbody>
             </table>
           </div>
@@ -1560,12 +2094,7 @@
     const ppVersion = 1;
     const artId = 199001;
 
-    const groupDefs = [
-      { key: 'visual', agId: config.agIdVisual, bez: config.agVisual, sort: 1 },
-      { key: 'tester', agId: config.agIdTester, bez: config.agTester, sort: 2 },
-      { key: 'moisture', agId: config.agIdMoisture, bez: config.agMoisture, sort: 3 },
-      { key: 'cmm', agId: config.agIdCmm, bez: config.agCmm, sort: 4 }
-    ];
+    const allGroups = getAllGroups();
 
     let ppagXml = '';
     let ppmkXml = '';
@@ -1576,13 +2105,15 @@
     let nextPpagId = 29001;
     let nextPpmkId = 390001;
     let nextMkId = 890001;
+    let sortOrder = 0;
 
-    groupDefs.forEach(gd => {
+    allGroups.forEach(gd => {
       const rows = filtered.filter(x => x.category === gd.key);
       if (!rows.length) return;
 
+      sortOrder++;
       const ppagId = nextPpagId++;
-      agMasterSet.set(gd.agId, gd.bez);
+      agMasterSet.set(gd.agId, gd.title);
 
       ppagXml += `
   <PPARBEITSGANG>
@@ -1591,7 +2122,7 @@
     <PP_ID>${ppId}</PP_ID>
     <PL_ID>${config.plId}</PL_ID>
     <AG_ID>${gd.agId}</AG_ID>
-    <PPAG_SORT>${gd.sort}</PPAG_SORT>
+    <PPAG_SORT>${sortOrder}</PPAG_SORT>
     <PPAG_ERSTELLT_VON>${config.userId}</PPAG_ERSTELLT_VON>
     <PPAG_ERSTELLT_AM>${nowIso}</PPAG_ERSTELLT_AM>
     <PPAG_UEBERWTYP>2</PPAG_UEBERWTYP>
@@ -1608,7 +2139,7 @@
       rows.forEach((r, idx) => {
         const ppmkId = nextPpmkId++;
         const mkId = nextMkId++;
-        const isVar = (r.category === 'cmm' || r.isVariable);
+        const isVar = (gd.isVar || r.isVariable);
         if (isVar) mkposCounter++;
 
         const mkBez = includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName;
@@ -1900,36 +2431,71 @@
     downloadFile(`${planNo}_export.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
   }
 
-  function exportDfd() {
+  function exportDfq() {
     const { meta, items } = parsedData;
+    const hideDup = document.getElementById('filterDuplicates').checked;
     const includeNo = document.getElementById('includeCharNoInName').checked;
-    const cmmItems = items.filter(x => x.category === 'cmm' || x.isVariable);
-    if (!cmmItems.length) {
+
+    const baseNames = new Set(items.filter(x => Number(x.charNo) < 500).map(x => x.cleanName.toLowerCase()));
+    const filtered = items.filter(it => !(hideDup && Number(it.charNo) >= 500 && baseNames.has(it.cleanName.toLowerCase())));
+
+    const targetItems = dfqConfig.scope === 'all'
+      ? filtered
+      : filtered.filter(x => x.category === 'cmm' || x.isVariable);
+
+    if (!targetItems.length) {
       showToast(t('toastNoData'));
       return;
     }
 
+    const fmtQdasNum = (val) => {
+      if (val === '' || val === undefined || val === null) return '';
+      const num = parseFloat(String(val).replace(',', '.'));
+      if (isNaN(num)) return '';
+      const str = num.toFixed(dfqConfig.k2022 || 3);
+      return dfqConfig.decSep === ',' ? str.replace('.', ',') : str;
+    };
+
     const out = [
-      `K0100 ${cmmItems.length}`,
+      `K0100 ${targetItems.length}`,
       `K1001 ${meta.partNo || '30000000'}`,
-      `K1002 ${meta.partName || 'Bauteil'}`,
-      `K1041 ${meta.drawingNo || ''}`
+      `K1002 ${meta.partName || 'Bauteil'}`
     ];
 
-    cmmItems.forEach((it, idx) => {
+    if (dfqConfig.k1005) out.push(`K1005 ${dfqConfig.k1005}`);
+    if (meta.drawingNo) out.push(`K1041 ${meta.drawingNo}`);
+    if (meta.drawingIndex) out.push(`K1042 ${meta.drawingIndex}`);
+    if (dfqConfig.k1085) out.push(`K1085 ${dfqConfig.k1085}`);
+    if (dfqConfig.k1086) out.push(`K1086 ${dfqConfig.k1086}`);
+
+    targetItems.forEach((it, idx) => {
       const n = idx + 1;
       const name = includeNo ? `${it.charNo} ${it.cleanName}` : it.cleanName;
       out.push(`K2001/${n} ${it.charNo}`);
       out.push(`K2002/${n} ${name}`);
-      out.push(`K2004/${n} 0`);
-      out.push(`K2101/${n} ${it.nom || '0.000'}`);
-      out.push(`K2110/${n} ${it.usgDirect || '0.000'}`);
-      out.push(`K2111/${n} ${it.osgDirect || '0.000'}`);
-      out.push(`K2142/${n} ${it.unit || 'mm'}`);
+      out.push(`K2004/${n} ${it.isVariable ? (dfqConfig.k2004 || '0') : '1'}`);
+      out.push(`K2022/${n} ${dfqConfig.k2022 || 3}`);
+
+      const nomStr = fmtQdasNum(it.nom);
+      const usgStr = fmtQdasNum(it.usgDirect);
+      const osgStr = fmtQdasNum(it.osgDirect);
+
+      if (nomStr) out.push(`K2101/${n} ${nomStr}`);
+      if (usgStr) {
+        out.push(`K2110/${n} ${usgStr}`);
+        out.push(`K2120/${n} 1`);
+      }
+      if (osgStr) {
+        out.push(`K2111/${n} ${osgStr}`);
+        out.push(`K2121/${n} 1`);
+      }
+      if (it.unit) out.push(`K2142/${n} ${it.unit}`);
     });
 
     const planNo = applyPattern(config.planPattern, meta) || 'Babtec_Plan';
-    downloadFile(`${planNo}.dfd`, out.join('\r\n'), 'text/plain;charset=utf-8;');
+    const ext = (dfqConfig.ext || 'dfq').toLowerCase();
+    downloadFile(`${planNo}.${ext}`, out.join('\r\n'), 'text/plain;charset=utf-8;');
+    showToast(t('toastDfqOk', { n: targetItems.length }));
   }
 
   function downloadFile(filename, content, mime) {
