@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CASQ-it → BabtecQ Ellenőrzési Terv Konverter & Szerkesztő</title>
+  <title>CASQ-it → BabtecQ XML Ellenőrzési Terv Konverter</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
@@ -18,6 +18,7 @@
       --accent-hover: #0369a1;
       --accent-soft: #e0f2fe;
       --green: #16a34a;
+      --green-hover: #15803d;
       --green-soft: #dcfce7;
       --amber: #d97706;
       --amber-soft: #fef3c7;
@@ -37,7 +38,7 @@
       padding: 20px;
     }
 
-    .container { max-width: 1620px; margin: 0 auto; }
+    .container { max-width: 1640px; margin: 0 auto; }
 
     header {
       background: var(--panel);
@@ -56,12 +57,12 @@
     h1 { font-size: 1.32rem; font-weight: 700; display: flex; align-items: center; gap: 10px; color: var(--text); }
     h1 span.badge {
       font-size: 0.74rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid #bae6fd;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #86efac;
       padding: 2px 10px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -137,6 +138,12 @@
       gap: 6px;
     }
     button:hover { background: var(--accent-hover); }
+    button.xml-btn {
+      background: var(--green);
+      font-size: 0.9rem;
+      padding: 9px 16px;
+    }
+    button.xml-btn:hover { background: var(--green-hover); }
     button.secondary {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -266,12 +273,12 @@
     }
     .cell-input:hover { border-color: #94a3b8; }
     .cell-input:focus { outline: none; border-color: var(--accent); background: #ffffff; }
-    .w-name { width: 240px; font-weight: 600; }
-    .w-sm { width: 60px; text-align: center; }
+    .w-name { width: 230px; font-weight: 600; }
+    .w-sm { width: 58px; text-align: center; }
     .w-num { width: 76px; text-align: right; font-family: Consolas, monospace; }
-    .w-mk { width: 92px; font-family: Consolas, monospace; }
-    .w-freq { width: 96px; }
-    .w-dev { width: 145px; }
+    .w-mk { width: 90px; font-family: Consolas, monospace; }
+    .w-freq { width: 92px; }
+    .w-dev { width: 135px; }
 
     select.cell-select, select.toolbar-select {
       background: var(--input-bg);
@@ -294,7 +301,7 @@
       margin-left: 4px;
     }
 
-    /* Modal (Sablon & Mapping Szerkesztő) */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -310,9 +317,9 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      max-width: 860px;
+      max-width: 920px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       padding: 22px;
       box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
@@ -321,13 +328,13 @@
     .modal p.sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 16px; }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
     .field label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
       margin-bottom: 4px;
       font-weight: 600;
@@ -339,7 +346,7 @@
       color: var(--text);
       padding: 7px 10px;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
     }
     .field input:focus, .field select:focus { outline: none; border-color: var(--accent); background: #ffffff; }
     .modal-footer {
@@ -349,6 +356,15 @@
       padding-top: 14px;
       border-top: 1px solid var(--border);
       margin-top: 10px;
+    }
+
+    .xml-scan-box {
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
     }
 
     .raw-box {
@@ -394,9 +410,9 @@
 <body>
 <div class="container">
   <header>
-    <h1>CASQ-it → BabtecQ Konverter <span class="badge">Werth • Zeiss • Keyence</span></h1>
+    <h1>CASQ-it → BabtecQ XML Konverter <span class="badge">BabtecQ 8.2.3.0 XML Ready</span></h1>
     <div class="header-actions">
-      <button class="secondary" id="btnOpenSettings">⚙️ BabtecQ Sablon & Gépek</button>
+      <button class="secondary" id="btnOpenSettings">⚙️ BabtecQ Sablon & XML ID-k</button>
       <button class="secondary" id="btnAddRow">+ Új tétel hozzáadása</button>
     </div>
   </header>
@@ -408,7 +424,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div style="font-size:1.05rem; font-weight:600;">Húzd ide a CASQ-it-ből nyomtatott PDF ellenőrzési tervet, vagy <strong>kattints a tallózáshoz</strong></div>
-    <p>Támogatja a Werth, Zeiss, Keyence és általános mérőgépes (Variabel) méréseket, szabadon szerkeszthető sorokkal.</p>
+    <p>A program kiszámolja a Babtec határértékeket (USG / OSG), rendezi a műveleteket, és közvetlenül importálható <strong>BabtecQ .XML</strong> fájlt generál.</p>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -419,7 +435,7 @@
       </label>
       <label class="toggle">
         <input type="checkbox" id="commaDecimal" checked />
-        Tizedesvessző (28,150)
+        Tizedesvessző (nézetben)
       </label>
       <label class="toggle">
         <input type="checkbox" id="includeCharNoInName" checked />
@@ -427,14 +443,9 @@
       </label>
     </div>
     <div class="control-group">
-      <select class="toolbar-select" id="dfdMachineFilter" title="Melyik mérőgép tételei kerüljenek a DFD fájlba?">
-        <option value="ALL">DFD: Összes mérőgépes (Variabel)</option>
-        <option value="Werth">DFD: Csak Werth</option>
-        <option value="Zeiss">DFD: Csak Zeiss</option>
-        <option value="Keyence">DFD: Csak Keyence</option>
-      </select>
-      <button class="secondary" id="btnExportCsv">CSV exportálás</button>
-      <button id="btnExportDfd">Q-DAS .DFD generálása</button>
+      <button class="secondary" id="btnExportCsv">CSV export</button>
+      <button class="secondary" id="btnExportDfd">Q-DAS .DFD</button>
+      <button class="xml-btn" id="btnExportXml">⬇️ BabtecQ .XML generálása</button>
     </div>
   </div>
 
@@ -450,11 +461,24 @@
   </details>
 </div>
 
-<!-- Sablon & Mapping Szerkesztő Modal -->
+<!-- Sablon & XML ID Szerkesztő Modal -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-    <h2>⚙️ BabtecQ Sablon & Mérőgép Beállítások</h2>
-    <p class="sub">Itt szabhatod testre a tervszám-sablonokat, a munkaműveletek neveit, a mérőgépek alapértelmezett kódjait (Werth, Zeiss, Keyence) és az MKPOS számozást.</p>
+    <h2>⚙️ BabtecQ Sablon & XML Adatbázis ID-k</h2>
+    <p class="sub">Az XML importáláshoz a BabtecQ az adatbázisban szereplő belső azonosítókat (<code>AG_ID</code>, <code>PL_ID</code>, <code>PMTYP_ID</code>, <code>PEGRP_ID</code>) használja. A mintafájlod alapján az alapértelmezett értékek már be vannak állítva.</p>
+
+    <div class="xml-scan-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <strong>Minta BabtecQ XML beolvasása (opcionális):</strong> Ha van egy másik kész XML exportod is (pl. amiben benne van a <code>KS-HU</code>, <code>100% Prüfung</code> vagy a <code>Zeiss / Keyence</code>), töltsd be ide, és kiírja a benne lévő ID-kat!
+        </div>
+        <div>
+          <input type="file" id="sampleXmlInput" accept=".xml" hidden />
+          <button class="secondary" onclick="document.getElementById('sampleXmlInput').click()">📂 Minta XML beolvasása</button>
+        </div>
+      </div>
+      <div id="sampleXmlResult" style="margin-top:8px; font-family:Consolas, monospace; font-size:0.8rem; color:#0369a1;"></div>
+    </div>
 
     <div class="form-grid">
       <div class="field">
@@ -466,21 +490,28 @@
         <input type="text" id="cfgPlanNamePattern" />
       </div>
       <div class="field">
-        <label>Alapértelmezett Vevő kód (Kunde)</label>
-        <input type="text" id="cfgCustomer" />
+        <label>PP_BEREICH (2 = Fertigungsprüfung)</label>
+        <input type="number" id="cfgBereich" />
       </div>
       <div class="field">
-        <label>Prüfart / Prüfplatz / Produktionsgruppe</label>
-        <input type="text" id="cfgProdGroup" />
+        <label>PL_ID (Prüfplatz ID, pl. 28 = Fertigung MS)</label>
+        <input type="number" id="cfgPlId" />
       </div>
       <div class="field">
-        <label>Alapértelmezett mérőgép (ha a PDF-ben nincs megadva)</label>
-        <select id="cfgDefaultMachine">
-          <option value="Werth">Werth ScopeCheck</option>
-          <option value="Zeiss">Zeiss CMM</option>
-          <option value="Keyence">Keyence</option>
-          <option value="Mérőgép">Mérőgép (általános)</option>
-        </select>
+        <label>PEGRP_ID (2 = 4-fach Werkzeug)</label>
+        <input type="number" id="cfgPegrpId" />
+      </div>
+      <div class="field">
+        <label>QRK_ID (4 = Nur Sollgrenzen)</label>
+        <input type="number" id="cfgQrkId" />
+      </div>
+      <div class="field">
+        <label>PP_ERSTELLT_VON (Felhasználó ID, pl. 979)</label>
+        <input type="number" id="cfgUserId" />
+      </div>
+      <div class="field">
+        <label>PP_VERANTWORTLICH (Felelős ID, pl. 8089)</label>
+        <input type="number" id="cfgRespId" />
       </div>
       <div class="field">
         <label>MKPOS sorszámozás módja</label>
@@ -489,49 +520,61 @@
           <option value="charNo">CASQ-it sorszám alapján (MKPOS=110, 120...)</option>
         </select>
       </div>
-      <div class="field">
-        <label>Werth eszköz kód (Prüfmitteltyp)</label>
-        <input type="text" id="cfgCodeWerth" />
-      </div>
-      <div class="field">
-        <label>Zeiss eszköz kód (Prüfmitteltyp)</label>
-        <input type="text" id="cfgCodeZeiss" />
-      </div>
-      <div class="field">
-        <label>Keyence eszköz kód (Prüfmitteltyp)</label>
-        <input type="text" id="cfgCodeKeyence" />
-      </div>
-      <div class="field">
-        <label>Alapértelmezett gyakoriság (Vizuális)</label>
-        <input type="text" id="cfgFreqVisual" />
-      </div>
-      <div class="field">
-        <label>Alapértelmezett gyakoriság (Mérőgépes)</label>
-        <input type="text" id="cfgFreqCmm" />
-      </div>
-      <div class="field">
-        <label>Alapértelmezett hiba / intézkedés csoport</label>
-        <input type="text" id="cfgErrorAction" />
-      </div>
     </div>
 
-    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);">Munkaműveletek (Arbeitsgänge) megnevezése a Babtecben</h3>
+    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);">Munkaműveletek (AG_ID) és Megnevezések</h3>
     <div class="form-grid">
       <div class="field">
-        <label>1. Vizuális / kézi munkaművelet</label>
+        <label>1. Vizuális (KS-HU) — AG_ID</label>
+        <input type="number" id="cfgAgIdVisual" />
+      </div>
+      <div class="field">
+        <label>1. Vizuális megnevezés</label>
         <input type="text" id="cfgAgVisual" />
       </div>
       <div class="field">
-        <label>2. Teszteres / 100% munkaművelet</label>
+        <label>2. Teszter (100% Prüfung) — AG_ID</label>
+        <input type="number" id="cfgAgIdTester" />
+      </div>
+      <div class="field">
+        <label>2. Teszter megnevezés</label>
         <input type="text" id="cfgAgTester" />
       </div>
       <div class="field">
-        <label>3. Nedvességmérés munkaművelet</label>
+        <label>3. Nedvességmérés — AG_ID</label>
+        <input type="number" id="cfgAgIdMoisture" />
+      </div>
+      <div class="field">
+        <label>3. Nedvességmérés megnevezés</label>
         <input type="text" id="cfgAgMoisture" />
       </div>
       <div class="field">
-        <label>4. Mérőgépes (Werth / Zeiss / Keyence) munkaművelet</label>
+        <label>4. Mérőgép (Werth/Zeiss/Keyence) — AG_ID</label>
+        <input type="number" id="cfgAgIdCmm" />
+      </div>
+      <div class="field">
+        <label>4. Mérőgép megnevezés</label>
         <input type="text" id="cfgAgCmm" />
+      </div>
+    </div>
+
+    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);">Mérőeszköz típus ID-k (PMTYP_ID & PMK_ID)</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Werth PMTYP_ID (minta alapján: 114)</label>
+        <input type="number" id="cfgPmIdWerth" />
+      </div>
+      <div class="field">
+        <label>Werth PMK_ID (minta alapján: 1358)</label>
+        <input type="number" id="cfgPmkIdWerth" />
+      </div>
+      <div class="field">
+        <label>Zeiss PMTYP_ID</label>
+        <input type="number" id="cfgPmIdZeiss" />
+      </div>
+      <div class="field">
+        <label>Keyence PMTYP_ID</label>
+        <input type="number" id="cfgPmIdKeyence" />
       </div>
     </div>
 
@@ -545,7 +588,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast">Vágólapra másolva!</div>
+<div class="toast" id="toast">Kész!</div>
 
 <script>
   window.addEventListener('DOMContentLoaded', () => {
@@ -559,25 +602,30 @@
   const DEFAULT_CONFIG = {
     planPattern: '{partNo}-FP',
     planNamePattern: '{partNo}_{partName}',
-    customer: '88670',
-    prodGroup: 'SPC | FP | 4-fach Werkzeug | Stückzahl | Nest:',
-    defaultMachine: 'Mérőgép',
-    codeWerth: 'G-E-13-020',
-    codeZeiss: 'Zeiss CMM',
-    codeKeyence: 'Keyence',
+    bereich: 2,
+    plId: 28,
+    pegrpId: 2,
+    qrkId: 4,
+    userId: 979,
+    respId: 8089,
     mkposMode: 'seq',
-    freqVisual: '1 / Schicht',
-    freqCmm: '4 / 1500 Stück',
-    errorAction: 'Haupt | Mensch / Maschine | Fehlermeldung INTERN',
+    agIdVisual: 448,
     agVisual: 'KS-HU / je Schicht / Allgemein',
+    agIdTester: 448,
     agTester: '100% Prüfung / 100% controlling',
+    agIdMoisture: 448,
     agMoisture: '1075_Restfeuchte-Messung',
-    agCmm: '(A,B,C,D) E=Prod.-anfang/-ende - Spritzen / Mérőgép (Werth / Zeiss / Keyence)'
+    agIdCmm: 448,
+    agCmm: '(A,B,C,D) E=Prod.-anfang/-ende - Spritzen / Mérőgép',
+    pmIdWerth: 114,
+    pmkIdWerth: 1358,
+    pmIdZeiss: 114,
+    pmIdKeyence: 114
   };
 
   let savedCfg = {};
   try {
-    savedCfg = JSON.parse(localStorage.getItem('babtec_converter_cfg_v2') || '{}');
+    savedCfg = JSON.parse(localStorage.getItem('babtec_xml_cfg_v1') || '{}');
   } catch (e) {}
 
   let config = { ...DEFAULT_CONFIG, ...savedCfg };
@@ -619,33 +667,77 @@
   });
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('btnExportDfd').addEventListener('click', exportDfd);
+  document.getElementById('btnExportXml').addEventListener('click', exportBabtecXml);
+
+  // Minta Babtec XML beolvasása az ID-k kinyeréséhez
+  document.getElementById('sampleXmlInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    const doc = new DOMParser().parseFromString(text, 'text/xml');
+    const info = [];
+
+    doc.querySelectorAll('ARBEITSGANG').forEach(ag => {
+      const id = ag.querySelector('AG_ID')?.textContent;
+      const bez = ag.querySelector('AG_BEZ')?.textContent;
+      if (id) info.push(`AG_ID=${id} (${bez})`);
+    });
+    doc.querySelectorAll('PRUEFPLATZ').forEach(pl => {
+      const id = pl.querySelector('PL_ID')?.textContent;
+      const nr = pl.querySelector('PL_NR')?.textContent;
+      if (id) info.push(`PL_ID=${id} (${nr})`);
+    });
+    doc.querySelectorAll('PMTYPEN').forEach(pm => {
+      const id = pm.querySelector('PMTYP_ID')?.textContent;
+      const nr = pm.querySelector('PMTYP_NR')?.textContent;
+      const bez = pm.querySelector('PMTYP_BEZ')?.textContent;
+      if (id) info.push(`PMTYP_ID=${id} (${nr} - ${bez})`);
+    });
+    doc.querySelectorAll('PRODGRUPPE').forEach(pg => {
+      const id = pg.querySelector('PEGRP_ID')?.textContent;
+      const nr = pg.querySelector('PEGRP_NR')?.textContent;
+      if (id) info.push(`PEGRP_ID=${id} (${nr})`);
+    });
+
+    document.getElementById('sampleXmlResult').textContent = info.length
+      ? 'Talált azonosítók: ' + info.join(' | ')
+      : 'Nem található törzsadat blokk ebben az XML fájlban.';
+  });
 
   document.getElementById('btnOpenSettings').addEventListener('click', () => {
     document.getElementById('cfgPlanPattern').value = config.planPattern;
     document.getElementById('cfgPlanNamePattern').value = config.planNamePattern;
-    document.getElementById('cfgCustomer').value = config.customer;
-    document.getElementById('cfgProdGroup').value = config.prodGroup;
-    document.getElementById('cfgDefaultMachine').value = config.defaultMachine;
-    document.getElementById('cfgCodeWerth').value = config.codeWerth;
-    document.getElementById('cfgCodeZeiss').value = config.codeZeiss;
-    document.getElementById('cfgCodeKeyence').value = config.codeKeyence;
+    document.getElementById('cfgBereich').value = config.bereich;
+    document.getElementById('cfgPlId').value = config.plId;
+    document.getElementById('cfgPegrpId').value = config.pegrpId;
+    document.getElementById('cfgQrkId').value = config.qrkId;
+    document.getElementById('cfgUserId').value = config.userId;
+    document.getElementById('cfgRespId').value = config.respId;
     document.getElementById('cfgMkposMode').value = config.mkposMode;
-    document.getElementById('cfgFreqVisual').value = config.freqVisual;
-    document.getElementById('cfgFreqCmm').value = config.freqCmm;
-    document.getElementById('cfgErrorAction').value = config.errorAction;
+
+    document.getElementById('cfgAgIdVisual').value = config.agIdVisual;
     document.getElementById('cfgAgVisual').value = config.agVisual;
+    document.getElementById('cfgAgIdTester').value = config.agIdTester;
     document.getElementById('cfgAgTester').value = config.agTester;
+    document.getElementById('cfgAgIdMoisture').value = config.agIdMoisture;
     document.getElementById('cfgAgMoisture').value = config.agMoisture;
+    document.getElementById('cfgAgIdCmm').value = config.agIdCmm;
     document.getElementById('cfgAgCmm').value = config.agCmm;
+
+    document.getElementById('cfgPmIdWerth').value = config.pmIdWerth;
+    document.getElementById('cfgPmkIdWerth').value = config.pmkIdWerth;
+    document.getElementById('cfgPmIdZeiss').value = config.pmIdZeiss;
+    document.getElementById('cfgPmIdKeyence').value = config.pmIdKeyence;
+
     settingsModal.classList.add('open');
   });
 
   document.getElementById('btnCloseSettings').addEventListener('click', () => settingsModal.classList.remove('open'));
   document.getElementById('btnResetSettings').addEventListener('click', () => {
     config = { ...DEFAULT_CONFIG };
-    try { localStorage.setItem('babtec_converter_cfg_v2', JSON.stringify(config)); } catch (e) {}
+    try { localStorage.setItem('babtec_xml_cfg_v1', JSON.stringify(config)); } catch (e) {}
     settingsModal.classList.remove('open');
-    showToast('Gyári Babtec sablon visszaállítva!');
+    showToast('Gyári BabtecQ 8.2.3.0 XML sablon visszaállítva!');
     if (parsedData.items.length) renderAll();
   });
 
@@ -653,24 +745,31 @@
     config = {
       planPattern: document.getElementById('cfgPlanPattern').value.trim() || DEFAULT_CONFIG.planPattern,
       planNamePattern: document.getElementById('cfgPlanNamePattern').value.trim() || DEFAULT_CONFIG.planNamePattern,
-      customer: document.getElementById('cfgCustomer').value.trim(),
-      prodGroup: document.getElementById('cfgProdGroup').value.trim(),
-      defaultMachine: document.getElementById('cfgDefaultMachine').value,
-      codeWerth: document.getElementById('cfgCodeWerth').value.trim(),
-      codeZeiss: document.getElementById('cfgCodeZeiss').value.trim(),
-      codeKeyence: document.getElementById('cfgCodeKeyence').value.trim(),
+      bereich: Number(document.getElementById('cfgBereich').value) || 2,
+      plId: Number(document.getElementById('cfgPlId').value) || 28,
+      pegrpId: Number(document.getElementById('cfgPegrpId').value) || 2,
+      qrkId: Number(document.getElementById('cfgQrkId').value) || 4,
+      userId: Number(document.getElementById('cfgUserId').value) || 979,
+      respId: Number(document.getElementById('cfgRespId').value) || 8089,
       mkposMode: document.getElementById('cfgMkposMode').value,
-      freqVisual: document.getElementById('cfgFreqVisual').value.trim(),
-      freqCmm: document.getElementById('cfgFreqCmm').value.trim(),
-      errorAction: document.getElementById('cfgErrorAction').value.trim(),
+
+      agIdVisual: Number(document.getElementById('cfgAgIdVisual').value) || 448,
       agVisual: document.getElementById('cfgAgVisual').value.trim(),
+      agIdTester: Number(document.getElementById('cfgAgIdTester').value) || 448,
       agTester: document.getElementById('cfgAgTester').value.trim(),
+      agIdMoisture: Number(document.getElementById('cfgAgIdMoisture').value) || 448,
       agMoisture: document.getElementById('cfgAgMoisture').value.trim(),
-      agCmm: document.getElementById('cfgAgCmm').value.trim()
+      agIdCmm: Number(document.getElementById('cfgAgIdCmm').value) || 448,
+      agCmm: document.getElementById('cfgAgCmm').value.trim(),
+
+      pmIdWerth: Number(document.getElementById('cfgPmIdWerth').value) || 114,
+      pmkIdWerth: Number(document.getElementById('cfgPmkIdWerth').value) || 1358,
+      pmIdZeiss: Number(document.getElementById('cfgPmIdZeiss').value) || 114,
+      pmIdKeyence: Number(document.getElementById('cfgPmIdKeyence').value) || 114
     };
-    try { localStorage.setItem('babtec_converter_cfg_v2', JSON.stringify(config)); } catch (e) {}
+    try { localStorage.setItem('babtec_xml_cfg_v1', JSON.stringify(config)); } catch (e) {}
     settingsModal.classList.remove('open');
-    showToast('Sablon beállítások elmentve!');
+    showToast('XML és sablon beállítások elmentve!');
     renderAll();
   });
 
@@ -678,16 +777,8 @@
     return 'id_' + Math.random().toString(36).slice(2, 11);
   }
 
-  function getDeviceCode(machineType) {
-    if (machineType === 'Werth') return config.codeWerth || 'Werth';
-    if (machineType === 'Zeiss') return config.codeZeiss || 'Zeiss';
-    if (machineType === 'Keyence') return config.codeKeyence || 'Keyence';
-    return 'Mérőgép';
-  }
-
   document.getElementById('btnAddRow').addEventListener('click', () => {
     const nextNo = parsedData.items.length ? Math.max(...parsedData.items.map(i => Number(i.charNo) || 0)) + 10 : 10;
-    const mType = config.defaultMachine || 'Mérőgép';
     parsedData.items.push({
       id: genId(),
       charNo: nextNo,
@@ -695,25 +786,25 @@
       stampNo: '',
       isVariable: true,
       category: 'cmm',
-      machineType: mType,
+      machineType: 'Werth',
       specClass: '',
       customMkpos: '',
-      nom: '0.000',
-      lt: '-0.100',
-      ut: '0.100',
+      nom: '10.000',
+      tolLow: '-0.100',
+      tolHigh: '0.100',
       unit: 'mm',
-      freq: config.freqCmm,
-      device: getDeviceCode(mType)
+      sampleSize: 4,
+      freqVal: 1500
     });
     renderAll();
-    showToast('Új mérőgépes tétel hozzáadva!');
+    showToast('Új tétel hozzáadva!');
   });
 
   function showToast(msg) {
     toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
   }
 
   function copyValue(val, btnEl) {
@@ -782,7 +873,7 @@
       const partMatch = l.match(/\b(\d{7,10})\b/);
       if (!meta.partNo && partMatch) meta.partNo = partMatch[1];
 
-      const dwgMatch = l.match(/\b(\d{8,14}_Z\d+|\d{8,14})\b/);
+      const dwgMatch = l.match(/\b([A-Z0-9]{8,14}_Z\d+|[A-Z0-9]{10,14}|\d{8,14})\b/);
       if (dwgMatch && dwgMatch[1] !== meta.partNo) meta.drawingNo = dwgMatch[1];
 
       const idxMatch = l.match(/(?:Index|Rev\.?)[:\s]+([A-Z0-9]{1,3})/i);
@@ -791,7 +882,7 @@
       const dateMatch = l.match(/\b(\d{2}\.\d{2}\.\d{4})\b/);
       if (dateMatch && !meta.drawingDate) meta.drawingDate = dateMatch[1];
 
-      if (!meta.partName && /(Gehaeuse|Gehäuse|Verschaltring|Stecker|Krake|Sensor|BGR)/i.test(l)) {
+      if (!meta.partName && /(Gehaeuse|Gehäuse|Verschaltring|Stecker|Krake|Sensor|BGR|Rahmen)/i.test(l)) {
         meta.partName = l.replace(/Part Name[:\s]*/i, '').trim();
       }
     }
@@ -809,7 +900,6 @@
       const charNo = parseInt(m[1], 10);
       let rest = m[2];
 
-      // Akár a következő 2 sort is hozzáfűzzük a kiértékeléshez, ha nem új sorszámmal kezdődnek
       let lookahead = rest;
       for (let k = 1; k <= 2; k++) {
         const nl = lines[i + k] || '';
@@ -817,48 +907,40 @@
         lookahead += ' ' + nl;
       }
 
-      // 1) Három egymást követő tizedes szám (Nennmaß, UT, LT)
       const numTriplet = lookahead.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})/);
-      // 2) Vagy ± tűrés (pl. 28,15 ± 0,05)
       const plusMinus = lookahead.match(/(\d+[.,]\d{1,4})\s*[±]\s*(\d+[.,]\d{1,4})/);
-      // 3) Vagy min./max. érték (pl. min. 2Nm)
       const minMax = lookahead.match(/\b(min|max)\.?\s*(\d+(?:[.,]\d+)?)\s*(mm|Nm|N)?/i);
 
-      let nom = '', ut = '', lt = '', isVariable = false;
+      let nom = '', tolHigh = '', tolLow = '', isVariable = false;
       let cleanName = rest;
 
       if (numTriplet) {
         isVariable = true;
         nom = numTriplet[1].replace(',', '.');
-        ut = numTriplet[2].replace(',', '.');
-        lt = numTriplet[3].replace(',', '.');
+        tolHigh = numTriplet[2].replace(',', '.');
+        tolLow = numTriplet[3].replace(',', '.');
         const idx = rest.indexOf(numTriplet[1]);
         if (idx > 0) cleanName = rest.slice(0, idx).trim();
       } else if (plusMinus) {
         isVariable = true;
         nom = plusMinus[1].replace(',', '.');
         const tol = plusMinus[2].replace(',', '.');
-        ut = tol;
-        lt = '-' + tol;
+        tolHigh = tol;
+        tolLow = '-' + tol;
       } else if (minMax) {
         isVariable = true;
         nom = minMax[2].replace(',', '.');
-        if (minMax[1].toLowerCase() === 'min') {
-          lt = '0.000';
-          ut = '';
-        } else {
-          lt = '';
-          ut = '0.000';
-        }
+        tolLow = '0.000';
+        tolHigh = '0.000';
       }
 
-      // Ha pozíciótűrés, távolság, magasság, szélesség vagy nyomaték szerepel a névben, akkor is Variabel!
-      if (/Poz\.|Abstand|Távolság|Höhe|Breite|Durchmesser|Átmérő|Drehmoment|Nyomaték|Maß/i.test(lookahead)) {
+      if (/Poz\.|Abstand|Távolság|Höhe|Breite|Durchmesser|Átmérő|Drehmoment|Nyomaték|Maß|Länge/i.test(lookahead)) {
         isVariable = true;
       }
 
-      const freqMatch = lookahead.match(/\b(\d+\s*\/\s*\d+|100%)\b/);
-      const freq = freqMatch ? freqMatch[1].replace(/\s+/g, '') : (isVariable ? config.freqCmm : config.freqVisual);
+      const freqMatch = lookahead.match(/\b(\d+)\s*\/\s*(\d+)\b/);
+      const sampleSize = freqMatch ? parseInt(freqMatch[1], 10) : (isVariable ? 4 : 1);
+      const freqVal = freqMatch ? parseInt(freqMatch[2], 10) : (isVariable ? 1500 : 1);
 
       const specMatch = lookahead.match(/\b(CC|SC|C)\b/);
       const specClass = specMatch ? specMatch[1] : '';
@@ -873,15 +955,9 @@
         isVariable = true;
       }
 
-      // Mérőgép típusának felismerése
-      let machineType = config.defaultMachine || 'Mérőgép';
-      if (/Werth|Scope\s*Check/i.test(lookahead)) machineType = 'Werth';
-      else if (/Zeiss|Calypso|CMM/i.test(lookahead)) machineType = 'Zeiss';
+      let machineType = 'Werth';
+      if (/Zeiss|Calypso|CMM/i.test(lookahead)) machineType = 'Zeiss';
       else if (/Keyence/i.test(lookahead)) machineType = 'Keyence';
-
-      let device = category === 'cmm' ? getDeviceCode(machineType) : 'Vizuális / Kézi';
-      if (category === 'tester') device = 'Teszter / 100%';
-      if (category === 'moisture') device = 'Nedvességmérő';
 
       cleanName = cleanName
         .replace(/\s*[±+-]\s*\d+[.,]\d+\s*(mm|Nm)?/gi, '')
@@ -898,20 +974,36 @@
         machineType,
         specClass,
         customMkpos: '',
-        nom,
-        lt,
-        ut,
+        nom: nom || (isVariable ? '0.000' : ''),
+        tolLow: tolLow || (isVariable ? '0.000' : ''),
+        tolHigh: tolHigh || (isVariable ? '0.000' : ''),
         unit: isVariable ? (/Drehmoment|Nm/i.test(lookahead) ? 'Nm' : 'mm') : '',
-        freq,
-        device
+        sampleSize,
+        freqVal
       });
     }
 
     return { meta, items };
   }
 
+  function calcLimits(item) {
+    const nom = parseFloat(String(item.nom).replace(',', '.')) || 0;
+    const low = parseFloat(String(item.tolLow).replace(',', '.')) || 0;
+    const high = parseFloat(String(item.tolHigh).replace(',', '.')) || 0;
+    // Ha a CASQ-it pozitív számként adta meg a tűrésmezőt (pl. 0.050 és -0.050 vagy 0.050 és 0.050)
+    const usg = low <= 0 ? (nom + low) : (nom - low);
+    const osg = nom + Math.abs(high);
+    return {
+      nom: nom.toFixed(4),
+      usg: usg.toFixed(4),
+      osg: osg.toFixed(4),
+      usgShort: usg.toFixed(3),
+      osgShort: osg.toFixed(3)
+    };
+  }
+
   function formatNum(val) {
-    if (!val && val !== 0) return '';
+    if (val === '' || val === undefined || val === null) return '';
     const str = String(val);
     const useComma = document.getElementById('commaDecimal').checked;
     return useComma ? str.replace('.', ',') : str.replace(',', '.');
@@ -932,21 +1024,11 @@
 
     if (field === 'category') {
       item.isVariable = (value === 'cmm');
-      if (value === 'cmm' && !item.machineType) {
-        item.machineType = config.defaultMachine || 'Mérőgép';
-      }
-      if (value === 'cmm') {
-        item.device = getDeviceCode(item.machineType);
-      }
-      renderAll();
-    } else if (field === 'machineType') {
-      item.device = getDeviceCode(value);
+      if (value === 'cmm' && !item.machineType) item.machineType = 'Werth';
       renderAll();
     } else if (field === 'isVariable') {
       item.isVariable = (value === 'Variabel');
-      if (item.isVariable && item.category !== 'cmm') {
-        item.category = 'cmm';
-      }
+      if (item.isVariable && item.category !== 'cmm') item.category = 'cmm';
       renderAll();
     }
   }
@@ -984,14 +1066,20 @@
 
     metaGrid.innerHTML = `
       <div class="meta-card">
-        <div class="label"><span>Prüfplan-Nr.</span><span>Sablon: ${config.planPattern}</span></div>
+        <div class="label"><span>Cikkszám (ART_NR)</span></div>
+        <div class="row">
+          <input type="text" value="${meta.partNo}" oninput="parsedData.meta.partNo=this.value; renderAll();" placeholder="30004388" />
+        </div>
+      </div>
+      <div class="meta-card">
+        <div class="label"><span>Prüfplan-Nr. (PP_NR)</span></div>
         <div class="row">
           <input type="text" id="metaPlanNo" value="${generatedPlanNo}" />
           <button class="copy-btn" onclick="copyValue(document.getElementById('metaPlanNo').value, this)">📋</button>
         </div>
       </div>
       <div class="meta-card">
-        <div class="label"><span>Prüfplan-Bez.</span></div>
+        <div class="label"><span>Prüfplan-Bez. (PP_BEZ)</span></div>
         <div class="row">
           <input type="text" id="metaPlanName" value="${generatedPlanName}" />
           <button class="copy-btn" onclick="copyValue(document.getElementById('metaPlanName').value, this)">📋</button>
@@ -1007,18 +1095,8 @@
       <div class="meta-card">
         <div class="label"><span>Index / Stand dátum</span></div>
         <div class="row">
-          <input type="text" style="width:65px" value="${meta.drawingIndex}" oninput="parsedData.meta.drawingIndex=this.value" id="metaDwgIdx" placeholder="02" />
-          <button class="copy-btn" onclick="copyValue(document.getElementById('metaDwgIdx').value, this)">📋</button>
+          <input type="text" style="width:65px" value="${meta.drawingIndex}" oninput="parsedData.meta.drawingIndex=this.value" id="metaDwgIdx" placeholder="00" />
           <input type="text" value="${meta.drawingDate}" oninput="parsedData.meta.drawingDate=this.value" id="metaDwgDate" placeholder="23.01.2019" />
-          <button class="copy-btn" onclick="copyValue(document.getElementById('metaDwgDate').value, this)">📋</button>
-        </div>
-      </div>
-      <div class="meta-card">
-        <div class="label"><span>Kunde / Alapbeállítás</span></div>
-        <div class="row">
-          <input type="text" style="width:85px" value="${config.customer}" id="metaCust" />
-          <button class="copy-btn" onclick="copyValue(document.getElementById('metaCust').value, this)">📋</button>
-          <span style="font-size:0.75rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis;" title="${config.prodGroup}">${config.prodGroup}</span>
         </div>
       </div>
     `;
@@ -1031,10 +1109,10 @@
     });
 
     const groups = [
-      { key: 'visual', title: config.agVisual, badge: 'Attributiv • 1/Schicht', pillClass: 'visual' },
-      { key: 'tester', title: config.agTester, badge: 'Attributiv • 100%', pillClass: 'tester' },
-      { key: 'moisture', title: config.agMoisture, badge: 'Attributiv • 1/1500', pillClass: 'moisture' },
-      { key: 'cmm', title: config.agCmm, badge: 'Variabel • Werth / Zeiss / Keyence', pillClass: 'cmm' }
+      { key: 'visual', title: config.agVisual, badge: `AG_ID: ${config.agIdVisual} • Attributiv`, pillClass: 'visual' },
+      { key: 'tester', title: config.agTester, badge: `AG_ID: ${config.agIdTester} • Attributiv`, pillClass: 'tester' },
+      { key: 'moisture', title: config.agMoisture, badge: `AG_ID: ${config.agIdMoisture} • Attributiv`, pillClass: 'moisture' },
+      { key: 'cmm', title: config.agCmm, badge: `AG_ID: ${config.agIdCmm} • Variabel`, pillClass: 'cmm' }
     ];
 
     output.innerHTML = groups.map(g => {
@@ -1050,9 +1128,8 @@
             <div class="section-title">
               <span>${g.title}</span>
               <span class="pill ${g.pillClass}">${g.badge} (${rows.length} tétel)</span>
-              <button class="copy-btn" onclick="copyValue('${g.title.replace(/'/g, "\\'")}', this)">Műveletnév másolása 📋</button>
             </div>
-            <div style="font-size:0.78rem; color:var(--muted);">${config.errorAction}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">PL_ID: ${config.plId} | PEGRP_ID: ${config.pegrpId}</div>
           </div>
           <div class="table-wrap">
             <table>
@@ -1060,21 +1137,19 @@
                 <tr>
                   <th>Kész</th>
                   <th>Művelet</th>
-                  <th>Típus</th>
                   <th>Sorszám</th>
-                  <th>Prüfmerkmal (Babtec név + másolás)</th>
+                  <th>Prüfmerkmal (MK_BEZ)</th>
                   <th>Bélyeg</th>
                   <th>Klasse</th>
                   ${g.key === 'cmm' ? `
                     <th>Mérőgép</th>
-                    <th>Messparameter</th>
+                    <th>MK_PMINFO</th>
                     <th>Nennmaß</th>
-                    <th>USG (Alsó)</th>
-                    <th>OSG (Felső)</th>
-                    <th>Egység</th>
+                    <th>Alsó tűrés</th>
+                    <th>Felső tűrés</th>
+                    <th>XML USG / OSG</th>
                   ` : ''}
-                  <th>Gyakoriság</th>
-                  <th>Eszköz kód</th>
+                  <th>Minta / Gyak.</th>
                   <th>Műveletek</th>
                 </tr>
               </thead>
@@ -1083,13 +1158,10 @@
                   if (g.key === 'cmm') mkposCounter++;
                   const autoMkpos = config.mkposMode === 'charNo' ? `MKPOS=${r.charNo}` : `MKPOS=${mkposCounter}`;
                   const mkposVal = r.customMkpos || autoMkpos;
-
                   const babtecDisplayName = includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName;
-                  const nomF = formatNum(r.nom);
-                  const ltF = formatNum(r.lt);
-                  const utF = formatNum(r.ut);
 
-                  const tolSig = `${ltF}|${utF}`;
+                  const lim = calcLimits(r);
+                  const tolSig = `${r.tolLow}|${r.tolHigh}`;
                   const tolChanged = prevTolSig !== null && prevTolSig !== tolSig && g.key === 'cmm';
                   prevTolSig = tolSig;
 
@@ -1105,12 +1177,6 @@
                         </select>
                       </td>
                       <td>
-                        <select class="cell-select" onchange="updateItem('${r.id}', 'isVariable', this.value)">
-                          <option value="Variabel" ${r.isVariable ? 'selected' : ''}>Variabel</option>
-                          <option value="Attributiv" ${!r.isVariable ? 'selected' : ''}>Attributiv</option>
-                        </select>
-                      </td>
-                      <td>
                         <input class="cell-input w-sm" value="${r.charNo}" onchange="updateItem('${r.id}', 'charNo', this.value); renderAll();" />
                       </td>
                       <td>
@@ -1120,17 +1186,14 @@
                         </div>
                       </td>
                       <td>
-                        <div class="cell-flex">
-                          <input class="cell-input w-sm" placeholder="—" value="${r.stampNo}" oninput="updateItem('${r.id}', 'stampNo', this.value)" />
-                          ${r.stampNo ? `<button class="copy-btn" onclick="copyValue('${r.stampNo}', this)">📋</button>` : ''}
-                        </div>
+                        <input class="cell-input w-sm" placeholder="—" value="${r.stampNo}" oninput="updateItem('${r.id}', 'stampNo', this.value)" />
                       </td>
                       <td>
                         <select class="cell-select" onchange="updateItem('${r.id}', 'specClass', this.value)">
                           <option value="" ${!r.specClass ? 'selected' : ''}>—</option>
                           <option value="C" ${r.specClass === 'C' ? 'selected' : ''}>C</option>
                           <option value="CC" ${r.specClass === 'CC' ? 'selected' : ''}>CC</option>
-                          <option value="SC" ${r.specClass === 'SC' ? 'selected' : ''}>SC</option>
+                          <option value="W" ${r.specClass === 'W' ? 'selected' : ''}>W</option>
                         </select>
                       </td>
                       ${g.key === 'cmm' ? `
@@ -1139,45 +1202,32 @@
                             <option value="Werth" ${r.machineType === 'Werth' ? 'selected' : ''}>Werth</option>
                             <option value="Zeiss" ${r.machineType === 'Zeiss' ? 'selected' : ''}>Zeiss</option>
                             <option value="Keyence" ${r.machineType === 'Keyence' ? 'selected' : ''}>Keyence</option>
-                            <option value="Mérőgép" ${r.machineType === 'Mérőgép' ? 'selected' : ''}>Mérőgép</option>
                           </select>
                         </td>
                         <td>
-                          <div class="cell-flex">
-                            <input class="cell-input w-mk" value="${mkposVal}" oninput="updateItem('${r.id}', 'customMkpos', this.value)" />
-                            <button class="copy-btn" onclick="copyValue('${mkposVal}', this)">📋</button>
-                          </div>
+                          <input class="cell-input w-mk" value="${mkposVal}" oninput="updateItem('${r.id}', 'customMkpos', this.value)" />
+                        </td>
+                        <td>
+                          <input class="cell-input w-num" value="${formatNum(r.nom)}" onchange="updateItem('${r.id}', 'nom', this.value.replace(',', '.')); renderAll();" />
+                        </td>
+                        <td>
+                          <input class="cell-input w-num" value="${formatNum(r.tolLow)}" onchange="updateItem('${r.id}', 'tolLow', this.value.replace(',', '.')); renderAll();" />
                         </td>
                         <td>
                           <div class="cell-flex">
-                            <input class="cell-input w-num" value="${nomF}" onchange="updateItem('${r.id}', 'nom', this.value.replace(',', '.')); renderAll();" />
-                            <button class="copy-btn" onclick="copyValue('${nomF}', this)">📋</button>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="cell-flex">
-                            <input class="cell-input w-num" value="${ltF}" onchange="updateItem('${r.id}', 'lt', this.value.replace(',', '.')); renderAll();" />
-                            <button class="copy-btn" onclick="copyValue('${ltF}', this)">📋</button>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="cell-flex">
-                            <input class="cell-input w-num" value="${utF}" onchange="updateItem('${r.id}', 'ut', this.value.replace(',', '.')); renderAll();" />
-                            <button class="copy-btn" onclick="copyValue('${utF}', this)">📋</button>
+                            <input class="cell-input w-num" value="${formatNum(r.tolHigh)}" onchange="updateItem('${r.id}', 'tolHigh', this.value.replace(',', '.')); renderAll();" />
                             ${tolChanged ? '<span class="tol-alert" title="Eltérő tűrés az előző sorhoz képest!">Tűrés!</span>' : ''}
                           </div>
                         </td>
-                        <td>
-                          <input class="cell-input w-sm" value="${r.unit}" oninput="updateItem('${r.id}', 'unit', this.value)" />
+                        <td style="font-family:Consolas,monospace; font-size:0.78rem; color:var(--muted);">
+                          ${lim.usgShort} .. ${lim.osgShort}
                         </td>
                       ` : ''}
                       <td>
-                        <input class="cell-input w-freq" value="${r.freq}" oninput="updateItem('${r.id}', 'freq', this.value)" />
-                      </td>
-                      <td>
                         <div class="cell-flex">
-                          <input class="cell-input w-dev" value="${r.device}" oninput="updateItem('${r.id}', 'device', this.value)" />
-                          <button class="copy-btn" onclick="copyValue('${r.device}', this)">📋</button>
+                          <input class="cell-input w-sm" type="number" value="${r.sampleSize}" oninput="updateItem('${r.id}', 'sampleSize', Number(this.value))" title="Stichprobe" />
+                          <span>/</span>
+                          <input class="cell-input w-sm" type="number" value="${r.freqVal}" oninput="updateItem('${r.id}', 'freqVal', Number(this.value))" title="Frequenz" />
                         </div>
                       </td>
                       <td>
@@ -1197,6 +1247,336 @@
     }).join('');
   }
 
+  function escapeXml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function isoDateOrNow(ddmmyyyy) {
+    if (ddmmyyyy && /^\d{2}\.\d{2}\.\d{4}$/.test(ddmmyyyy)) {
+      const [d, m, y] = ddmmyyyy.split('.');
+      return `${y}-${m}-${d}T00:00:00+02:00`;
+    }
+    return new Date().toISOString();
+  }
+
+  function exportBabtecXml() {
+    const { meta, items } = parsedData;
+    const hideDup = document.getElementById('filterDuplicates').checked;
+    const includeNo = document.getElementById('includeCharNoInName').checked;
+
+    const baseNames = new Set(items.filter(x => Number(x.charNo) < 500).map(x => x.cleanName.toLowerCase()));
+    const filtered = items.filter(it => !(hideDup && Number(it.charNo) >= 500 && baseNames.has(it.cleanName.toLowerCase())));
+
+    if (!filtered.length) {
+      showToast('Nincs exportálható tétel! Előbb tölts be egy PDF-et vagy adj hozzá sort.');
+      return;
+    }
+
+    const planNo = document.getElementById('metaPlanNo')?.value || applyPattern(config.planPattern, meta) || '30000000-FP';
+    const planName = document.getElementById('metaPlanName')?.value || applyPattern(config.planNamePattern, meta) || 'Pruefplan';
+    const partNo = meta.partNo || planNo.replace(/-FP$/i, '');
+    const nowIso = new Date().toISOString();
+    const standIso = isoDateOrNow(meta.drawingDate);
+
+    const ppId = 9901;
+    const ppVersion = 1;
+    const artId = 199001;
+
+    const groupDefs = [
+      { key: 'visual', agId: config.agIdVisual, bez: config.agVisual, sort: 1 },
+      { key: 'tester', agId: config.agIdTester, bez: config.agTester, sort: 2 },
+      { key: 'moisture', agId: config.agIdMoisture, bez: config.agMoisture, sort: 3 },
+      { key: 'cmm', agId: config.agIdCmm, bez: config.agCmm, sort: 4 }
+    ];
+
+    let ppagXml = '';
+    let ppmkXml = '';
+    let mkXml = '';
+    let agMasterSet = new Map();
+    let pmTypeSet = new Map();
+
+    let nextPpagId = 29001;
+    let nextPpmkId = 390001;
+    let nextMkId = 890001;
+
+    groupDefs.forEach(gd => {
+      const rows = filtered.filter(x => x.category === gd.key);
+      if (!rows.length) return;
+
+      const ppagId = nextPpagId++;
+      agMasterSet.set(gd.agId, gd.bez);
+
+      ppagXml += `
+  <PPARBEITSGANG>
+    <PPAG_ID>${ppagId}</PPAG_ID>
+    <PP_VERSION>${ppVersion}</PP_VERSION>
+    <PP_ID>${ppId}</PP_ID>
+    <PL_ID>${config.plId}</PL_ID>
+    <AG_ID>${gd.agId}</AG_ID>
+    <PPAG_SORT>${gd.sort}</PPAG_SORT>
+    <PPAG_ERSTELLT_VON>${config.userId}</PPAG_ERSTELLT_VON>
+    <PPAG_ERSTELLT_AM>${nowIso}</PPAG_ERSTELLT_AM>
+    <PPAG_UEBERWTYP>2</PPAG_UEBERWTYP>
+    <PEGRP_ID>${config.pegrpId}</PEGRP_ID>
+    <PPAG_MKABHAENGIG>0</PPAG_MKABHAENGIG>
+    <PPAG_PRUEFART>0</PPAG_PRUEFART>
+    <PPAG_ERFORDERT_ESIG>1</PPAG_ERFORDERT_ESIG>
+    <PPAG_STICHFORTSETZEN>0</PPAG_STICHFORTSETZEN>
+    <PPAG_FREIE_MKWAHL>0</PPAG_FREIE_MKWAHL>
+  </PPARBEITSGANG>`;
+
+      let mkposCounter = 0;
+
+      rows.forEach((r, idx) => {
+        const ppmkId = nextPpmkId++;
+        const mkId = nextMkId++;
+        const isVar = (r.category === 'cmm' || r.isVariable);
+        if (isVar) mkposCounter++;
+
+        const mkBez = includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName;
+        const autoMkpos = config.mkposMode === 'charNo' ? `MKPOS=${r.charNo}` : `MKPOS=${mkposCounter}`;
+        const mkPminfo = isVar ? (r.customMkpos || autoMkpos) : '';
+        const lim = calcLimits(r);
+
+        let pmtypId = null;
+        if (isVar) {
+          if (r.machineType === 'Zeiss') {
+            pmtypId = config.pmIdZeiss;
+            pmTypeSet.set(pmtypId, { nr: 'ZEISS CMM', bez: 'Zeiss Koordinatenmessgerät' });
+          } else if (r.machineType === 'Keyence') {
+            pmtypId = config.pmIdKeyence;
+            pmTypeSet.set(pmtypId, { nr: 'KEYENCE', bez: 'Keyence Optisches Messsystem' });
+          } else {
+            pmtypId = config.pmIdWerth;
+            pmTypeSet.set(pmtypId, { nr: 'KDM OP', bez: '3D KMG optisch / 3D KMM' });
+          }
+        }
+
+        ppmkXml += `
+  <PPMERKMAL>
+    <PPMK_ID>${ppmkId}</PPMK_ID>
+    <PP_VERSION>${ppVersion}</PP_VERSION>
+    <PP_ID>${ppId}</PP_ID>
+    <PPAG_ID>${ppagId}</PPAG_ID>
+    <PPMK_SORT>${idx + 1}</PPMK_SORT>
+    <PPMK_ERSTELLT_VON>${config.userId}</PPMK_ERSTELLT_VON>
+    <PPMK_ERSTELLT_AM>${nowIso}</PPMK_ERSTELLT_AM>
+    <MK_ID>${mkId}</MK_ID>
+    <MK_VERSION>1</MK_VERSION>
+    <PPMK_PRUEFABLAUF>${isVar ? 1 : 0}</PPMK_PRUEFABLAUF>
+  </PPMERKMAL>`;
+
+        mkXml += `
+  <MERKMAL>
+    <MK_ID>${mkId}</MK_ID>
+    <MK_VERSION>1</MK_VERSION>
+    <MK_BEZ>${escapeXml(mkBez.slice(0, 80))}</MK_BEZ>
+    <MK_MERKTYP>${isVar ? 1 : 2}</MK_MERKTYP>
+    <MK_KLASSIFIZ>1</MK_KLASSIFIZ>
+    <MK_DOKUPFLICHT>0</MK_DOKUPFLICHT>
+    <MK_STICHPROBE>${r.sampleSize || 1}</MK_STICHPROBE>
+    <MK_FREQUENZ>${r.freqVal || 1}</MK_FREQUENZ>
+    <MK_FREQEINH>0</MK_FREQEINH>
+    <MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>
+    ${isVar ? `
+    <MK_ZEICHMASS>${escapeXml(`${r.nom} (${r.tolLow} / +${Math.abs(parseFloat(r.tolHigh) || 0)})`)}</MK_ZEICHMASS>
+    <MK_NENNMASS>${lim.nom}</MK_NENNMASS>
+    <MK_USG>${lim.usg}</MK_USG>
+    <MK_OSG>${lim.osg}</MK_OSG>
+    <MK_NK>3</MK_NK>
+    <MK_MASSEINH>${escapeXml(r.unit || 'mm')}</MK_MASSEINH>
+    <PMTYP_ID>${pmtypId}</PMTYP_ID>
+    <MK_PMINFO>${escapeXml(mkPminfo)}</MK_PMINFO>
+    ${r.machineType === 'Werth' ? `<PMK_ID>${config.pmkIdWerth}</PMK_ID>` : ''}
+    ` : ''}
+    <QRK_ID>${config.qrkId}</QRK_ID>
+    ${r.stampNo ? `<MK_STEMPELNR>${escapeXml(r.stampNo)}</MK_STEMPELNR>` : ''}
+  </MERKMAL>`;
+      });
+    });
+
+    let agMasterXml = '';
+    agMasterSet.forEach((bez, id) => {
+      agMasterXml += `
+  <ARBEITSGANG>
+    <AG_ID>${id}</AG_ID>
+    <AG_BEZ>${escapeXml(bez.slice(0, 50))}</AG_BEZ>
+    <MA_ID>0</MA_ID>
+    <AG_DEAKTIVIERT>0</AG_DEAKTIVIERT>
+  </ARBEITSGANG>`;
+    });
+
+    let pmMasterXml = '';
+    pmTypeSet.forEach((obj, id) => {
+      pmMasterXml += `
+  <PMTYPEN>
+    <PMTYP_ID>${id}</PMTYP_ID>
+    <PMTYP_DEAKTIVIERT>0</PMTYP_DEAKTIVIERT>
+    <PMTYP_NR>${escapeXml(obj.nr)}</PMTYP_NR>
+    <PMTYP_BEZ>${escapeXml(obj.bez)}</PMTYP_BEZ>
+    <PMTYP_INTV_EINHEIT>6</PMTYP_INTV_EINHEIT>
+    <PMTYP_ISGROUP>0</PMTYP_ISGROUP>
+    <PMTYP_PRF_BEI_NEU>0</PMTYP_PRF_BEI_NEU>
+    <PMTYP_INTV_FROM_PMTYP>1</PMTYP_INTV_FROM_PMTYP>
+    <PMTYP_PRF_INTV_DYN>0</PMTYP_PRF_INTV_DYN>
+    <PMTYP_PRF_EREIGNIS_IGNORIEREN>0</PMTYP_PRF_EREIGNIS_IGNORIEREN>
+  </PMTYPEN>`;
+    });
+
+    const xmlContent = `<?xml version="1.0" standalone="yes"?>
+<TestPlanImportExportSet xmlns="http://tempuri.org/TestPlanImportExportSet.xsd">
+  <xs:schema id="TestPlanImportExportSet" targetNamespace="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:mstns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+    <xs:element name="TestPlanImportExportSet" msdata:IsDataSet="true" msdata:Locale="en" msdata:EnforceConstraints="False" msprop:ModuleId="Pruefplanung" msprop:BusinessVersion="8.2.3.0" msprop:Target="PRUEFPLAN" msprop:DatabaseVersion="8023">
+      <xs:complexType>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="PRUEFPLAN"><xs:complexType><xs:sequence>
+            <xs:element name="PP_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" />
+            <xs:element name="PP_NR" type="xs:string" /><xs:element name="PP_BEZ" type="xs:string" minOccurs="0" />
+            <xs:element name="PP_BEREICH" type="xs:int" /><xs:element name="PP_ERSTELLT_VON" type="xs:int" />
+            <xs:element name="PP_ERSTELLT_AM" type="xs:dateTime" /><xs:element name="PP_ZEICHNR" type="xs:string" minOccurs="0" />
+            <xs:element name="PP_ZEICHINDEX" type="xs:string" minOccurs="0" /><xs:element name="PP_ZEICHSTAND" type="xs:dateTime" minOccurs="0" />
+            <xs:element name="PP_FPP" type="xs:short" /><xs:element name="PP_GESPERRT" type="xs:short" />
+            <xs:element name="MA_ID" type="xs:int" /><xs:element name="PP_FREIGABE_STATUS" type="xs:int" />
+            <xs:element name="PP_VERANTWORTLICH" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PPARBEITSGANG"><xs:complexType><xs:sequence>
+            <xs:element name="PPAG_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
+            <xs:element name="PL_ID" type="xs:int" /><xs:element name="AG_ID" type="xs:int" /><xs:element name="PPAG_SORT" type="xs:int" />
+            <xs:element name="PPAG_ERSTELLT_VON" type="xs:int" /><xs:element name="PPAG_ERSTELLT_AM" type="xs:dateTime" />
+            <xs:element name="PPAG_UEBERWTYP" type="xs:int" minOccurs="0" /><xs:element name="PEGRP_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="PPAG_MKABHAENGIG" type="xs:short" /><xs:element name="PPAG_PRUEFART" type="xs:int" />
+            <xs:element name="PPAG_ERFORDERT_ESIG" type="xs:short" /><xs:element name="PPAG_STICHFORTSETZEN" type="xs:short" />
+            <xs:element name="PPAG_FREIE_MKWAHL" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PPMERKMAL"><xs:complexType><xs:sequence>
+            <xs:element name="PPMK_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
+            <xs:element name="PPAG_ID" type="xs:int" /><xs:element name="PPMK_SORT" type="xs:int" />
+            <xs:element name="PPMK_ERSTELLT_VON" type="xs:int" /><xs:element name="PPMK_ERSTELLT_AM" type="xs:dateTime" />
+            <xs:element name="MK_ID" type="xs:int" minOccurs="0" /><xs:element name="MK_VERSION" type="xs:int" minOccurs="0" />
+            <xs:element name="PPMK_PRUEFABLAUF" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="MERKMAL"><xs:complexType><xs:sequence>
+            <xs:element name="MK_ID" type="xs:int" /><xs:element name="MK_VERSION" type="xs:int" /><xs:element name="MK_BEZ" type="xs:string" />
+            <xs:element name="MK_MERKTYP" type="xs:int" /><xs:element name="MK_KLASSIFIZ" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_DOKUPFLICHT" type="xs:short" /><xs:element name="MK_STICHPROBE" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_FREQUENZ" type="xs:int" minOccurs="0" /><xs:element name="MK_FREQEINH" type="xs:int" />
+            <xs:element name="MK_DYN_ZYKLUS" type="xs:short" minOccurs="0" /><xs:element name="MK_ZEICHMASS" type="xs:string" minOccurs="0" />
+            <xs:element name="MK_NENNMASS" type="xs:decimal" minOccurs="0" /><xs:element name="MK_USG" type="xs:decimal" minOccurs="0" />
+            <xs:element name="MK_OSG" type="xs:decimal" minOccurs="0" /><xs:element name="MK_NK" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_MASSEINH" type="xs:string" minOccurs="0" /><xs:element name="PMTYP_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_PMINFO" type="xs:string" minOccurs="0" /><xs:element name="QRK_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_STEMPELNR" type="xs:string" minOccurs="0" /><xs:element name="PMK_ID" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="ARTIKEL"><xs:complexType><xs:sequence>
+            <xs:element name="ART_ID" type="xs:int" /><xs:element name="ART_NR" type="xs:string" />
+            <xs:element name="ART_BEZ1" type="xs:string" minOccurs="0" /><xs:element name="ART_ZEICHNR" type="xs:string" minOccurs="0" />
+            <xs:element name="ART_ZEICHINDEX" type="xs:string" minOccurs="0" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="ART_DEAKTIVIERT" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="ARTIKEL_PRUEFPLAN"><xs:complexType><xs:sequence>
+            <xs:element name="ARTP_ID" type="xs:int" /><xs:element name="ART_ID" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
+            <xs:element name="ARTP_ERSTELLT_AM" type="xs:dateTime" minOccurs="0" /><xs:element name="ARTP_ERSTELLT_VON" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PRODGRUPPE"><xs:complexType><xs:sequence>
+            <xs:element name="PEGRP_ID" type="xs:int" /><xs:element name="PEGRP_NR" type="xs:string" minOccurs="0" />
+            <xs:element name="PEGRP_BEZ" type="xs:string" minOccurs="0" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="PEGRP_DEAKTIVIERT" type="xs:short" /><xs:element name="PEGRP_NESTER" type="xs:short" />
+            <xs:element name="PEGRP_NESTWECHSEL_ART" type="xs:int" /><xs:element name="PEGRP_NESTWECHSEL_BEST" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PRUEFPLATZ"><xs:complexType><xs:sequence>
+            <xs:element name="PL_ID" type="xs:int" /><xs:element name="PL_NR" type="xs:string" />
+            <xs:element name="PL_BEZ" type="xs:string" minOccurs="0" /><xs:element name="PL_ISTGRUPPE" type="xs:short" />
+            <xs:element name="PL_ISTERFASSUNG" type="xs:short" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="PL_DEAKTIVIERT" type="xs:short" /><xs:element name="PL_ISTMOBIL" type="xs:short" />
+            <xs:element name="PL_MOBIL_AUTOUPLOAD" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="ARBEITSGANG"><xs:complexType><xs:sequence>
+            <xs:element name="AG_ID" type="xs:int" /><xs:element name="AG_BEZ" type="xs:string" />
+            <xs:element name="MA_ID" type="xs:int" /><xs:element name="AG_DEAKTIVIERT" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PMTYPEN"><xs:complexType><xs:sequence>
+            <xs:element name="PMTYP_ID" type="xs:int" /><xs:element name="PMTYP_DEAKTIVIERT" type="xs:short" />
+            <xs:element name="PMTYP_NR" type="xs:string" minOccurs="0" /><xs:element name="PMTYP_BEZ" type="xs:string" minOccurs="0" />
+            <xs:element name="PMTYP_INTV_EINHEIT" type="xs:int" /><xs:element name="PMTYP_ISGROUP" type="xs:short" />
+            <xs:element name="PMTYP_PRF_BEI_NEU" type="xs:short" /><xs:element name="PMTYP_INTV_FROM_PMTYP" type="xs:short" />
+            <xs:element name="PMTYP_PRF_INTV_DYN" type="xs:short" /><xs:element name="PMTYP_PRF_EREIGNIS_IGNORIEREN" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="KONFIG_SYS"><xs:complexType><xs:sequence>
+            <xs:element name="NAME" type="xs:string" /><xs:element name="WERT" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <PRUEFPLAN>
+    <PP_ID>${ppId}</PP_ID>
+    <PP_VERSION>${ppVersion}</PP_VERSION>
+    <PP_NR>${escapeXml(planNo.slice(0, 50))}</PP_NR>
+    <PP_BEZ>${escapeXml(planName.slice(0, 50))}</PP_BEZ>
+    <PP_BEREICH>${config.bereich}</PP_BEREICH>
+    <PP_ERSTELLT_VON>${config.userId}</PP_ERSTELLT_VON>
+    <PP_ERSTELLT_AM>${nowIso}</PP_ERSTELLT_AM>
+    ${meta.drawingNo ? `<PP_ZEICHNR>${escapeXml(meta.drawingNo.slice(0, 50))}</PP_ZEICHNR>` : ''}
+    ${meta.drawingIndex ? `<PP_ZEICHINDEX>${escapeXml(meta.drawingIndex.slice(0, 30))}</PP_ZEICHINDEX>` : ''}
+    <PP_ZEICHSTAND>${standIso}</PP_ZEICHSTAND>
+    <PP_FPP>0</PP_FPP>
+    <PP_GESPERRT>0</PP_GESPERRT>
+    <MA_ID>2</MA_ID>
+    <PP_FREIGABE_STATUS>0</PP_FREIGABE_STATUS>
+    <PP_VERANTWORTLICH>${config.respId}</PP_VERANTWORTLICH>
+  </PRUEFPLAN>${ppagXml}${ppmkXml}
+  <PRODGRUPPE>
+    <PEGRP_ID>${config.pegrpId}</PEGRP_ID>
+    <PEGRP_NR>4-fach Werkzeug</PEGRP_NR>
+    <PEGRP_BEZ>4-fach Werkzeug</PEGRP_BEZ>
+    <MA_ID>0</MA_ID>
+    <PEGRP_DEAKTIVIERT>0</PEGRP_DEAKTIVIERT>
+    <PEGRP_NESTER>0</PEGRP_NESTER>
+    <PEGRP_NESTWECHSEL_ART>0</PEGRP_NESTWECHSEL_ART>
+    <PEGRP_NESTWECHSEL_BEST>0</PEGRP_NESTWECHSEL_BEST>
+  </PRODGRUPPE>
+  <ARTIKEL>
+    <ART_ID>${artId}</ART_ID>
+    <ART_NR>${escapeXml(partNo.slice(0, 50))}</ART_NR>
+    <ART_BEZ1>${escapeXml((meta.partName || partNo).slice(0, 50))}</ART_BEZ1>
+    ${meta.drawingNo ? `<ART_ZEICHNR>${escapeXml(meta.drawingNo.slice(0, 50))}</ART_ZEICHNR>` : ''}
+    ${meta.drawingIndex ? `<ART_ZEICHINDEX>${escapeXml(meta.drawingIndex.slice(0, 30))}</ART_ZEICHINDEX>` : ''}
+    <MA_ID>0</MA_ID>
+    <ART_DEAKTIVIERT>0</ART_DEAKTIVIERT>
+  </ARTIKEL>
+  <ARTIKEL_PRUEFPLAN>
+    <ARTP_ID>99001</ARTP_ID>
+    <ART_ID>${artId}</ART_ID>
+    <PP_ID>${ppId}</PP_ID>
+    <ARTP_ERSTELLT_AM>${nowIso}</ARTP_ERSTELLT_AM>
+    <ARTP_ERSTELLT_VON>${config.userId}</ARTP_ERSTELLT_VON>
+  </ARTIKEL_PRUEFPLAN>${mkXml}
+  <PRUEFPLATZ>
+    <PL_ID>${config.plId}</PL_ID>
+    <PL_NR>Fertigungsprüfung MS</PL_NR>
+    <PL_BEZ>Fertigung MS</PL_BEZ>
+    <PL_ISTGRUPPE>0</PL_ISTGRUPPE>
+    <PL_ISTERFASSUNG>0</PL_ISTERFASSUNG>
+    <MA_ID>2</MA_ID>
+    <PL_DEAKTIVIERT>0</PL_DEAKTIVIERT>
+    <PL_ISTMOBIL>0</PL_ISTMOBIL>
+    <PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD>
+  </PRUEFPLATZ>${agMasterXml}${pmMasterXml}
+  <KONFIG_SYS>
+    <NAME>DATABASE VERSION</NAME>
+    <WERT>8023</WERT>
+  </KONFIG_SYS>
+</TestPlanImportExportSet>`;
+
+    downloadFile(`${planNo}_BabtecQ.xml`, xmlContent, 'application/xml;charset=utf-8;');
+    showToast(`BabtecQ XML elkészült (${filtered.length} tétel)!`);
+  }
+
   function exportCsv() {
     const { meta, items } = parsedData;
     const hideDup = document.getElementById('filterDuplicates').checked;
@@ -1204,34 +1584,22 @@
     const baseNames = new Set(items.filter(x => Number(x.charNo) < 500).map(x => x.cleanName.toLowerCase()));
     const filtered = items.filter(it => !(hideDup && Number(it.charNo) >= 500 && baseNames.has(it.cleanName.toLowerCase())));
 
-    const agMap = {
-      visual: config.agVisual,
-      tester: config.agTester,
-      moisture: config.agMoisture,
-      cmm: config.agCmm
-    };
-
-    const header = ['Arbeitsgang', 'Pruefmerkmal', 'Stempelnummer', 'Merkmalsart', 'Merkmalsklasse', 'Merogep', 'Messparameter', 'Nennmass', 'USG', 'OSG', 'Einheit', 'Intervall', 'Pruefmittel'];
+    const header = ['Arbeitsgang', 'Pruefmerkmal', 'Stempelnummer', 'Merkmalsart', 'Nennmass', 'USG', 'OSG', 'Einheit', 'Stichprobe', 'Frequenz'];
     const lines = [header.join(';')];
 
-    let mkCounter = 0;
     for (const r of filtered) {
-      if (r.category === 'cmm') mkCounter++;
-      const autoMk = config.mkposMode === 'charNo' ? `MKPOS=${r.charNo}` : `MKPOS=${mkCounter}`;
+      const lim = calcLimits(r);
       lines.push([
-        agMap[r.category] || r.category,
+        r.category,
         includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName,
         r.stampNo,
         r.isVariable ? 'Variabel' : 'Attributiv',
-        r.specClass,
-        r.category === 'cmm' ? (r.machineType || 'Mérőgép') : '',
-        r.category === 'cmm' ? (r.customMkpos || autoMk) : '',
-        formatNum(r.nom),
-        formatNum(r.lt),
-        formatNum(r.ut),
+        r.isVariable ? formatNum(lim.nom) : '',
+        r.isVariable ? formatNum(lim.usg) : '',
+        r.isVariable ? formatNum(lim.osg) : '',
         r.unit,
-        r.freq,
-        r.device
+        r.sampleSize,
+        r.freqVal
       ].join(';'));
     }
 
@@ -1242,16 +1610,9 @@
   function exportDfd() {
     const { meta, items } = parsedData;
     const includeNo = document.getElementById('includeCharNoInName').checked;
-    const machineFilter = document.getElementById('dfdMachineFilter').value;
-
-    // Minden mérőgépes (cmm) vagy Variabel tétel begyűjtése
-    let cmmItems = items.filter(x => x.category === 'cmm' || x.isVariable);
-    if (machineFilter !== 'ALL') {
-      cmmItems = cmmItems.filter(x => x.machineType === machineFilter);
-    }
-
+    const cmmItems = items.filter(x => x.category === 'cmm' || x.isVariable);
     if (!cmmItems.length) {
-      showToast('Nincs mérőgépes (Variabel) tétel — állítsd át a sor típusát 4. Mérőgép-re!');
+      showToast('Nincs mérőgépes (Variabel) tétel!');
       return;
     }
 
@@ -1265,23 +1626,18 @@
     cmmItems.forEach((it, idx) => {
       const n = idx + 1;
       const name = includeNo ? `${it.charNo} ${it.cleanName}` : it.cleanName;
-      const nomVal = (it.nom !== '' && it.nom !== undefined) ? String(it.nom).replace(',', '.') : '0.000';
-      const ltVal = (it.lt !== '' && it.lt !== undefined) ? String(it.lt).replace(',', '.') : '0.000';
-      const utVal = (it.ut !== '' && it.ut !== undefined) ? String(it.ut).replace(',', '.') : '0.000';
-
+      const lim = calcLimits(it);
       out.push(`K2001/${n} ${it.charNo}`);
       out.push(`K2002/${n} ${name}`);
       out.push(`K2004/${n} 0`);
-      out.push(`K2101/${n} ${nomVal}`);
-      out.push(`K2110/${n} ${ltVal}`);
-      out.push(`K2111/${n} ${utVal}`);
+      out.push(`K2101/${n} ${lim.nom}`);
+      out.push(`K2110/${n} ${lim.usg}`);
+      out.push(`K2111/${n} ${lim.osg}`);
       out.push(`K2142/${n} ${it.unit || 'mm'}`);
     });
 
     const planNo = applyPattern(config.planPattern, meta) || 'Babtec_Plan';
-    const suffix = machineFilter !== 'ALL' ? `_${machineFilter}` : '';
-    downloadFile(`${planNo}${suffix}.dfd`, out.join('\r\n'), 'text/plain;charset=utf-8;');
-    showToast(`DFD elkészült (${cmmItems.length} mérőgépes tétel)!`);
+    downloadFile(`${planNo}.dfd`, out.join('\r\n'), 'text/plain;charset=utf-8;');
   }
 
   function downloadFile(filename, content, mime) {
