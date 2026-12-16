@@ -407,7 +407,7 @@
 <body>
 <div class="container">
   <header>
-    <h1>CASQ-it → BabtecQ XML Konverter <span class="badge">XML 1.0 Tisztított + BabtecQ 8.2.3.0</span></h1>
+    <h1>CASQ-it → BabtecQ XML Konverter <span class="badge">FK_MK_MERKMALSTYP Javítva (v3)</span></h1>
     <div class="header-actions">
       <button class="secondary" id="btnOpenSettings">⚙️ BabtecQ Sablon & XML ID-k</button>
       <button class="secondary" id="btnAddRow">+ Új tétel hozzáadása</button>
@@ -421,7 +421,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div style="font-size:1.05rem; font-weight:600;">Húzd ide a CASQ-it-ből nyomtatott PDF ellenőrzési tervet, vagy <strong>kattints a tallózáshoz</strong></div>
-    <p>Automatikusan kiszűri az illegális PDF-vezérlőkaraktereket (pl. 0x04), kiszámolja a Babtec határértékeket, és tiszta <strong>BabtecQ .XML</strong> fájlt generál.</p>
+    <p>Automatikusan kiszűri az illegális PDF-vezérlőkaraktereket, kiszámolja a Babtec határértékeket, és tiszta <strong>BabtecQ .XML</strong> fájlt generál.</p>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -462,7 +462,7 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <h2>⚙️ BabtecQ Sablon & XML Adatbázis ID-k</h2>
-    <p class="sub">Az XML importáláshoz a BabtecQ az adatbázisban szereplő belső azonosítókat (<code>AG_ID</code>, <code>PL_ID</code>, <code>PMTYP_ID</code>, <code>PEGRP_ID</code>) használja. A mintafájlod alapján az alapértelmezett értékek már be vannak állítva.</p>
+    <p class="sub">Az XML importáláshoz a BabtecQ az adatbázisban szereplő belső azonosítókat (<code>AG_ID</code>, <code>PL_ID</code>, <code>PMTYP_ID</code>, <code>MK_MERKTYP</code>) használja.</p>
 
     <div class="xml-scan-box">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -503,7 +503,11 @@
         <input type="number" id="cfgQrkId" />
       </div>
       <div class="field">
-        <label>PP_ERSTELLT_VON (Felhasználó ID, pl. 979)</label>
+        <label>Attributiv MK_MERKTYP ID (alapért.: 0)</label>
+        <input type="number" id="cfgAttrMerktyp" />
+      </div>
+      <div class="field">
+        <label>PP_ERSTELLT_VON (Felhasználó ID, pl. 983)</label>
         <input type="number" id="cfgUserId" />
       </div>
       <div class="field">
@@ -596,7 +600,6 @@
     }
   });
 
-  // Illegális XML vezérlőkarakterek (pl. 0x04) eltávolítása
   function stripInvalidXmlChars(str) {
     return String(str ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
   }
@@ -608,7 +611,8 @@
     plId: 28,
     pegrpId: 2,
     qrkId: 4,
-    userId: 979,
+    attrMerktyp: 0,
+    userId: 983,
     respId: 8089,
     mkposMode: 'seq',
     agIdVisual: 448,
@@ -627,7 +631,7 @@
 
   let savedCfg = {};
   try {
-    savedCfg = JSON.parse(localStorage.getItem('babtec_xml_cfg_v1') || '{}');
+    savedCfg = JSON.parse(localStorage.getItem('babtec_xml_cfg_v2') || '{}');
   } catch (e) {}
 
   let config = { ...DEFAULT_CONFIG, ...savedCfg };
@@ -696,11 +700,9 @@
       const bez = pm.querySelector('PMTYP_BEZ')?.textContent;
       if (id) info.push(`PMTYP_ID=${id} (${nr} - ${bez})`);
     });
-    doc.querySelectorAll('PRODGRUPPE').forEach(pg => {
-      const id = pg.querySelector('PEGRP_ID')?.textContent;
-      const nr = pg.querySelector('PEGRP_NR')?.textContent;
-      if (id) info.push(`PEGRP_ID=${id} (${nr})`);
-    });
+    const mTypes = new Set();
+    doc.querySelectorAll('MERKMAL > MK_MERKTYP').forEach(mt => mTypes.add(mt.textContent));
+    if (mTypes.size) info.push(`MK_MERKTYP értékek: ${[...mTypes].join(', ')}`);
 
     document.getElementById('sampleXmlResult').textContent = info.length
       ? 'Talált azonosítók: ' + info.join(' | ')
@@ -714,6 +716,7 @@
     document.getElementById('cfgPlId').value = config.plId;
     document.getElementById('cfgPegrpId').value = config.pegrpId;
     document.getElementById('cfgQrkId').value = config.qrkId;
+    document.getElementById('cfgAttrMerktyp').value = config.attrMerktyp;
     document.getElementById('cfgUserId').value = config.userId;
     document.getElementById('cfgRespId').value = config.respId;
     document.getElementById('cfgMkposMode').value = config.mkposMode;
@@ -738,13 +741,14 @@
   document.getElementById('btnCloseSettings').addEventListener('click', () => settingsModal.classList.remove('open'));
   document.getElementById('btnResetSettings').addEventListener('click', () => {
     config = { ...DEFAULT_CONFIG };
-    try { localStorage.setItem('babtec_xml_cfg_v1', JSON.stringify(config)); } catch (e) {}
+    try { localStorage.setItem('babtec_xml_cfg_v2', JSON.stringify(config)); } catch (e) {}
     settingsModal.classList.remove('open');
     showToast('Gyári BabtecQ 8.2.3.0 XML sablon visszaállítva!');
     if (parsedData.items.length) renderAll();
   });
 
   document.getElementById('btnSaveSettings').addEventListener('click', () => {
+    const attrVal = Number(document.getElementById('cfgAttrMerktyp').value);
     config = {
       planPattern: document.getElementById('cfgPlanPattern').value.trim() || DEFAULT_CONFIG.planPattern,
       planNamePattern: document.getElementById('cfgPlanNamePattern').value.trim() || DEFAULT_CONFIG.planNamePattern,
@@ -752,7 +756,8 @@
       plId: Number(document.getElementById('cfgPlId').value) || 28,
       pegrpId: Number(document.getElementById('cfgPegrpId').value) || 2,
       qrkId: Number(document.getElementById('cfgQrkId').value) || 4,
-      userId: Number(document.getElementById('cfgUserId').value) || 979,
+      attrMerktyp: Number.isFinite(attrVal) ? attrVal : 0,
+      userId: Number(document.getElementById('cfgUserId').value) || 983,
       respId: Number(document.getElementById('cfgRespId').value) || 8089,
       mkposMode: document.getElementById('cfgMkposMode').value,
 
@@ -770,7 +775,7 @@
       pmIdZeiss: Number(document.getElementById('cfgPmIdZeiss').value) || 114,
       pmIdKeyence: Number(document.getElementById('cfgPmIdKeyence').value) || 114
     };
-    try { localStorage.setItem('babtec_xml_cfg_v1', JSON.stringify(config)); } catch (e) {}
+    try { localStorage.setItem('babtec_xml_cfg_v2', JSON.stringify(config)); } catch (e) {}
     settingsModal.classList.remove('open');
     showToast('XML és sablon beállítások elmentve!');
     renderAll();
@@ -1113,10 +1118,10 @@
     });
 
     const groups = [
-      { key: 'visual', title: config.agVisual, badge: `AG_ID: ${config.agIdVisual} • Attributiv`, pillClass: 'visual' },
-      { key: 'tester', title: config.agTester, badge: `AG_ID: ${config.agIdTester} • Attributiv`, pillClass: 'tester' },
-      { key: 'moisture', title: config.agMoisture, badge: `AG_ID: ${config.agIdMoisture} • Attributiv`, pillClass: 'moisture' },
-      { key: 'cmm', title: config.agCmm, badge: `AG_ID: ${config.agIdCmm} • Variabel`, pillClass: 'cmm' }
+      { key: 'visual', title: config.agVisual, badge: `AG_ID: ${config.agIdVisual} • Attributiv (MK_MERKTYP=${config.attrMerktyp})`, pillClass: 'visual' },
+      { key: 'tester', title: config.agTester, badge: `AG_ID: ${config.agIdTester} • Attributiv (MK_MERKTYP=${config.attrMerktyp})`, pillClass: 'tester' },
+      { key: 'moisture', title: config.agMoisture, badge: `AG_ID: ${config.agIdMoisture} • Attributiv (MK_MERKTYP=${config.attrMerktyp})`, pillClass: 'moisture' },
+      { key: 'cmm', title: config.agCmm, badge: `AG_ID: ${config.agIdCmm} • Variabel (MK_MERKTYP=1)`, pillClass: 'cmm' }
     ];
 
     output.innerHTML = groups.map(g => {
@@ -1380,7 +1385,7 @@
     <MK_ID>${mkId}</MK_ID>
     <MK_VERSION>1</MK_VERSION>
     <MK_BEZ>${escapeXml(mkBez.slice(0, 80))}</MK_BEZ>
-    <MK_MERKTYP>${isVar ? 1 : 2}</MK_MERKTYP>
+    <MK_MERKTYP>${isVar ? 1 : config.attrMerktyp}</MK_MERKTYP>
     <MK_KLASSIFIZ>1</MK_KLASSIFIZ>
     <MK_DOKUPFLICHT>0</MK_DOKUPFLICHT>
     <MK_STICHPROBE>${r.sampleSize || 1}</MK_STICHPROBE>
@@ -1597,7 +1602,7 @@
 </TestPlanImportExportSet>`);
 
     downloadFile(`${planNo}_BabtecQ.xml`, xmlContent, 'application/xml;charset=utf-8;');
-    showToast(`Tiszta BabtecQ XML elkészült (${filtered.length} tétel)!`);
+    showToast(`BabtecQ XML elkészült (${filtered.length} tétel)!`);
   }
 
   function exportCsv() {
