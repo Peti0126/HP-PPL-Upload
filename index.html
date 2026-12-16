@@ -516,7 +516,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026</h1>
+      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:999px; vertical-align:middle;">v5</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás • 2. Művelet & Tűrés szerkesztés • 3. BabtecQ XML / DFQ / CSV export</div>
     </div>
     <div class="header-right">
@@ -539,7 +539,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet</div>
-    <div class="dz-sub" data-i18n="dzSub">Automatikus Nennmaß / USG / OSG számítás, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export</div>
+    <div class="dz-sub" data-i18n="dzSub">Automatikus fejléc- és Nennmaß / USG / OSG felismerés, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export</div>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -554,7 +554,7 @@
       </label>
       <label class="toggle">
         <input type="checkbox" id="includeCharNoInName" checked />
-        <span data-i18n="chkCharNo">Sorszám a név előtt (pl. 900 Poz.Ø...)</span>
+        <span data-i18n="chkCharNo">Sorszám a név előtt (pl. 110 9,25 +-0,10)</span>
       </label>
     </div>
     <div class="control-group">
@@ -627,7 +627,7 @@
         <label data-i18n="lblMkposMode">MKPOS sorszámozás módja</label>
         <select id="cfgMkposMode">
           <option value="seq" data-i18n="optSeq">1-től folyamatosan (MKPOS=1, 2, 3...)</option>
-          <option value="charNo" data-i18n="optCharNo">CASQ-it sorszám alapján (MKPOS=900, 901...)</option>
+          <option value="charNo" data-i18n="optCharNo">CASQ-it sorszám alapján (MKPOS=110, 120...)</option>
         </select>
       </div>
     </div>
@@ -867,10 +867,10 @@
       btnAddGroup: '+ Új munkaművelet (blokk)',
       btnAddRow: '+ Új tétel hozzáadása',
       dzTitle: 'Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet',
-      dzSub: 'Automatikus Nennmaß / USG / OSG számítás, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export',
+      dzSub: 'Automatikus fejléc- és Nennmaß / USG / OSG felismerés, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export',
       chkDup: 'Ismétlődő szerszámblokkok (WZ2 / 500+) elrejtése',
       chkComma: 'Tizedesvessző (nézetben)',
-      chkCharNo: 'Sorszám a név előtt (pl. 900 Poz.Ø...)',
+      chkCharNo: 'Sorszám a név előtt (pl. 110 9,25 +-0,10)',
       btnCsv: 'CSV export',
       btnDfq: 'Q-DAS .DFQ',
       btnXml: '⬇️ BabtecQ .XML generálása',
@@ -901,7 +901,7 @@
       lblPlanNamePat: 'Prüfplan-Bez. sablon ({partNo}, {partName})',
       lblMkposMode: 'MKPOS sorszámozás módja',
       optSeq: '1-től folyamatosan (MKPOS=1, 2, 3...)',
-      optCharNo: 'CASQ-it sorszám alapján (MKPOS=900, 901...)',
+      optCharNo: 'CASQ-it sorszám alapján (MKPOS=110, 120...)',
       secAgTitle: 'Alapértelmezett Munkaműveletek (AG_ID)',
       secPmTitle: 'Mérőeszköz típus ID-k (PMTYP_ID & PMK_ID)',
       btnReset: 'Gyári alaphelyzet',
@@ -948,10 +948,10 @@
       btnAddGroup: '+ Neuer Arbeitsgang (Block)',
       btnAddRow: '+ Neues Merkmal hinzufügen',
       dzTitle: 'Hier klicken oder den aus CASQ-it gedruckten Prüfplan (PDF) hineinziehen',
-      dzSub: 'Automatische Nennmaß / USG / OSG Berechnung, frei ziehbare Zeilen (⋮⋮), eigene Arbeitsgang-Blöcke und BabtecQ XML / DFQ Export',
+      dzSub: 'Automatische Kopfdaten- und Nennmaß / USG / OSG Erkennung, frei ziehbare Zeilen (⋮⋮), eigene Blöcke und BabtecQ XML / DFQ Export',
       chkDup: 'Wiederholte Werkzeugblöcke (WZ2 / 500+) ausblenden',
       chkComma: 'Dezimalkomma (Ansicht)',
-      chkCharNo: 'Merkmalsnr. vor Bezeichnung (z.B. 900 Poz.Ø...)',
+      chkCharNo: 'Merkmalsnr. vor Bezeichnung (z.B. 110 9,25 +-0,10)',
       btnCsv: 'CSV-Export',
       btnDfq: 'Q-DAS .DFQ',
       btnXml: '⬇️ BabtecQ .XML generieren',
@@ -982,7 +982,7 @@
       lblPlanNamePat: 'Prüfplan-Bez. Vorlage ({partNo}, {partName})',
       lblMkposMode: 'MKPOS-Nummerierungsmodus',
       optSeq: 'Fortlaufend ab 1 (MKPOS=1, 2, 3...)',
-      optCharNo: 'Nach CASQ-it Merkmalsnr. (MKPOS=900, 901...)',
+      optCharNo: 'Nach CASQ-it Merkmalsnr. (MKPOS=110, 120...)',
       secAgTitle: 'Standard-Arbeitsgänge (AG_ID)',
       secPmTitle: 'Prüfmitteltyp-IDs (PMTYP_ID & PMK_ID)',
       btnReset: 'Werkseinstellungen',
@@ -1029,10 +1029,10 @@
       btnAddGroup: '+ Add Operation (Block)',
       btnAddRow: '+ Add New Characteristic',
       dzTitle: 'Click here or drag & drop the CASQ-it Inspection Plan PDF',
-      dzSub: 'Automatic Nominal / LSL / USL calculation, drag & drop rows (⋮⋮), custom operation blocks and BabtecQ XML / DFQ export',
+      dzSub: 'Automatic Header and Nominal / LSL / USL detection, drag & drop rows (⋮⋮), custom operation blocks and BabtecQ XML / DFQ export',
       chkDup: 'Hide duplicate cavity/tool blocks (WZ2 / 500+)',
       chkComma: 'Decimal comma (view)',
-      chkCharNo: 'Prefix number to name (e.g. 900 Poz.Ø...)',
+      chkCharNo: 'Prefix number to name (e.g. 110 9,25 +-0,10)',
       btnCsv: 'CSV Export',
       btnDfq: 'Q-DAS .DFQ',
       btnXml: '⬇️ Generate BabtecQ .XML',
@@ -1063,7 +1063,7 @@
       lblPlanNamePat: 'Test Plan Desc. pattern ({partNo}, {partName})',
       lblMkposMode: 'MKPOS numbering mode',
       optSeq: 'Sequential from 1 (MKPOS=1, 2, 3...)',
-      optCharNo: 'By CASQ-it char. no. (MKPOS=900, 901...)',
+      optCharNo: 'By CASQ-it char. no. (MKPOS=110, 120...)',
       secAgTitle: 'Default Operations (AG_ID)',
       secPmTitle: 'Measuring Equipment Type IDs (PMTYP_ID & PMK_ID)',
       btnReset: 'Reset Defaults',
@@ -1532,6 +1532,7 @@
     showToast(t('toastParsed', { n: parsedData.items.length }));
   }
 
+  // --- CASQ-it SPC PDF v5 Pontos Elemző ---
   function parseCasqText(text) {
     const cleanText = stripInvalidXmlChars(text);
     const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
@@ -1543,77 +1544,102 @@
       drawingDate: ''
     };
 
-    for (let i = 0; i < Math.min(lines.length, 35); i++) {
+    const metaStopWords = /^(Artikelnummer|Zeichnungsnummer|Bemerkungen|Index|Artikelbezeichnung|D-Typ|Werkstoff|Artikelgruppe|EMPB|Gültig|Erstanlage|Letzte|Prüffolge|ppuser)/i;
+
+    // 1. Fejléc kinyerése (egysoros és többsoros címke-érték párosítással is)
+    for (let i = 0; i < Math.min(lines.length, 40); i++) {
       const l = lines[i];
+
       if (!meta.partNo) {
-        // 5-10 számjegyű cikkszám felismerése (pl. 106760 vagy 30004388)
         const pm = l.match(/(?:Artikelnummer|Part No\.?|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i) || l.match(/^(\d{5,10})$/);
         if (pm) meta.partNo = pm[1];
         else if (/^Artikelnummer\b/i.test(l) && lines[i + 1] && /^\d{5,10}$/.test(lines[i + 1].trim())) {
           meta.partNo = lines[i + 1].trim();
         }
       }
+
       if (!meta.partName && /Artikelbezeichnung|Part Name/i.test(l)) {
         let nameCandidate = l.replace(/.*(?:Artikelbezeichnung|Part Name)\s*:?\s*/i, '').trim();
-        if (!nameCandidate && lines[i + 1]) nameCandidate = lines[i + 1].trim();
+        if (!nameCandidate && lines[i + 1] && !metaStopWords.test(lines[i + 1])) {
+          nameCandidate = lines[i + 1].trim();
+        }
         if (meta.partNo && nameCandidate.startsWith(meta.partNo)) {
           nameCandidate = nameCandidate.slice(meta.partNo.length).replace(/^[\s_-]+/, '').trim();
         }
-        if (nameCandidate && !/^(Artikelgruppe|Zeichnungsnummer|Index|D-Typ|Werkstoff|EMPB)/i.test(nameCandidate)) {
+        if (nameCandidate && !metaStopWords.test(nameCandidate)) {
           meta.partName = nameCandidate;
         }
       }
+
       if (!meta.drawingNo && /Zeichnungsnummer|Drawing No/i.test(l)) {
         let dm = l.replace(/.*(?:Zeichnungsnummer|Drawing No\.?)\s*:?\s*/i, '').trim();
-        if (!dm && lines[i + 1] && !/^(Bemerkungen|Index|D-Typ|Werkstoff)/i.test(lines[i + 1].trim())) {
+        if (!dm && lines[i + 1] && !metaStopWords.test(lines[i + 1])) {
           dm = lines[i + 1].trim();
         }
-        if (dm && !/^(Index|D-Typ|Werkstoff|Bemerkungen)/i.test(dm)) meta.drawingNo = dm;
+        if (dm && !metaStopWords.test(dm)) meta.drawingNo = dm;
       }
+
       if (!meta.drawingIndex && /^Index\b/i.test(l)) {
-        const im = l.replace(/^Index\s*:?\s*/i, '').trim();
-        if (im && im.length <= 5) meta.drawingIndex = im;
-        else if (lines[i + 1] && /^[A-Z0-9]{1,4}$/.test(lines[i + 1].trim())) meta.drawingIndex = lines[i + 1].trim();
+        let im = l.replace(/^Index\s*:?\s*/i, '').trim();
+        if (!im && lines[i + 1] && !metaStopWords.test(lines[i + 1]) && lines[i + 1].trim().length <= 6) {
+          im = lines[i + 1].trim();
+        }
+        if (im && im.length <= 6 && !metaStopWords.test(im)) meta.drawingIndex = im;
       }
     }
 
+    // 2. Tételek kinyerése (minden Prüffolge mappacím szigorúan kizárva!)
     const items = [];
     let currentFolder = 'visual';
 
-    const isFolderHeader = (l) => /^\d+\s+(Allgemein|allgemein|Drehmoment|EOL|Werkzeug\s*\d*|Prüffolge|Messprogramm|100%\s*Prüfung)\b/i.test(l);
+    const isFolderHeader = (l) => {
+      if (/^Prüffolge\b/i.test(l)) return true;
+      return /^\d+\s+(Allgemein|allgemein|Drehmoment|EOL|Werkzeug\s*\d*|Messprogramm|100%\s*Prüfung)\b/i.test(l);
+    };
+
+    const isNoiseLine = (l) => {
+      return /^(Page|Seite|Böhme|gedruckt|SPC-Prüfplan|Messbene|pcx\/|\d{2}\.\d{2}\.\d{2,4}|\d+\s*\/\s*\d+\s*Min|Maß\s*\/|v\d+\b|100\/|A\b|AO\b|0\b|Prüfe zuerst|Nest \d)/i.test(l);
+    };
+
     const isItemStart = (l) => {
-      if (isFolderHeader(l)) return false;
-      if (/^(Page|Seite|Böhme|gedruckt|SPC-Prüfplan|Messbene|pcx\/|\d{2}\.\d{2}\.\d{2,4})/i.test(l)) return false;
-      // Betűvel vagy számmal (pl. 110 9,25 +-0,10) kezdődő tételt is felismer
-      return /^(\d{1,4})\s+([A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű0-9Ø].+)$/.test(l);
+      if (isFolderHeader(l) || isNoiseLine(l)) return false;
+      // Sorszám (1-4 jegy) + szóköz + megnevezés (betűvel vagy számmal is kezdődhet, pl. "110 9,25 +-0,10")
+      return /^(\d{1,4})\s+(.+)$/.test(l);
     };
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
 
-      if (/^\d+\s+allgemein\b/i.test(line)) { currentFolder = 'visual'; continue; }
-      if (/^\d+\s+(Drehmoment|Messprogramm)\b/i.test(line)) { currentFolder = 'cmm'; continue; }
-      if (/^\d+\s+(EOL|100%\s*Prüfung)\b/i.test(line)) { currentFolder = 'tester'; continue; }
+      if (isFolderHeader(line)) {
+        if (/allgemein/i.test(line)) currentFolder = 'visual';
+        else if (/Drehmoment|Messprogramm/i.test(line)) currentFolder = 'cmm';
+        else if (/EOL|100%\s*Prüfung/i.test(line)) currentFolder = 'tester';
+        continue;
+      }
 
       if (!isItemStart(line)) continue;
 
       const m = line.match(/^(\d{1,4})\s+(.+)$/);
       const charNo = parseInt(m[1], 10);
-      let rawTitleLine = m[2];
+      let rawTitleLine = m[2].trim();
+
+      // Ha a sor csak egy önálló szám vagy oldaljelzés volt, ugorjuk át
+      if (/^\/\s*\d+$/.test(rawTitleLine)) continue;
 
       const blockLines = [rawTitleLine];
-      for (let k = i + 1; k < Math.min(lines.length, i + 7); k++) {
+      for (let k = i + 1; k < Math.min(lines.length, i + 8); k++) {
         if (isItemStart(lines[k]) || isFolderHeader(lines[k])) break;
-        if (/^(Böhme|gedruckt|Seite\s+\d)/i.test(lines[k])) break;
+        if (/^(Böhme|gedruckt|Seite\s+\d|SPC-Prüfplan)/i.test(lines[k])) break;
         blockLines.push(lines[k]);
       }
       const blockText = blockLines.join(' ');
 
+      // Tiszta név kinyerése: levágjuk a mérőeszközt, gyakoriságot, dátumot és a mögötte lévő szám-tripletet
       let cleanName = rawTitleLine
-        .replace(/\s+(O-Inspect|Werth|Zeiss|Keyence|Sichtprüfung|Waage|Restfeuchte Messgerät|ScopeCheck)\b.*$/i, '')
+        .replace(/\s+(O-Inspect|Werth\s*Scopecheck|Werth|ScopeCheck|Zeiss|Keyence|Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Waage|Restfeuchte\s*Messgerät)\b.*$/i, '')
         .replace(/\s+\d+\s*\/\s*\d+\s*Min\.?.*$/i, '')
         .replace(/\s+\d{2}\.\d{2}\.\d{2,4}.*$/i, '')
-        .replace(/\s+\d+[.,]\d{2,3}\s+\d+[.,]\d{2,3}\s*\/\s*-?\d+[.,]\d{2,3}.*$/, '')
+        .replace(/\s+\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4}.*$/, '')
         .trim();
 
       const kontaktMatch = blockText.match(/\b(Kontaktlaschen\s*\d+)\b/i);
@@ -1621,7 +1647,7 @@
         cleanName = `${cleanName} ${kontaktMatch[1]}`;
       }
 
-      // 2-4 tizedesjegyű CASQ-it tűrésformátum (pl. 9.250 0.100/-0.100 vagy 11.210 0.67/-0.67)
+      // CASQ-it SPC tűrésformátum: pl. "9.250 0.100/-0.100" vagy "11.210 0.67/-0.67" vagy "0.000 0.750/0.000"
       const casqTriplet = blockText.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/);
       const casqOneSidedLow = blockText.match(/(-?\d+[.,]\d{2,4})\s+--\s*\/\s*(-?\d+[.,]\d{2,4})/);
 
@@ -1651,8 +1677,8 @@
         osgDirect = '0.000';
       }
 
-      const freqMatch = blockText.match(/\b(\d+)\s*\/\s*(\d+)\b/);
-      const sampleSize = freqMatch ? parseInt(freqMatch[1], 10) : 4;
+      const freqMatch = blockText.match(/\b(\d+)\s*\/\s*(\d+)\s*Min/i) || blockText.match(/\b(\d+)\s*\/\s*(\d+)\b/);
+      const sampleSize = freqMatch ? parseInt(freqMatch[1], 10) : 16;
       const freqVal = freqMatch ? parseInt(freqMatch[2], 10) : 500;
 
       let category = currentFolder;
@@ -1674,7 +1700,7 @@
       if (isVariable) {
         if (/Drehmoment|Nm/i.test(blockText)) unit = 'Nm';
         else if (/Auszugkraft|\bN\b/i.test(blockText)) unit = 'N';
-        else if (/Gewicht|Súly|\bg\b/i.test(blockText)) unit = 'g';
+        else if (/Gewicht|Súly|Waage|\bg\b/i.test(blockText)) unit = 'g';
         else unit = 'mm';
       }
 
@@ -1894,8 +1920,8 @@
       <div class="meta-card">
         <div class="label"><span>${t('metaIdxDate')}</span></div>
         <div class="row">
-          <input type="text" style="width:65px" value="${meta.drawingIndex}" oninput="parsedData.meta.drawingIndex=stripInvalidXmlChars(this.value)" id="metaDwgIdx" placeholder="00" />
-          <input type="text" value="${meta.drawingDate}" oninput="parsedData.meta.drawingDate=stripInvalidXmlChars(this.value)" id="metaDwgDate" placeholder="23.01.2019" />
+          <input type="text" style="width:65px" value="${meta.drawingIndex}" oninput="parsedData.meta.drawingIndex=stripInvalidXmlChars(this.value)" id="metaDwgIdx" placeholder="106" />
+          <input type="text" value="${meta.drawingDate}" oninput="parsedData.meta.drawingDate=stripInvalidXmlChars(this.value)" id="metaDwgDate" placeholder="20.06.2019" />
         </div>
       </div>
     `;
@@ -2086,10 +2112,11 @@
       return;
     }
 
-    const planNo = stripInvalidXmlChars(document.getElementById('metaPlanNo')?.value || applyPattern(config.planPattern, meta) || '30000000-FP').trim() || '30000000-FP';
-    const planName = stripInvalidXmlChars(document.getElementById('metaPlanName')?.value || applyPattern(config.planNamePattern, meta) || planNo).trim() || planNo;
-    // Garantáltan nem üres ART_NR
-    const partNo = stripInvalidXmlChars(meta.partNo || planNo.replace(/-FP$/i, '') || '000000').trim() || '000000';
+    const planNoInput = document.getElementById('metaPlanNo')?.value || '';
+    const planNameInput = document.getElementById('metaPlanName')?.value || '';
+    const partNo = stripInvalidXmlChars(meta.partNo || planNoInput.replace(/-FP$/i, '') || '000000').trim() || '000000';
+    const planNo = stripInvalidXmlChars(planNoInput || applyPattern(config.planPattern, { ...meta, partNo }) || `${partNo}-FP`).trim();
+    const planName = stripInvalidXmlChars(planNameInput || applyPattern(config.planNamePattern, { ...meta, partNo }) || planNo).trim();
     const nowIso = new Date().toISOString();
     const standIso = isoDateOrNow(meta.drawingDate);
 
