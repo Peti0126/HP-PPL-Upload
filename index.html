@@ -516,7 +516,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:999px; vertical-align:middle;">v5</span></h1>
+      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px; vertical-align:middle;">v6 • FP (PL_ID=25)</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás • 2. Művelet & Tűrés szerkesztés • 3. BabtecQ XML / DFQ / CSV export</div>
     </div>
     <div class="header-right">
@@ -539,7 +539,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet</div>
-    <div class="dz-sub" data-i18n="dzSub">Automatikus fejléc- és Nennmaß / USG / OSG felismerés, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export</div>
+    <div class="dz-sub" data-i18n="dzSub">Valódi FP (PL_ID=25), ACT-Werkzeuge (PEGRP_ID=83), új AG_ID-k (632/659/641/658) és szabadon húzható (⋮⋮) sorok</div>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -584,7 +584,7 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <h2 data-i18n="modalTitle">⚙️ BabtecQ Sablon & XML Adatbázis ID-k</h2>
-    <p class="sub" data-i18n="modalSub">Az XML importáláshoz a BabtecQ az adatbázisban szereplő belső azonosítókat használja.</p>
+    <p class="sub" data-i18n="modalSub">A 30004269.xml alapján beállított valódi céges azonosítók (FP, ACT-Werkzeuge, AG_ID 632/659/641/658).</p>
 
     <div class="form-grid">
       <div class="field">
@@ -600,11 +600,11 @@
         <input type="number" id="cfgBereich" />
       </div>
       <div class="field">
-        <label>PL_ID (28 = Fertigung MS)</label>
+        <label>PL_ID (25 = FP / Fertigung)</label>
         <input type="number" id="cfgPlId" />
       </div>
       <div class="field">
-        <label>PEGRP_ID (2 = 4-fach Werkzeug)</label>
+        <label>PEGRP_ID (83 = ACT-Werkzeuge, 2 = 4-fach)</label>
         <input type="number" id="cfgPegrpId" />
       </div>
       <div class="field">
@@ -620,7 +620,7 @@
         <input type="number" id="cfgUserId" />
       </div>
       <div class="field">
-        <label>PP_VERANTWORTLICH (ID: 8089)</label>
+        <label>PP_VERANTWORTLICH (ID: 8121)</label>
         <input type="number" id="cfgRespId" />
       </div>
       <div class="field">
@@ -635,7 +635,7 @@
     <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);" data-i18n="secAgTitle">Alapértelmezett Munkaműveletek (AG_ID)</h3>
     <div class="form-grid">
       <div class="field">
-        <label>1. Visual (KS-HU) — AG_ID</label>
+        <label>1. Visual (KS-HU) — AG_ID (632)</label>
         <input type="number" id="cfgAgIdVisual" />
       </div>
       <div class="field">
@@ -643,15 +643,15 @@
         <input type="text" id="cfgAgVisual" />
       </div>
       <div class="field">
-        <label>2. Tester (100% / EOL) — AG_ID</label>
+        <label>2. EOL-Tester — AG_ID (659, nincs PEGRP)</label>
         <input type="number" id="cfgAgIdTester" />
       </div>
       <div class="field">
-        <label>2. Tester Name</label>
+        <label>2. EOL-Tester Name</label>
         <input type="text" id="cfgAgTester" />
       </div>
       <div class="field">
-        <label>3. Restfeuchte — AG_ID</label>
+        <label>3. Restfeuchte — AG_ID (641, nincs PEGRP)</label>
         <input type="number" id="cfgAgIdMoisture" />
       </div>
       <div class="field">
@@ -659,11 +659,11 @@
         <input type="text" id="cfgAgMoisture" />
       </div>
       <div class="field">
-        <label>4. CMM (Werth/Zeiss/Keyence) — AG_ID</label>
+        <label>4. Werth / CMM — AG_ID (658)</label>
         <input type="number" id="cfgAgIdCmm" />
       </div>
       <div class="field">
-        <label>4. CMM Name</label>
+        <label>4. Werth / CMM Name</label>
         <input type="text" id="cfgAgCmm" />
       </div>
     </div>
@@ -671,19 +671,27 @@
     <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);" data-i18n="secPmTitle">Mérőeszköz típus ID-k (PMTYP_ID & PMK_ID)</h3>
     <div class="form-grid">
       <div class="field">
-        <label>Werth PMTYP_ID (114)</label>
+        <label>Visual PMTYP_ID (139 = ViP)</label>
+        <input type="number" id="cfgPmIdVisual" />
+      </div>
+      <div class="field">
+        <label>Visual PMK_ID (505)</label>
+        <input type="number" id="cfgPmkIdVisual" />
+      </div>
+      <div class="field">
+        <label>Werth / CMM PMTYP_ID (194)</label>
         <input type="number" id="cfgPmIdWerth" />
       </div>
       <div class="field">
-        <label>Werth PMK_ID (1358)</label>
+        <label>Werth PMK_ID (1341)</label>
         <input type="number" id="cfgPmkIdWerth" />
       </div>
       <div class="field">
-        <label>Zeiss / O-Inspect PMTYP_ID</label>
+        <label>Zeiss / O-Inspect PMTYP_ID (194)</label>
         <input type="number" id="cfgPmIdZeiss" />
       </div>
       <div class="field">
-        <label>Keyence PMTYP_ID</label>
+        <label>Keyence PMTYP_ID (194)</label>
         <input type="number" id="cfgPmIdKeyence" />
       </div>
     </div>
@@ -736,7 +744,7 @@
       </div>
       <div class="field">
         <label>K1086 — Munkaművelet / Állomás (Arbeitsgang)</label>
-        <input type="text" id="dfqK1086" placeholder="pl. Fertigungsprüfung MS" />
+        <input type="text" id="dfqK1086" placeholder="pl. FP / Fertigung" />
       </div>
       <div class="field">
         <label>K2004/n — Jellemző típus kód (0 = Variabel)</label>
@@ -771,7 +779,7 @@
       </div>
       <div class="field">
         <label>BabtecQ AG_ID (Művelet azonosító)</label>
-        <input type="number" id="newGroupAgId" value="448" />
+        <input type="number" id="newGroupAgId" value="658" />
       </div>
       <div class="field">
         <label data-i18n="grpTypeLbl">Blokk típusa</label>
@@ -867,7 +875,7 @@
       btnAddGroup: '+ Új munkaművelet (blokk)',
       btnAddRow: '+ Új tétel hozzáadása',
       dzTitle: 'Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet',
-      dzSub: 'Automatikus fejléc- és Nennmaß / USG / OSG felismerés, szabadon húzható (⋮⋮) sorok, saját művelet-blokkok és BabtecQ XML / DFQ export',
+      dzSub: 'Valódi FP (PL_ID=25), ACT-Werkzeuge (PEGRP_ID=83), új AG_ID-k (632/659/641/658) és szabadon húzható (⋮⋮) sorok',
       chkDup: 'Ismétlődő szerszámblokkok (WZ2 / 500+) elrejtése',
       chkComma: 'Tizedesvessző (nézetben)',
       chkCharNo: 'Sorszám a név előtt (pl. 110 9,25 +-0,10)',
@@ -879,7 +887,7 @@
       btnReparse: 'Elemzés a szövegből',
       footerCopyright: '© 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.',
       modalTitle: '⚙️ BabtecQ Sablon & XML Adatbázis ID-k',
-      modalSub: 'Az XML importáláshoz a BabtecQ az adatbázisban szereplő belső azonosítókat használja.',
+      modalSub: 'A 30004269.xml alapján beállított valódi céges azonosítók (FP, ACT-Werkzeuge, AG_ID 632/659/641/658).',
       dfqModalTitle: '⚙️ Q-DAS / DFQ Sablon & K-mező Beállítások',
       dfqModalSub: 'Itt szabhatod testre a generált Q-DAS fájl fejléc K-mezőit, a tizedes elválasztót és a fájlkiterjesztést (.dfq vagy .dfd).',
       dfqExtLbl: 'Fájlkiterjesztés',
@@ -948,7 +956,7 @@
       btnAddGroup: '+ Neuer Arbeitsgang (Block)',
       btnAddRow: '+ Neues Merkmal hinzufügen',
       dzTitle: 'Hier klicken oder den aus CASQ-it gedruckten Prüfplan (PDF) hineinziehen',
-      dzSub: 'Automatische Kopfdaten- und Nennmaß / USG / OSG Erkennung, frei ziehbare Zeilen (⋮⋮), eigene Blöcke und BabtecQ XML / DFQ Export',
+      dzSub: 'Echte FP (PL_ID=25), ACT-Werkzeuge (PEGRP_ID=83), neue AG_IDs (632/659/641/658) & ziehbare Zeilen (⋮⋮)',
       chkDup: 'Wiederholte Werkzeugblöcke (WZ2 / 500+) ausblenden',
       chkComma: 'Dezimalkomma (Ansicht)',
       chkCharNo: 'Merkmalsnr. vor Bezeichnung (z.B. 110 9,25 +-0,10)',
@@ -960,7 +968,7 @@
       btnReparse: 'Aus Text analysieren',
       footerCopyright: '© 2026 Péter Horváth. Eigenentwicklung. Geistiges Eigentum und Quellcode sind urheberrechtlich geschützt.',
       modalTitle: '⚙️ BabtecQ Vorlage & XML-Datenbank-IDs',
-      modalSub: 'Für den XML-Import verwendet BabtecQ die internen Datenbank-IDs.',
+      modalSub: 'Auf Basis von 30004269.xml eingestellte IDs (FP, ACT-Werkzeuge, AG_ID 632/659/641/658).',
       dfqModalTitle: '⚙️ Q-DAS / DFQ Vorlage & K-Feld Einstellungen',
       dfqModalSub: 'Konfigurieren Sie hier die K-Felder, das Dezimaltrennzeichen und die Dateiendung (.dfq oder .dfd).',
       dfqExtLbl: 'Dateiendung',
@@ -1029,7 +1037,7 @@
       btnAddGroup: '+ Add Operation (Block)',
       btnAddRow: '+ Add New Characteristic',
       dzTitle: 'Click here or drag & drop the CASQ-it Inspection Plan PDF',
-      dzSub: 'Automatic Header and Nominal / LSL / USL detection, drag & drop rows (⋮⋮), custom operation blocks and BabtecQ XML / DFQ export',
+      dzSub: 'Real FP (PL_ID=25), ACT-Werkzeuge (PEGRP_ID=83), new AG_IDs (632/659/641/658) & drag-and-drop rows (⋮⋮)',
       chkDup: 'Hide duplicate cavity/tool blocks (WZ2 / 500+)',
       chkComma: 'Decimal comma (view)',
       chkCharNo: 'Prefix number to name (e.g. 110 9,25 +-0,10)',
@@ -1041,7 +1049,7 @@
       btnReparse: 'Parse from Text',
       footerCopyright: '© 2026 Péter Horváth. Proprietary development. Intellectual property and source code are protected.',
       modalTitle: '⚙️ BabtecQ Template & XML Database IDs',
-      modalSub: 'BabtecQ requires internal database IDs for XML test plan import.',
+      modalSub: 'Database IDs configured from 30004269.xml (FP, ACT-Werkzeuge, AG_ID 632/659/641/658).',
       dfqModalTitle: '⚙️ Q-DAS / DFQ Template & K-Field Settings',
       dfqModalSub: 'Customize Q-DAS header K-fields, decimal separator, and file extension (.dfq or .dfd).',
       dfqExtLbl: 'File extension',
@@ -1160,25 +1168,27 @@
     planPattern: '{partNo}-FP',
     planNamePattern: '{partNo}_{partName}',
     bereich: 2,
-    plId: 28,
-    pegrpId: 2,
+    plId: 25,
+    pegrpId: 83,
     qrkId: 4,
     attrMerktyp: 0,
     userId: 983,
-    respId: 8089,
+    respId: 8121,
     mkposMode: 'seq',
-    agIdVisual: 448,
+    agIdVisual: 632,
     agVisual: 'KS-HU / je Schicht / Allgemein',
-    agIdTester: 448,
-    agTester: '100% Prüfung / EOL',
-    agIdMoisture: 448,
-    agMoisture: '1075_Restfeuchte-Messung',
-    agIdCmm: 448,
-    agCmm: '(A,B,C,D) E=Prod.-anfang/-ende - Spritzen / Mérőgép',
-    pmIdWerth: 114,
-    pmkIdWerth: 1358,
-    pmIdZeiss: 114,
-    pmIdKeyence: 114
+    agIdTester: 659,
+    agTester: 'KS-HU / je Schicht / Überprüfung EOL-Tester',
+    agIdMoisture: 641,
+    agMoisture: 'KS-HU / täglich / Restfeuchtemessung',
+    agIdCmm: 658,
+    agCmm: 'KS-HU / je Schicht / Werth',
+    pmIdVisual: 139,
+    pmkIdVisual: 505,
+    pmIdWerth: 194,
+    pmkIdWerth: 1341,
+    pmIdZeiss: 194,
+    pmIdKeyence: 194
   };
 
   const DEFAULT_DFQ_CONFIG = {
@@ -1187,7 +1197,7 @@
     scope: 'cmm',
     k1005: '',
     k1085: 'Werth / Zeiss / Keyence',
-    k1086: 'Fertigungsprüfung MS',
+    k1086: 'FP / Fertigung',
     k2004: '0',
     k2022: 3
   };
@@ -1195,7 +1205,7 @@
   let savedCfg = {};
   let savedDfqCfg = {};
   try {
-    savedCfg = JSON.parse(localStorage.getItem('babtec_xml_cfg_v4') || '{}');
+    savedCfg = JSON.parse(localStorage.getItem('babtec_xml_cfg_v6') || '{}');
     savedDfqCfg = JSON.parse(localStorage.getItem('babtec_dfq_cfg_v1') || '{}');
   } catch (e) {}
 
@@ -1209,10 +1219,10 @@
 
   function getAllGroups() {
     return [
-      { key: 'visual', title: config.agVisual, agId: config.agIdVisual, isVar: false, pillClass: 'visual', isCustom: false },
-      { key: 'tester', title: config.agTester, agId: config.agIdTester, isVar: false, pillClass: 'tester', isCustom: false },
-      { key: 'moisture', title: config.agMoisture, agId: config.agIdMoisture, isVar: false, pillClass: 'moisture', isCustom: false },
-      { key: 'cmm', title: config.agCmm, agId: config.agIdCmm, isVar: true, pillClass: 'cmm', isCustom: false },
+      { key: 'visual', title: config.agVisual, agId: config.agIdVisual, isVar: false, usePegrp: true, pillClass: 'visual', isCustom: false },
+      { key: 'tester', title: config.agTester, agId: config.agIdTester, isVar: false, usePegrp: false, pillClass: 'tester', isCustom: false },
+      { key: 'moisture', title: config.agMoisture, agId: config.agIdMoisture, isVar: false, usePegrp: false, pillClass: 'moisture', isCustom: false },
+      { key: 'cmm', title: config.agCmm, agId: config.agIdCmm, isVar: true, usePegrp: true, pillClass: 'cmm', isCustom: false },
       ...customGroups
     ];
   }
@@ -1283,6 +1293,8 @@
     document.getElementById('cfgAgIdCmm').value = config.agIdCmm;
     document.getElementById('cfgAgCmm').value = config.agCmm;
 
+    document.getElementById('cfgPmIdVisual').value = config.pmIdVisual;
+    document.getElementById('cfgPmkIdVisual').value = config.pmkIdVisual;
     document.getElementById('cfgPmIdWerth').value = config.pmIdWerth;
     document.getElementById('cfgPmkIdWerth').value = config.pmkIdWerth;
     document.getElementById('cfgPmIdZeiss').value = config.pmIdZeiss;
@@ -1294,7 +1306,7 @@
   document.getElementById('btnCloseSettings').addEventListener('click', () => settingsModal.classList.remove('open'));
   document.getElementById('btnResetSettings').addEventListener('click', () => {
     config = { ...DEFAULT_CONFIG };
-    try { localStorage.setItem('babtec_xml_cfg_v4', JSON.stringify(config)); } catch (e) {}
+    try { localStorage.setItem('babtec_xml_cfg_v6', JSON.stringify(config)); } catch (e) {}
     settingsModal.classList.remove('open');
     showToast(t('toastSaved'));
     if (parsedData.items.length || customGroups.length) renderAll();
@@ -1306,29 +1318,31 @@
       planPattern: document.getElementById('cfgPlanPattern').value.trim() || DEFAULT_CONFIG.planPattern,
       planNamePattern: document.getElementById('cfgPlanNamePattern').value.trim() || DEFAULT_CONFIG.planNamePattern,
       bereich: Number(document.getElementById('cfgBereich').value) || 2,
-      plId: Number(document.getElementById('cfgPlId').value) || 28,
-      pegrpId: Number(document.getElementById('cfgPegrpId').value) || 2,
+      plId: Number(document.getElementById('cfgPlId').value) || 25,
+      pegrpId: Number(document.getElementById('cfgPegrpId').value) || 83,
       qrkId: Number(document.getElementById('cfgQrkId').value) || 4,
       attrMerktyp: Number.isFinite(attrVal) ? attrVal : 0,
       userId: Number(document.getElementById('cfgUserId').value) || 983,
-      respId: Number(document.getElementById('cfgRespId').value) || 8089,
+      respId: Number(document.getElementById('cfgRespId').value) || 8121,
       mkposMode: document.getElementById('cfgMkposMode').value,
 
-      agIdVisual: Number(document.getElementById('cfgAgIdVisual').value) || 448,
+      agIdVisual: Number(document.getElementById('cfgAgIdVisual').value) || 632,
       agVisual: document.getElementById('cfgAgVisual').value.trim(),
-      agIdTester: Number(document.getElementById('cfgAgIdTester').value) || 448,
+      agIdTester: Number(document.getElementById('cfgAgIdTester').value) || 659,
       agTester: document.getElementById('cfgAgTester').value.trim(),
-      agIdMoisture: Number(document.getElementById('cfgAgIdMoisture').value) || 448,
+      agIdMoisture: Number(document.getElementById('cfgAgIdMoisture').value) || 641,
       agMoisture: document.getElementById('cfgAgMoisture').value.trim(),
-      agIdCmm: Number(document.getElementById('cfgAgIdCmm').value) || 448,
+      agIdCmm: Number(document.getElementById('cfgAgIdCmm').value) || 658,
       agCmm: document.getElementById('cfgAgCmm').value.trim(),
 
-      pmIdWerth: Number(document.getElementById('cfgPmIdWerth').value) || 114,
-      pmkIdWerth: Number(document.getElementById('cfgPmkIdWerth').value) || 1358,
-      pmIdZeiss: Number(document.getElementById('cfgPmIdZeiss').value) || 114,
-      pmIdKeyence: Number(document.getElementById('cfgPmIdKeyence').value) || 114
+      pmIdVisual: Number(document.getElementById('cfgPmIdVisual').value) || 139,
+      pmkIdVisual: Number(document.getElementById('cfgPmkIdVisual').value) || 505,
+      pmIdWerth: Number(document.getElementById('cfgPmIdWerth').value) || 194,
+      pmkIdWerth: Number(document.getElementById('cfgPmkIdWerth').value) || 1341,
+      pmIdZeiss: Number(document.getElementById('cfgPmIdZeiss').value) || 194,
+      pmIdKeyence: Number(document.getElementById('cfgPmIdKeyence').value) || 194
     };
-    try { localStorage.setItem('babtec_xml_cfg_v4', JSON.stringify(config)); } catch (e) {}
+    try { localStorage.setItem('babtec_xml_cfg_v6', JSON.stringify(config)); } catch (e) {}
     settingsModal.classList.remove('open');
     showToast(t('toastSaved'));
     renderAll();
@@ -1380,7 +1394,7 @@
 
   document.getElementById('btnAddGroup').addEventListener('click', () => {
     document.getElementById('newGroupTitle').value = '';
-    document.getElementById('newGroupAgId').value = config.agIdCmm || 448;
+    document.getElementById('newGroupAgId').value = config.agIdCmm || 658;
     document.getElementById('newGroupType').value = 'cmm';
     addGroupModal.classList.add('open');
     setTimeout(() => document.getElementById('newGroupTitle').focus(), 50);
@@ -1390,8 +1404,8 @@
 
   document.getElementById('btnConfirmAddGroup').addEventListener('click', () => {
     const title = stripInvalidXmlChars(document.getElementById('newGroupTitle').value.trim()) ||
-      '(A,B,C,D) E=Prod.-anfang/-ende - Mérőgép';
-    const agId = Number(document.getElementById('newGroupAgId').value) || 448;
+      'KS-HU / je Schicht / Werth';
+    const agId = Number(document.getElementById('newGroupAgId').value) || 658;
     const isVar = document.getElementById('newGroupType').value === 'cmm';
     const key = 'custom_' + genId();
 
@@ -1400,6 +1414,7 @@
       title,
       agId,
       isVar,
+      usePegrp: isVar,
       pillClass: isVar ? 'cmm' : 'visual',
       isCustom: true
     });
@@ -1532,7 +1547,7 @@
     showToast(t('toastParsed', { n: parsedData.items.length }));
   }
 
-  // --- CASQ-it SPC PDF v5 Pontos Elemző ---
+  // --- CASQ-it SPC PDF Pontos Elemző ---
   function parseCasqText(text) {
     const cleanText = stripInvalidXmlChars(text);
     const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
@@ -1546,7 +1561,6 @@
 
     const metaStopWords = /^(Artikelnummer|Zeichnungsnummer|Bemerkungen|Index|Artikelbezeichnung|D-Typ|Werkstoff|Artikelgruppe|EMPB|Gültig|Erstanlage|Letzte|Prüffolge|ppuser)/i;
 
-    // 1. Fejléc kinyerése (egysoros és többsoros címke-érték párosítással is)
     for (let i = 0; i < Math.min(lines.length, 40); i++) {
       const l = lines[i];
 
@@ -1588,7 +1602,6 @@
       }
     }
 
-    // 2. Tételek kinyerése (minden Prüffolge mappacím szigorúan kizárva!)
     const items = [];
     let currentFolder = 'visual';
 
@@ -1603,7 +1616,6 @@
 
     const isItemStart = (l) => {
       if (isFolderHeader(l) || isNoiseLine(l)) return false;
-      // Sorszám (1-4 jegy) + szóköz + megnevezés (betűvel vagy számmal is kezdődhet, pl. "110 9,25 +-0,10")
       return /^(\d{1,4})\s+(.+)$/.test(l);
     };
 
@@ -1623,7 +1635,6 @@
       const charNo = parseInt(m[1], 10);
       let rawTitleLine = m[2].trim();
 
-      // Ha a sor csak egy önálló szám vagy oldaljelzés volt, ugorjuk át
       if (/^\/\s*\d+$/.test(rawTitleLine)) continue;
 
       const blockLines = [rawTitleLine];
@@ -1634,7 +1645,6 @@
       }
       const blockText = blockLines.join(' ');
 
-      // Tiszta név kinyerése: levágjuk a mérőeszközt, gyakoriságot, dátumot és a mögötte lévő szám-tripletet
       let cleanName = rawTitleLine
         .replace(/\s+(O-Inspect|Werth\s*Scopecheck|Werth|ScopeCheck|Zeiss|Keyence|Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Waage|Restfeuchte\s*Messgerät)\b.*$/i, '')
         .replace(/\s+\d+\s*\/\s*\d+\s*Min\.?.*$/i, '')
@@ -1647,7 +1657,6 @@
         cleanName = `${cleanName} ${kontaktMatch[1]}`;
       }
 
-      // CASQ-it SPC tűrésformátum: pl. "9.250 0.100/-0.100" vagy "11.210 0.67/-0.67" vagy "0.000 0.750/0.000"
       const casqTriplet = blockText.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/);
       const casqOneSidedLow = blockText.match(/(-?\d+[.,]\d{2,4})\s+--\s*\/\s*(-?\d+[.,]\d{2,4})/);
 
@@ -1953,7 +1962,7 @@
               <span class="pill ${g.pillClass}">AG_ID: ${g.agId} • ${g.isVar ? 'Variabel' : 'Attributiv'} (${rows.length} ${t('itemsUnit')})</span>
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-size:0.78rem; color:var(--muted);">PL_ID: ${config.plId} | PEGRP_ID: ${config.pegrpId}</span>
+              <span style="font-size:0.78rem; color:var(--muted);">PL_ID: ${config.plId} (FP) | ${g.usePegrp ? 'PEGRP_ID: ' + config.pegrpId : 'PEGRP: —'}</span>
               ${g.isCustom ? `<button type="button" class="danger" onclick="deleteCustomGroup('${g.key}')">✕</button>` : ''}
             </div>
           </div>
@@ -2094,7 +2103,7 @@
   function isoDateOrNow(ddmmyyyy) {
     if (ddmmyyyy && /^\d{2}\.\d{2}\.\d{4}$/.test(ddmmyyyy)) {
       const [d, m, y] = ddmmyyyy.split('.');
-      return `${y}-${m}-${d}T00:00:00+02:00`;
+      return `${y}-${m}-${d}T00:00:00+01:00`;
     }
     return new Date().toISOString();
   }
@@ -2156,7 +2165,7 @@
     <PPAG_ERSTELLT_VON>${config.userId}</PPAG_ERSTELLT_VON>
     <PPAG_ERSTELLT_AM>${nowIso}</PPAG_ERSTELLT_AM>
     <PPAG_UEBERWTYP>2</PPAG_UEBERWTYP>
-    <PEGRP_ID>${config.pegrpId}</PEGRP_ID>
+    ${gd.usePegrp && config.pegrpId ? `<PEGRP_ID>${config.pegrpId}</PEGRP_ID>` : ''}
     <PPAG_MKABHAENGIG>0</PPAG_MKABHAENGIG>
     <PPAG_PRUEFART>0</PPAG_PRUEFART>
     <PPAG_ERFORDERT_ESIG>1</PPAG_ERFORDERT_ESIG>
@@ -2180,18 +2189,13 @@
         const usgNum = parseFloat(String(r.usgDirect).replace(',', '.'));
         const osgNum = parseFloat(String(r.osgDirect).replace(',', '.'));
 
-        let pmtypId = null;
+        let pmtypId = isVar ? config.pmIdWerth : config.pmIdVisual;
         if (isVar) {
-          if (r.machineType === 'Zeiss') {
-            pmtypId = config.pmIdZeiss;
-            pmTypeSet.set(pmtypId, { nr: 'ZEISS CMM', bez: 'Zeiss Koordinatenmessgerät' });
-          } else if (r.machineType === 'Keyence') {
-            pmtypId = config.pmIdKeyence;
-            pmTypeSet.set(pmtypId, { nr: 'KEYENCE', bez: 'Keyence Optisches Messsystem' });
-          } else {
-            pmtypId = config.pmIdWerth;
-            pmTypeSet.set(pmtypId, { nr: 'KDM OP', bez: '3D KMG optisch / 3D KMM' });
-          }
+          if (r.machineType === 'Zeiss') pmtypId = config.pmIdZeiss;
+          else if (r.machineType === 'Keyence') pmtypId = config.pmIdKeyence;
+          pmTypeSet.set(pmtypId, { nr: 'G-E-13-020', bez: 'Messmaschine optisch-taktil' });
+        } else {
+          pmTypeSet.set(pmtypId, { nr: 'ViP', bez: 'Visuelle Prüfung / visuell check' });
         }
 
         ppmkXml += `
@@ -2228,9 +2232,12 @@
     <MK_MASSEINH>${escapeXml(r.unit || 'mm')}</MK_MASSEINH>
     <PMTYP_ID>${pmtypId}</PMTYP_ID>
     <MK_PMINFO>${escapeXml(mkPminfo)}</MK_PMINFO>
-    ${r.machineType === 'Werth' ? `<PMK_ID>${config.pmkIdWerth}</PMK_ID>` : ''}
-    ` : ''}
-    <QRK_ID>${config.qrkId}</QRK_ID>
+    <PMK_ID>${config.pmkIdWerth}</PMK_ID>
+    ` : `
+    <PMTYP_ID>${pmtypId}</PMTYP_ID>
+    <PMK_ID>${config.pmkIdVisual}</PMK_ID>
+    `}
+    <QRK_ID>${gd.key === 'tester' ? 3 : config.qrkId}</QRK_ID>
     ${r.stampNo ? `<MK_STEMPELNR>${escapeXml(r.stampNo)}</MK_STEMPELNR>` : ''}
   </MERKMAL>`;
       });
@@ -2263,6 +2270,8 @@
     <PMTYP_PRF_EREIGNIS_IGNORIEREN>0</PMTYP_PRF_EREIGNIS_IGNORIEREN>
   </PMTYPEN>`;
     });
+
+    const pegrpName = Number(config.pegrpId) === 83 ? 'ACT-Werkzeuge' : '4-fach Werkzeug';
 
     const xmlContent = stripInvalidXmlChars(`<?xml version="1.0" standalone="yes"?>
 <TestPlanImportExportSet xmlns="http://tempuri.org/TestPlanImportExportSet.xsd">
@@ -2375,8 +2384,8 @@
   </PRUEFPLAN>${ppagXml}${ppmkXml}
   <PRODGRUPPE>
     <PEGRP_ID>${config.pegrpId}</PEGRP_ID>
-    <PEGRP_NR>4-fach Werkzeug</PEGRP_NR>
-    <PEGRP_BEZ>4-fach Werkzeug</PEGRP_BEZ>
+    <PEGRP_NR>${pegrpName}</PEGRP_NR>
+    <PEGRP_BEZ>${pegrpName}</PEGRP_BEZ>
     <MA_ID>0</MA_ID>
     <PEGRP_DEAKTIVIERT>0</PEGRP_DEAKTIVIERT>
     <PEGRP_NESTER>0</PEGRP_NESTER>
@@ -2401,9 +2410,9 @@
   </ARTIKEL_PRUEFPLAN>${mkXml}
   <PRUEFPLATZ>
     <PL_ID>${config.plId}</PL_ID>
-    <PL_NR>Fertigungsprüfung MS</PL_NR>
-    <PL_BEZ>Fertigung MS</PL_BEZ>
-    <PL_ISTGRUPPE>0</PL_ISTGRUPPE>
+    <PL_NR>FP</PL_NR>
+    <PL_BEZ>Fertigung</PL_BEZ>
+    <PL_ISTGRUPPE>1</PL_ISTGRUPPE>
     <PL_ISTERFASSUNG>0</PL_ISTERFASSUNG>
     <MA_ID>2</MA_ID>
     <PL_DEAKTIVIERT>0</PL_DEAKTIVIERT>
@@ -2411,7 +2420,18 @@
     <PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD>
   </PRUEFPLATZ>${agMasterXml}${pmMasterXml}
   <QRKDATA>
-    <QRK_ID>${config.qrkId}</QRK_ID>
+    <QRK_ID>3</QRK_ID>
+    <QRK_NR>Nur Soll- und Eingriffsgrenzen</QRK_NR>
+    <QRK_VKARTE>0</QRK_VKARTE>
+    <QRK_AKARTE>0</QRK_AKARTE>
+    <QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF>
+    <QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT>
+    <QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER>
+    <QRK_NOTIZ>1</QRK_NOTIZ>
+    <QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT>
+  </QRKDATA>
+  <QRKDATA>
+    <QRK_ID>4</QRK_ID>
     <QRK_NR>Nur Sollgrenzen / Debit Limits</QRK_NR>
     <QRK_VKARTE>0</QRK_VKARTE>
     <QRK_AKARTE>0</QRK_AKARTE>
