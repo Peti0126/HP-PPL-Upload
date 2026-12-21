@@ -29,9 +29,6 @@
     .brand-block h1 { font-size: 1.32rem; font-weight: 700; }
     .brand-block .subtitle { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .lang-switch { display: inline-flex; background: #f8fafc; border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; }
-    .lang-btn { background: transparent; color: var(--text); border: none; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .lang-btn.active { background: var(--accent); color: #fff; }
     .dev-credit { font-size: 0.8rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
 
     .action-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -135,15 +132,10 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px;">v10 • FP (PL_ID=25)</span></h1>
-      <div class="subtitle">1. CASQ-it PDF beolvasás • 2. Művelet, Típus & Megjegyzés sorok • 3. BabtecQ XML / DFQ / CSV export</div>
+      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px;">v11 • FP (PL_ID=25)</span></h1>
+      <div class="subtitle">1. CASQ-it PDF beolvasás • 2. Mind a 4 blokk + Típus & Megjegyzés sorok • 3. BabtecQ XML / DFQ / CSV export</div>
     </div>
     <div class="header-right">
-      <div class="lang-switch">
-        <button type="button" class="lang-btn active" data-lang="hu">HU</button>
-        <button type="button" class="lang-btn" data-lang="de">DE</button>
-        <button type="button" class="lang-btn" data-lang="en">EN</button>
-      </div>
       <div class="dev-credit">Fejlesztő: Horváth Péter © 2026</div>
     </div>
   </header>
@@ -169,7 +161,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div class="dz-title">Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet</div>
-    <div class="dz-sub">Soronkénti Mérős / Attributív / Megjegyzés váltó • Sorok közti beszúrás (↳+) • Blokk- és sorhúzás</div>
+    <div class="dz-sub">Mind a 4 alapblokk mindig látszik • Soronkénti Mérős / Attr. / Megj. váltó • Sorok közti beszúrás (↳+)</div>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -247,8 +239,7 @@
     agIdVisual: 632, agVisual: 'KS-HU / je Schicht / Allgemein',
     agIdTester: 659, agTester: 'KS-HU / je Schicht / Überprüfung EOL-Tester',
     agIdMoisture: 641, agMoisture: 'KS-HU / täglich / Restfeuchtemessung',
-    agIdCmm: 658, agCmm: 'KS-HU / je Schicht / Werth',
-    pmIdVisual: 139, pmkIdVisual: 505, pmIdWerth: 194, pmkIdWerth: 1341, pmIdZeiss: 194, pmIdKeyence: 194
+    agIdCmm: 658, agCmm: 'KS-HU / je Schicht / Werth'
   };
   let config = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem('babtec_xml_cfg_v6') || '{}') };
   let groupOrder = JSON.parse(localStorage.getItem('babtec_group_order_v1') || 'null') || ['visual', 'tester', 'moisture', 'cmm'];
@@ -268,7 +259,7 @@
       cmm: { key: 'cmm', title: config.agCmm, agId: config.agIdCmm, isVar: true, usePegrp: true, pillClass: 'cmm' }
     };
     const customMap = Object.fromEntries(customGroups.map(g => [g.key, g]));
-    const keys = [...groupOrder, ...customGroups.map(g => g.key).filter(k => !groupOrder.includes(k))];
+    const keys = [...groupOrder, ...Object.keys(base).filter(k => !groupOrder.includes(k)), ...customGroups.map(g => g.key).filter(k => !groupOrder.includes(k))];
     const seen = new Set(), out = [];
     for (const k of keys) {
       if (seen.has(k)) continue;
@@ -304,6 +295,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    renderAll();
   });
 
   dropzone.addEventListener('click', () => fileInput.click());
@@ -364,7 +356,6 @@
   }
   const deleteItem = (id) => { parsedData.items = parsedData.items.filter(x => x.id !== id); renderAll(); };
 
-  // Settings & Group Modals
   const settingsModal = document.getElementById('settingsModal');
   document.getElementById('btnOpenSettings').addEventListener('click', () => {
     ['cfgPlanPattern','cfgPlanNamePattern','cfgBereich','cfgPlId','cfgPegrpId','cfgQrkId','cfgUserId','cfgRespId'].forEach(id => {
@@ -397,7 +388,6 @@
     groupOrder.push(key); saveGroupOrder(); addGroupModal.classList.remove('open'); renderAll();
   });
 
-  // Drag & Drop
   let dragMode = null, draggedGroupKey = null, draggedItemId = null;
   function armGroupDrag(k) { dragMode = 'group'; draggedGroupKey = k; document.getElementById('sec_' + k)?.setAttribute('draggable', 'true'); }
   function armRowDrag(e, id) { e.stopPropagation(); dragMode = 'row'; draggedItemId = id; document.getElementById('row_' + id)?.setAttribute('draggable', 'true'); }
@@ -452,21 +442,77 @@
   function parseCasqText(text) {
     const lines = stripInvalidXmlChars(text).split('\n').map(l => l.trim()).filter(Boolean);
     const meta = { partNo: '', partName: '', drawingNo: '', drawingIndex: '', drawingDate: '' };
-    for (let i = 0; i < Math.min(lines.length, 30); i++) {
-      if (!meta.partNo) { const m = lines[i].match(/(?:Artikelnummer|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i) || lines[i].match(/^(\d{5,10})$/); if (m) meta.partNo = m[1]; }
-      if (!meta.partName && /Artikelbezeichnung/i.test(lines[i])) meta.partName = (lines[i].replace(/.*Artikelbezeichnung\s*:?\s*/i, '').trim() || lines[i + 1] || '');
-    }
-    const items = []; let cat = 'visual';
-    for (let i = 0; i < lines.length; i++) {
+    const metaStop = /^(Artikelnummer|Zeichnungsnummer|Bemerkungen|Index|Artikelbezeichnung|D-Typ|Werkstoff|Artikelgruppe|EMPB|Gültig|Erstanlage|Letzte|Prüffolge|ppuser)/i;
+
+    for (let i = 0; i < Math.min(lines.length, 40); i++) {
       const l = lines[i];
-      if (/^Prüffolge\b/i.test(l)) { if (/Messprogramm/i.test(l)) cat = 'cmm'; else if (/EOL/i.test(l)) cat = 'tester'; else cat = 'visual'; continue; }
-      const m = l.match(/^(\d{1,4})\s+(.+)$/); if (!m) continue;
-      const charNo = parseInt(m[1], 10), cleanName = m[2].trim();
-      const triplet = l.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/);
-      const isVar = Boolean(triplet) || cat === 'cmm';
-      let nom = '', usgDirect = '', osgDirect = '';
-      if (triplet) { const n = parseFloat(triplet[1].replace(',','.')), up = parseFloat(triplet[2].replace(',','.')), lo = parseFloat(triplet[3].replace(',','.')); nom = n.toFixed(3); usgDirect = (lo <= 0 ? n + lo : n - lo).toFixed(3); osgDirect = (n + Math.abs(up)).toFixed(3); }
-      items.push({ id: genId(), charNo, cleanName, stampNo: '', isVariable: isVar, isNote: false, category: isVar ? 'cmm' : cat, machineType: 'Werth', specClass: '', customMkpos: '', nom, usgDirect, osgDirect, unit: isVar ? 'mm' : '', sampleSize: 8, freqVal: 500 });
+      if (!meta.partNo) { const m = l.match(/(?:Artikelnummer|Part No\.?|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i) || l.match(/^(\d{5,10})$/); if (m) meta.partNo = m[1]; }
+      if (!meta.partName && /Artikelbezeichnung/i.test(l)) { let nc = (l.replace(/.*Artikelbezeichnung\s*:?\s*/i, '').trim() || lines[i + 1] || ''); if (meta.partNo && nc.startsWith(meta.partNo)) nc = nc.slice(meta.partNo.length).replace(/^[\s_-]+/, '').trim(); if (nc && !metaStop.test(nc)) meta.partName = nc; }
+      if (!meta.drawingNo && /Zeichnungsnummer/i.test(l)) { const dm = (l.replace(/.*Zeichnungsnummer\s*:?\s*/i, '').trim() || lines[i + 1] || '').trim(); if (dm && !metaStop.test(dm)) meta.drawingNo = dm; }
+    }
+
+    const items = [];
+    let currentFolder = 'visual';
+    const isFolderHeader = (l) => /^Prüffolge\b/i.test(l) || /^\d+\s+(Allgemein|allgemein|Visuelle|Gewicht|Drehmoment|EOL|Werkzeug\s*\d*|Messprogramm|Restfeuchte|Kamerasystem|100%\s*Prüfung)\b/i.test(l);
+    const isNoiseLine = (l) => /^(Page|Seite|Böhme|gedruckt|SPC-Prüfplan|Messbene|pcx\/|\d{2}\.\d{2}\.\d{2,4}|\d+\s*\/\s*\d+\s*Min|Maß\s*\/|v\d+\b|100\/|A\b|AO\b|0\b|Prüfe zuerst|Nest \d)/i.test(l);
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (isFolderHeader(line)) {
+        if (/Restfeuchte|Nedvesség/i.test(line)) currentFolder = 'moisture';
+        else if (/EOL|100%\s*Prüfung|Kamerasystem/i.test(line)) currentFolder = 'tester';
+        else if (/Drehmoment|Messprogramm|ScopeCheck/i.test(line)) currentFolder = 'cmm';
+        else currentFolder = 'visual';
+        continue;
+      }
+      if (isNoiseLine(line)) continue;
+      const m = line.match(/^(\d{1,4})\s+(.+)$/);
+      if (!m || /^\/\s*\d+$/.test(m[2].trim())) continue;
+
+      const charNo = parseInt(m[1], 10);
+      const blockLines = [m[2].trim()];
+      for (let k = i + 1; k < Math.min(lines.length, i + 8); k++) {
+        if (isFolderHeader(lines[k]) || /^(Böhme|gedruckt|Seite\s+\d|SPC-Prüfplan)/i.test(lines[k]) || (/^(\d{1,4})\s+/.test(lines[k]) && !isNoiseLine(lines[k]))) break;
+        blockLines.push(lines[k]);
+      }
+      const blockText = blockLines.join(' ');
+      let cleanName = m[2].trim()
+        .replace(/\s+(O-Inspect|Werth\s*Scopecheck|Werth|ScopeCheck|Zeiss|Keyence|Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Waage|Restfeuchte\s*Messgerät)\b.*$/i, '')
+        .replace(/\s+\d+\s*\/\s*\d+\s*Min\.?.*$/i, '')
+        .replace(/\s+\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4}.*$/, '').trim();
+
+      const triplet = blockText.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/);
+      const oneLow = blockText.match(/(-?\d+[.,]\d{2,4})\s+--\s*\/\s*(-?\d+[.,]\d{2,4})/);
+      let nom = '', usgDirect = '', osgDirect = '', isVariable = false;
+      if (triplet) {
+        isVariable = true;
+        const n = parseFloat(triplet[1].replace(',','.')), up = parseFloat(triplet[2].replace(',','.')), lo = parseFloat(triplet[3].replace(',','.'));
+        nom = n.toFixed(3); usgDirect = (lo <= 0 ? n + lo : n - lo).toFixed(3); osgDirect = (n + Math.abs(up)).toFixed(3);
+      } else if (oneLow) {
+        isVariable = true;
+        const n = parseFloat(oneLow[1].replace(',','.'));
+        nom = n.toFixed(3); usgDirect = (n + parseFloat(oneLow[2].replace(',','.'))).toFixed(3);
+      } else if (/Poz\.|Abstand|Höhe|Breite|Drehmoment|Gewicht|\+\-/i.test(cleanName)) {
+        isVariable = true; nom = '0.000'; usgDirect = '0.000'; osgDirect = '0.000';
+      }
+
+      const freqMatch = blockText.match(/\b(\d+)\s*\/\s*(\d+)\s*Min/i) || blockText.match(/\b(\d+)\s*\/\s*(\d+)\b/);
+      let category = currentFolder;
+      if (/Restfeuchte|Nedvesség/i.test(blockText)) { category = 'moisture'; isVariable = false; }
+      else if (/100%|Mintadarabok|Jó darab jelölés|Tömítettség|kamerarendszer/i.test(blockText)) { category = 'tester'; isVariable = false; }
+      else if (isVariable) category = 'cmm';
+
+      let machineType = 'Werth';
+      if (/O-Inspect|Zeiss|Calypso/i.test(blockText)) machineType = 'Zeiss';
+      else if (/Keyence/i.test(blockText)) machineType = 'Keyence';
+
+      items.push({
+        id: genId(), charNo, cleanName, stampNo: '', isVariable, isNote: false, category, machineType,
+        specClass: '', customMkpos: '', nom, usgDirect, osgDirect,
+        unit: isVariable ? (/Drehmoment|Nm/i.test(blockText) ? 'Nm' : (/Gewicht|Gramm/i.test(blockText) ? 'g' : 'mm')) : '',
+        sampleSize: freqMatch ? parseInt(freqMatch[1], 10) : 8,
+        freqVal: freqMatch ? parseInt(freqMatch[2], 10) : 500
+      });
     }
     return { meta, items };
   }
@@ -496,7 +542,6 @@
     const groups = getAllGroups();
     output.innerHTML = groups.map((g, gIdx) => {
       const rows = filtered.filter(x => x.category === g.key);
-      if (!rows.length && !g.isCustom) return '';
       const collapsed = collapsedGroups.has(g.key);
       let mkpos = 0;
       return `
@@ -523,7 +568,7 @@
               </colgroup>
               <thead><tr><th></th><th>OK</th><th>Típus</th><th>Nr.</th><th>Prüfmerkmal / Megjegyzés</th><th>St.</th><th>Gép</th><th>MKPOS</th><th>Nenn</th><th>USG</th><th>OSG</th><th>Egys.</th><th>Minta/Gyak.</th><th>Műv.</th></tr></thead>
               <tbody>
-                ${rows.map(r => {
+                ${rows.length ? rows.map(r => {
                   const showVar = r.isVariable && !r.isNote;
                   if (showVar) mkpos++;
                   const chipClass = r.isNote ? 'note' : (r.isVariable ? 'var' : 'attr');
@@ -546,7 +591,7 @@
                       <td><div class="cell-flex"><button type="button" class="copy-btn" title="Sor beszúrása alá" onclick="insertRowAfter('${r.id}','${g.key}',false)">↳+</button><button type="button" class="danger" onclick="deleteItem('${r.id}')">✕</button></div></td>
                     </tr>
                   `;
-                }).join('')}
+                }).join('') : `<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:10px;">Üres blokk — húzz ide sort vagy kattints a + Tétel gombra.</td></tr>`}
               </tbody>
             </table>
           </div>
