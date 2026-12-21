@@ -421,7 +421,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px; vertical-align:middle;">v8 • FP (PL_ID=25)</span></h1>
+      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px; vertical-align:middle;">v9 • FP (PL_ID=25)</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás • 2. Művelet & Tűrés szerkesztés • 3. BabtecQ XML / DFQ / CSV export</div>
     </div>
     <div class="header-right">
@@ -483,7 +483,6 @@
 
 <footer class="site-footer" data-i18n="footerCopyright">© 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.</footer>
 
-<!-- Modals -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <h2 data-i18n="modalTitle">⚙️ BabtecQ Sablon & XML Adatbázis ID-k</h2>
@@ -691,7 +690,7 @@
   let collapsedGroups = new Set();
   let parsedData = { meta: { partNo: '', partName: '', drawingNo: '', drawingIndex: '', drawingDate: '' }, items: [] };
 
-  const stripInvalidXmlChars = (str) => String(str ?? '').replace(/[ -   - ??]/g, '');
+  const stripInvalidXmlChars = (str) => String(str ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
   const genId = () => 'id_' + Math.random().toString(36).slice(2, 11);
 
   function getAllGroups() {
@@ -743,6 +742,11 @@
   const rawTextEl = document.getElementById('rawText');
   const toast = document.getElementById('toast');
 
+  function isFileDrag(e) {
+    const types = e.dataTransfer && e.dataTransfer.types;
+    return Boolean(types && Array.from(types).includes('Files'));
+  }
+
   function applyLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('hp_babtec_lang', lang);
@@ -760,10 +764,30 @@
   });
 
   dropzone.addEventListener('click', () => fileInput.click());
-  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
-  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-  dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+  dropzone.addEventListener('dragenter', (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.add('dragover');
+  });
+  dropzone.addEventListener('dragover', (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault(); e.stopPropagation();
+    e.dataTransfer.dropEffect = 'copy';
+    dropzone.classList.add('dragover');
+  });
+  dropzone.addEventListener('dragleave', (e) => {
+    if (!dropzone.contains(e.relatedTarget)) dropzone.classList.remove('dragover');
+  });
+  dropzone.addEventListener('drop', (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
   fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleFile(e.target.files[0]); });
+
+  window.addEventListener('dragover', (e) => { if (isFileDrag(e)) e.preventDefault(); });
+  window.addEventListener('drop', (e) => { if (isFileDrag(e)) e.preventDefault(); });
 
   ['filterDuplicates', 'commaDecimal', 'includeCharNoInName'].forEach(id => document.getElementById(id).addEventListener('change', renderAll));
   document.getElementById('btnReparse').addEventListener('click', () => {
@@ -878,7 +902,10 @@
   function copyValue(val, btnEl) { if (!val && val !== 0) return; navigator.clipboard.writeText(String(val)); showToast(t('toastCopied', { v: val })); if (btnEl) { btnEl.classList.add('copied'); setTimeout(() => btnEl.classList.remove('copied'), 700); } }
 
   async function handleFile(file) {
-    if (!window.pdfjsLib) return;
+    if (!window.pdfjsLib) {
+      showToast('PDF.js még töltődik, próbáld újra!');
+      return;
+    }
     const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     let fullText = '';
     for (let p = 1; p <= pdf.numPages; p++) {
@@ -889,12 +916,10 @@
       let currentY = null, line = [];
       for (const it of items) {
         if (currentY === null || Math.abs(it.y - currentY) <= 4) line.push(it.str);
-        else { fullText += line.join(' ').replace(/\s+/g, ' ').trim() + '
-'; line = [it.str]; }
+        else { fullText += line.join(' ').replace(/\s+/g, ' ').trim() + '\n'; line = [it.str]; }
         currentY = it.y;
       }
-      if (line.length) fullText += line.join(' ').replace(/\s+/g, ' ').trim() + '
-';
+      if (line.length) fullText += line.join(' ').replace(/\s+/g, ' ').trim() + '\n';
     }
     rawTextEl.value = stripInvalidXmlChars(fullText);
     parsedData = parseCasqText(rawTextEl.value);
@@ -902,8 +927,7 @@
   }
 
   function parseCasqText(text) {
-    const lines = stripInvalidXmlChars(text).split('
-').map(l => l.trim()).filter(Boolean);
+    const lines = stripInvalidXmlChars(text).split('\n').map(l => l.trim()).filter(Boolean);
     const meta = { partNo: '', partName: '', drawingNo: '', drawingIndex: '', drawingDate: '' };
     const metaStop = /^(Artikelnummer|Zeichnungsnummer|Bemerkungen|Index|Artikelbezeichnung|D-Typ|Werkstoff|Artikelgruppe|EMPB|Gültig|Erstanlage|Letzte|Prüffolge|ppuser)/i;
 
@@ -912,13 +936,13 @@
       if (!meta.partNo) { const pm = l.match(/(?:Artikelnummer|Part No\.?|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i) || l.match(/^(\d{5,10})$/); if (pm) meta.partNo = pm[1]; }
       if (!meta.partName && /Artikelbezeichnung/i.test(l)) { let nc = l.replace(/.*Artikelbezeichnung\s*:?\s*/i, '').trim() || lines[i + 1] || ''; if (meta.partNo && nc.startsWith(meta.partNo)) nc = nc.slice(meta.partNo.length).replace(/^[\s_-]+/, '').trim(); if (nc && !metaStop.test(nc)) meta.partName = nc; }
       if (!meta.drawingNo && /Zeichnungsnummer/i.test(l)) { const dm = (l.replace(/.*Zeichnungsnummer\s*:?\s*/i, '').trim() || lines[i + 1] || '').trim(); if (dm && !metaStop.test(dm)) meta.drawingNo = dm; }
-      if (!meta.drawingIndex && /^Index /i.test(l)) { const im = (l.replace(/^Index\s*:?\s*/i, '').trim() || lines[i + 1] || '').trim(); if (im && im.length <= 6 && !metaStop.test(im)) meta.drawingIndex = im; }
+      if (!meta.drawingIndex && /^Index\b/i.test(l)) { const im = (l.replace(/^Index\s*:?\s*/i, '').trim() || lines[i + 1] || '').trim(); if (im && im.length <= 6 && !metaStop.test(im)) meta.drawingIndex = im; }
     }
 
     const items = [];
     let currentFolder = 'visual';
-    const isFolderHeader = (l) => /^Prüffolge /i.test(l) || /^\d+\s+(Allgemein|allgemein|Drehmoment|EOL|Werkzeug\s*\d*|Messprogramm|100%\s*Prüfung) /i.test(l);
-    const isNoiseLine = (l) => /^(Page|Seite|Böhme|gedruckt|SPC-Prüfplan|Messbene|pcx\/|\d{2}\.\d{2}\.\d{2,4}|\d+\s*\/\s*\d+\s*Min|Maß\s*\/|v\d+ |100\/|A |AO |0 |Prüfe zuerst|Nest \d)/i.test(l);
+    const isFolderHeader = (l) => /^Prüffolge\b/i.test(l) || /^\d+\s+(Allgemein|allgemein|Drehmoment|EOL|Werkzeug\s*\d*|Messprogramm|100%\s*Prüfung)\b/i.test(l);
+    const isNoiseLine = (l) => /^(Page|Seite|Böhme|gedruckt|SPC-Prüfplan|Messbene|pcx\/|\d{2}\.\d{2}\.\d{2,4}|\d+\s*\/\s*\d+\s*Min|Maß\s*\/|v\d+\b|100\/|A\b|AO\b|0\b|Prüfe zuerst|Nest \d)/i.test(l);
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
@@ -940,7 +964,7 @@
       }
       const blockText = blockLines.join(' ');
       let cleanName = m[2].trim()
-        .replace(/\s+(O-Inspect|Werth\s*Scopecheck|Werth|ScopeCheck|Zeiss|Keyence|Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Waage|Restfeuchte\s*Messgerät) .*$/i, '')
+        .replace(/\s+(O-Inspect|Werth\s*Scopecheck|Werth|ScopeCheck|Zeiss|Keyence|Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Waage|Restfeuchte\s*Messgerät)\b.*$/i, '')
         .replace(/\s+\d+\s*\/\s*\d+\s*Min\.?.*$/i, '')
         .replace(/\s+\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4}.*$/, '').trim();
 
@@ -959,7 +983,7 @@
         isVariable = true; nom = '0.000'; usgDirect = '0.000'; osgDirect = '0.000';
       }
 
-      const freqMatch = blockText.match(/ (\d+)\s*\/\s*(\d+)\s*Min/i) || blockText.match(/ (\d+)\s*\/\s*(\d+) /);
+      const freqMatch = blockText.match(/\b(\d+)\s*\/\s*(\d+)\s*Min/i) || blockText.match(/\b(\d+)\s*\/\s*(\d+)\b/);
       let category = currentFolder;
       if (/100%|Mintadarabok|Jó darab jelölés|Tömítettség/i.test(blockText)) { category = 'tester'; isVariable = false; }
       else if (/Restfeuchte|Nedvesség/i.test(blockText)) { category = 'moisture'; isVariable = false; }
@@ -992,8 +1016,7 @@
     renderAll(); showToast(t('toastDup'));
   }
 
-  // --- Egységes Drag & Drop (blokkok + sorok) ---
-  let dragMode = null; // 'group' | 'row' | null
+  let dragMode = null;
   let draggedGroupKey = null;
   let draggedItemId = null;
 
@@ -1026,6 +1049,7 @@
   });
 
   function onSectionDragStart(e, key) {
+    if (isFileDrag(e)) return;
     if (dragMode !== 'group' || draggedItemId) { e.preventDefault(); return; }
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', 'group:' + key);
@@ -1033,6 +1057,7 @@
   }
 
   function onSectionDragOver(e, key) {
+    if (isFileDrag(e)) return;
     if (dragMode === 'group' && draggedGroupKey && draggedGroupKey !== key) {
       e.preventDefault();
       const sec = document.getElementById('sec_' + key);
@@ -1050,6 +1075,7 @@
   }
 
   function onSectionDrop(e, targetKey) {
+    if (isFileDrag(e)) return;
     e.preventDefault();
     if (dragMode === 'group' && draggedGroupKey && draggedGroupKey !== targetKey) {
       const targetSec = document.getElementById('sec_' + targetKey);
@@ -1071,6 +1097,7 @@
   }
 
   function onRowDragStart(e, id) {
+    if (isFileDrag(e)) return;
     if (dragMode !== 'row') { e.preventDefault(); return; }
     e.stopPropagation();
     e.dataTransfer.effectAllowed = 'move';
@@ -1079,6 +1106,7 @@
   }
 
   function onRowDragOver(e, targetId) {
+    if (isFileDrag(e)) return;
     if (dragMode !== 'row' || !draggedItemId || draggedItemId === targetId) return;
     e.preventDefault(); e.stopPropagation();
     const tr = document.getElementById('row_' + targetId);
@@ -1089,6 +1117,7 @@
   }
 
   function onRowDrop(e, targetId) {
+    if (isFileDrag(e)) return;
     if (dragMode !== 'row' || !draggedItemId || draggedItemId === targetId) return;
     e.preventDefault(); e.stopPropagation();
     const tr = document.getElementById('row_' + targetId);
@@ -1186,7 +1215,7 @@
                       <td><input type="checkbox" onchange="this.closest('tr').classList.toggle('done-row', this.checked)" /></td>
                       <td><select class="cell-select" onchange="updateItem('${r.id}','category',this.value)">${allGroups.map(opt => `<option value="${opt.key}" ${r.category===opt.key?'selected':''}>${opt.title.slice(0,22)}</option>`).join('')}</select></td>
                       <td><input class="cell-input w-sm" value="${r.charNo}" onchange="updateItem('${r.id}','charNo',this.value);renderAll();" /></td>
-                      <td><div class="cell-flex"><input class="cell-input w-name" value="${r.cleanName}" onchange="updateItem('${r.id}','cleanName',this.value);renderAll();" /><button type="button" class="copy-btn" onclick="copyValue('${babtecDisplayName.replace(/'/g,"\'")}',this)">📋</button></div></td>
+                      <td><div class="cell-flex"><input class="cell-input w-name" value="${r.cleanName}" onchange="updateItem('${r.id}','cleanName',this.value);renderAll();" /><button type="button" class="copy-btn" onclick="copyValue('${babtecDisplayName.replace(/'/g,"\\'")}',this)">📋</button></div></td>
                       <td><input class="cell-input w-sm" placeholder="—" value="${r.stampNo}" oninput="updateItem('${r.id}','stampNo',this.value)" /></td>
                       <td><select class="cell-select" onchange="updateItem('${r.id}','specClass',this.value)"><option value="">—</option><option value="C" ${r.specClass==='C'?'selected':''}>C</option><option value="CC" ${r.specClass==='CC'?'selected':''}>CC</option><option value="W" ${r.specClass==='W'?'selected':''}>W</option></select></td>
                       ${g.isVar ? `
@@ -1264,8 +1293,7 @@
     for (const r of orderedItems) {
       lines.push([r.category, includeNo?`${r.charNo} ${r.cleanName}`:r.cleanName, r.stampNo, r.isVariable?'Variabel':'Attributiv', r.isVariable?formatNum(r.nom):'', r.isVariable?formatNum(r.usgDirect):'', r.isVariable?formatNum(r.osgDirect):'', r.unit, r.sampleSize, r.freqVal].join(';'));
     }
-    downloadFile(`${applyPattern(config.planPattern, meta) || 'Babtec_Plan'}_export.csv`, '﻿' + lines.join('
-'), 'text/csv;charset=utf-8;');
+    downloadFile(`${applyPattern(config.planPattern, meta) || 'Babtec_Plan'}_export.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
   }
 
   function exportDfq() {
@@ -1286,8 +1314,7 @@
       if (fmt(it.osgDirect)) out.push(`K2111/${n} ${fmt(it.osgDirect)}`);
       if (it.unit) out.push(`K2142/${n} ${it.unit}`);
     });
-    downloadFile(`${applyPattern(config.planPattern, meta) || 'Babtec_Plan'}.${(dfqConfig.ext||'dfq').toLowerCase()}`, out.join('
-'), 'text/plain;charset=utf-8;');
+    downloadFile(`${applyPattern(config.planPattern, meta) || 'Babtec_Plan'}.${(dfqConfig.ext||'dfq').toLowerCase()}`, out.join('\r\n'), 'text/plain;charset=utf-8;');
     showToast(t('toastDfqOk', { n: targetItems.length }));
   }
 
