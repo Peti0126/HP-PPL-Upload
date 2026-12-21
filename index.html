@@ -86,6 +86,7 @@
     .section.drag-target-section { border: 2px dashed var(--accent); background: #f0f9ff; }
     .section-header { padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); background: #f8fafc; }
     .section.collapsed .table-wrap { display: none; }
+    .section.collapsed .section-header { border-bottom: none; }
     .section-title { font-weight: 700; font-size: 0.96rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .collapse-btn { background: transparent; border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; font-size: 0.78rem; cursor: pointer; }
     .pill { font-size: 0.71rem; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
@@ -132,8 +133,8 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px;">v11 • FP (PL_ID=25)</span></h1>
-      <div class="subtitle">1. CASQ-it PDF beolvasás • 2. Mind a 4 blokk + Típus & Megjegyzés sorok • 3. BabtecQ XML / DFQ / CSV export</div>
+      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px;">v12 • FP (PL_ID=25)</span></h1>
+      <div class="subtitle">1. CASQ-it PDF beolvasás • 2. Mind a 4 blokk + Típus & Megjegyzés sorok • 3. BabtecQ XML (XSD sémával) / DFQ / CSV export</div>
     </div>
     <div class="header-right">
       <div class="dev-credit">Fejlesztő: Horváth Péter © 2026</div>
@@ -169,6 +170,7 @@
       <label class="toggle"><input type="checkbox" id="filterDuplicates" checked /> Ismétlődő blokkok (500+) elrejtése</label>
       <label class="toggle"><input type="checkbox" id="commaDecimal" checked /> Tizedesvessző</label>
       <label class="toggle"><input type="checkbox" id="includeCharNoInName" checked /> Sorszám a név előtt</label>
+      <label class="toggle"><input type="checkbox" id="hideEmptyBaseGroups" /> Üres alapblokkok elrejtése nézetben</label>
     </div>
     <div class="control-group">
       <button type="button" class="btn secondary" id="btnExportCsv">CSV export</button>
@@ -199,6 +201,7 @@
       <div class="field"><label>PL_ID</label><input type="number" id="cfgPlId" /></div>
       <div class="field"><label>PEGRP_ID</label><input type="number" id="cfgPegrpId" /></div>
       <div class="field"><label>QRK_ID</label><input type="number" id="cfgQrkId" /></div>
+      <div class="field"><label>Attributiv MK_MERKTYP</label><input type="number" id="cfgAttrMerktyp" /></div>
       <div class="field"><label>PP_ERSTELLT_VON</label><input type="number" id="cfgUserId" /></div>
       <div class="field"><label>PP_VERANTWORTLICH</label><input type="number" id="cfgRespId" /></div>
     </div>
@@ -239,7 +242,8 @@
     agIdVisual: 632, agVisual: 'KS-HU / je Schicht / Allgemein',
     agIdTester: 659, agTester: 'KS-HU / je Schicht / Überprüfung EOL-Tester',
     agIdMoisture: 641, agMoisture: 'KS-HU / täglich / Restfeuchtemessung',
-    agIdCmm: 658, agCmm: 'KS-HU / je Schicht / Werth'
+    agIdCmm: 658, agCmm: 'KS-HU / je Schicht / Werth',
+    pmIdVisual: 139, pmkIdVisual: 505, pmIdWerth: 194, pmkIdWerth: 1341
   };
   let config = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem('babtec_xml_cfg_v6') || '{}') };
   let groupOrder = JSON.parse(localStorage.getItem('babtec_group_order_v1') || 'null') || ['visual', 'tester', 'moisture', 'cmm'];
@@ -253,10 +257,10 @@
 
   function getAllGroups() {
     const base = {
-      visual: { key: 'visual', title: config.agVisual, agId: config.agIdVisual, isVar: false, usePegrp: true, pillClass: 'visual' },
-      tester: { key: 'tester', title: config.agTester, agId: config.agIdTester, isVar: false, usePegrp: false, pillClass: 'tester' },
-      moisture: { key: 'moisture', title: config.agMoisture, agId: config.agIdMoisture, isVar: false, usePegrp: false, pillClass: 'moisture' },
-      cmm: { key: 'cmm', title: config.agCmm, agId: config.agIdCmm, isVar: true, usePegrp: true, pillClass: 'cmm' }
+      visual: { key: 'visual', title: config.agVisual, agId: config.agIdVisual, isVar: false, usePegrp: true, pillClass: 'visual', isCustom: false },
+      tester: { key: 'tester', title: config.agTester, agId: config.agIdTester, isVar: false, usePegrp: false, pillClass: 'tester', isCustom: false },
+      moisture: { key: 'moisture', title: config.agMoisture, agId: config.agIdMoisture, isVar: false, usePegrp: false, pillClass: 'moisture', isCustom: false },
+      cmm: { key: 'cmm', title: config.agCmm, agId: config.agIdCmm, isVar: true, usePegrp: true, pillClass: 'cmm', isCustom: false }
     };
     const customMap = Object.fromEntries(customGroups.map(g => [g.key, g]));
     const keys = [...groupOrder, ...Object.keys(base).filter(k => !groupOrder.includes(k)), ...customGroups.map(g => g.key).filter(k => !groupOrder.includes(k))];
@@ -306,7 +310,7 @@
   window.addEventListener('dragover', (e) => { if (isFileDrag(e)) e.preventDefault(); });
   window.addEventListener('drop', (e) => { if (isFileDrag(e)) e.preventDefault(); });
 
-  ['filterDuplicates', 'commaDecimal', 'includeCharNoInName'].forEach(id => document.getElementById(id).addEventListener('change', renderAll));
+  ['filterDuplicates', 'commaDecimal', 'includeCharNoInName', 'hideEmptyBaseGroups'].forEach(id => document.getElementById(id).addEventListener('change', renderAll));
   document.getElementById('btnReparse').addEventListener('click', () => { parsedData = parseCasqText(rawTextEl.value); renderAll(); });
   document.getElementById('btnExportXml').addEventListener('click', exportBabtecXml);
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
@@ -358,23 +362,33 @@
 
   const settingsModal = document.getElementById('settingsModal');
   document.getElementById('btnOpenSettings').addEventListener('click', () => {
-    ['cfgPlanPattern','cfgPlanNamePattern','cfgBereich','cfgPlId','cfgPegrpId','cfgQrkId','cfgUserId','cfgRespId'].forEach(id => {
-      const prop = id.slice(3)[0].toLowerCase() + id.slice(4);
-      document.getElementById(id).value = config[prop];
-    });
+    document.getElementById('cfgPlanPattern').value = config.planPattern;
+    document.getElementById('cfgPlanNamePattern').value = config.planNamePattern;
+    document.getElementById('cfgBereich').value = config.bereich;
+    document.getElementById('cfgPlId').value = config.plId;
+    document.getElementById('cfgPegrpId').value = config.pegrpId;
+    document.getElementById('cfgQrkId').value = config.qrkId;
+    document.getElementById('cfgAttrMerktyp').value = config.attrMerktyp;
+    document.getElementById('cfgUserId').value = config.userId;
+    document.getElementById('cfgRespId').value = config.respId;
     settingsModal.classList.add('open');
   });
   document.getElementById('btnCloseSettings').addEventListener('click', () => settingsModal.classList.remove('open'));
   document.getElementById('btnResetSettings').addEventListener('click', () => { config = { ...DEFAULT_CONFIG }; localStorage.setItem('babtec_xml_cfg_v6', JSON.stringify(config)); settingsModal.classList.remove('open'); renderAll(); });
   document.getElementById('btnSaveSettings').addEventListener('click', () => {
-    config.planPattern = document.getElementById('cfgPlanPattern').value.trim() || '{partNo}-FP';
-    config.planNamePattern = document.getElementById('cfgPlanNamePattern').value.trim() || '{partNo}_{partName}';
-    config.bereich = Number(document.getElementById('cfgBereich').value) || 2;
-    config.plId = Number(document.getElementById('cfgPlId').value) || 25;
-    config.pegrpId = Number(document.getElementById('cfgPegrpId').value) || 83;
-    config.qrkId = Number(document.getElementById('cfgQrkId').value) || 4;
-    config.userId = Number(document.getElementById('cfgUserId').value) || 983;
-    config.respId = Number(document.getElementById('cfgRespId').value) || 8121;
+    const attrVal = Number(document.getElementById('cfgAttrMerktyp').value);
+    config = {
+      ...config,
+      planPattern: document.getElementById('cfgPlanPattern').value.trim() || '{partNo}-FP',
+      planNamePattern: document.getElementById('cfgPlanNamePattern').value.trim() || '{partNo}_{partName}',
+      bereich: Number(document.getElementById('cfgBereich').value) || 2,
+      plId: Number(document.getElementById('cfgPlId').value) || 25,
+      pegrpId: Number(document.getElementById('cfgPegrpId').value) || 83,
+      qrkId: Number(document.getElementById('cfgQrkId').value) || 4,
+      attrMerktyp: Number.isFinite(attrVal) ? attrVal : 0,
+      userId: Number(document.getElementById('cfgUserId').value) || 983,
+      respId: Number(document.getElementById('cfgRespId').value) || 8121
+    };
     localStorage.setItem('babtec_xml_cfg_v6', JSON.stringify(config));
     settingsModal.classList.remove('open'); renderAll(); showToast('Mentve!');
   });
@@ -384,7 +398,8 @@
   document.getElementById('btnCloseAddGroup').addEventListener('click', () => addGroupModal.classList.remove('open'));
   document.getElementById('btnConfirmAddGroup').addEventListener('click', () => {
     const key = 'custom_' + genId();
-    customGroups.push({ key, title: stripInvalidXmlChars(document.getElementById('newGroupTitle').value.trim()) || 'Új blokk', agId: Number(document.getElementById('newGroupAgId').value) || 658, isVar: document.getElementById('newGroupType').value === 'cmm', usePegrp: true, pillClass: 'cmm', isCustom: true });
+    const isVar = document.getElementById('newGroupType').value === 'cmm';
+    customGroups.push({ key, title: stripInvalidXmlChars(document.getElementById('newGroupTitle').value.trim()) || 'Új blokk', agId: Number(document.getElementById('newGroupAgId').value) || 658, isVar, usePegrp: true, pillClass: isVar ? 'cmm' : 'visual', isCustom: true });
     groupOrder.push(key); saveGroupOrder(); addGroupModal.classList.remove('open'); renderAll();
   });
 
@@ -490,8 +505,8 @@
         nom = n.toFixed(3); usgDirect = (lo <= 0 ? n + lo : n - lo).toFixed(3); osgDirect = (n + Math.abs(up)).toFixed(3);
       } else if (oneLow) {
         isVariable = true;
-        const n = parseFloat(oneLow[1].replace(',','.'));
-        nom = n.toFixed(3); usgDirect = (n + parseFloat(oneLow[2].replace(',','.'))).toFixed(3);
+        const n = parseFloat(oneLow[1].replace(',', '.'));
+        nom = n.toFixed(3); usgDirect = (n + parseFloat(oneLow[2].replace(',', '.'))).toFixed(3);
       } else if (/Poz\.|Abstand|Höhe|Breite|Drehmoment|Gewicht|\+\-/i.test(cleanName)) {
         isVariable = true; nom = '0.000'; usgDirect = '0.000'; osgDirect = '0.000';
       }
@@ -524,6 +539,7 @@
     controls.style.display = 'flex'; metaGrid.style.display = 'grid';
     const { meta, items } = parsedData;
     const hideDup = document.getElementById('filterDuplicates').checked, includeNo = document.getElementById('includeCharNoInName').checked;
+    const hideEmptyBase = document.getElementById('hideEmptyBaseGroups').checked;
     const q = (document.getElementById('quickSearch')?.value || '').toLowerCase().trim();
 
     metaGrid.innerHTML = `
@@ -542,6 +558,7 @@
     const groups = getAllGroups();
     output.innerHTML = groups.map((g, gIdx) => {
       const rows = filtered.filter(x => x.category === g.key);
+      if (!rows.length && !g.isCustom && hideEmptyBase) return '';
       const collapsed = collapsedGroups.has(g.key);
       let mkpos = 0;
       return `
@@ -612,23 +629,102 @@
     const nowIso = new Date().toISOString();
 
     const ppId = 9901, artId = 199001;
-    let ppagXml = '', ppmkXml = '', mkXml = '', nextPpag = 29001, nextPpmk = 390001, nextMk = 890001, sortOrder = 0;
+    let ppagXml = '', ppmkXml = '', mkXml = '', agMasterSet = new Map(), nextPpag = 29001, nextPpmk = 390001, nextMk = 890001, sortOrder = 0;
 
     getAllGroups().forEach(gd => {
       const rows = active.filter(x => x.category === gd.key);
       if (!rows.length) return;
       const ppagId = nextPpag++; sortOrder++;
+      agMasterSet.set(gd.agId, gd.title);
       ppagXml += `<PPARBEITSGANG><PPAG_ID>${ppagId}</PPAG_ID><PP_VERSION>1</PP_VERSION><PP_ID>${ppId}</PP_ID><PL_ID>${config.plId}</PL_ID><AG_ID>${gd.agId}</AG_ID><PPAG_SORT>${sortOrder}</PPAG_SORT><PPAG_ERSTELLT_VON>${config.userId}</PPAG_ERSTELLT_VON><PPAG_ERSTELLT_AM>${nowIso}</PPAG_ERSTELLT_AM><PPAG_UEBERWTYP>2</PPAG_UEBERWTYP>${gd.usePegrp && config.pegrpId ? `<PEGRP_ID>${config.pegrpId}</PEGRP_ID>` : ''}<PPAG_MKABHAENGIG>0</PPAG_MKABHAENGIG><PPAG_PRUEFART>0</PPAG_PRUEFART><PPAG_ERFORDERT_ESIG>1</PPAG_ERFORDERT_ESIG><PPAG_STICHFORTSETZEN>0</PPAG_STICHFORTSETZEN><PPAG_FREIE_MKWAHL>0</PPAG_FREIE_MKWAHL></PPARBEITSGANG>`;
       rows.forEach((r, idx) => {
         const ppmkId = nextPpmk++, mkId = nextMk++, isVar = Boolean(r.isVariable);
         const mkBez = includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName;
         const nom = parseFloat(String(r.nom).replace(',','.')), usg = parseFloat(String(r.usgDirect).replace(',','.')), osg = parseFloat(String(r.osgDirect).replace(',','.'));
         ppmkXml += `<PPMERKMAL><PPMK_ID>${ppmkId}</PPMK_ID><PP_VERSION>1</PP_VERSION><PP_ID>${ppId}</PP_ID><PPAG_ID>${ppagId}</PPAG_ID><PPMK_SORT>${idx+1}</PPMK_SORT><PPMK_ERSTELLT_VON>${config.userId}</PPMK_ERSTELLT_VON><PPMK_ERSTELLT_AM>${nowIso}</PPMK_ERSTELLT_AM><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><PPMK_PRUEFABLAUF>${isVar?1:0}</PPMK_PRUEFABLAUF></PPMERKMAL>`;
-        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH>`:''}<QRK_ID>${config.qrkId}</QRK_ID></MERKMAL>`;
+        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH><PMTYP_ID>${config.pmIdWerth}</PMTYP_ID><MK_PMINFO>${escapeXml(r.customMkpos||('MKPOS='+(idx+1)))}</MK_PMINFO><PMK_ID>${config.pmkIdWerth}</PMK_ID>`:`<PMTYP_ID>${config.pmIdVisual}</PMTYP_ID><PMK_ID>${config.pmkIdVisual}</PMK_ID>`}<QRK_ID>${gd.key==='tester'?3:config.qrkId}</QRK_ID></MERKMAL>`;
       });
     });
 
-    const xml = `<?xml version="1.0" standalone="yes"?><TestPlanImportExportSet xmlns="http://tempuri.org/TestPlanImportExportSet.xsd"><PRUEFPLAN><PP_ID>${ppId}</PP_ID><PP_VERSION>1</PP_VERSION><PP_NR>${escapeXml(planNo)}</PP_NR><PP_BEZ>${escapeXml(planName)}</PP_BEZ><PP_BEREICH>${config.bereich}</PP_BEREICH><PP_ERSTELLT_VON>${config.userId}</PP_ERSTELLT_VON><PP_ERSTELLT_AM>${nowIso}</PP_ERSTELLT_AM><PP_FPP>0</PP_FPP><PP_GESPERRT>0</PP_GESPERRT><MA_ID>2</MA_ID><PP_FREIGABE_STATUS>0</PP_FREIGABE_STATUS><PP_VERANTWORTLICH>${config.respId}</PP_VERANTWORTLICH></PRUEFPLAN>${ppagXml}${ppmkXml}<ARTIKEL><ART_ID>${artId}</ART_ID><ART_NR>${escapeXml(partNo)}</ART_NR><ART_BEZ1>${escapeXml(meta.partName||partNo)}</ART_BEZ1><MA_ID>0</MA_ID><ART_DEAKTIVIERT>0</ART_DEAKTIVIERT></ARTIKEL><ARTIKEL_PRUEFPLAN><ARTP_ID>99001</ARTP_ID><ART_ID>${artId}</ART_ID><PP_ID>${ppId}</PP_ID><ARTP_ERSTELLT_AM>${nowIso}</ARTP_ERSTELLT_AM><ARTP_ERSTELLT_VON>${config.userId}</ARTP_ERSTELLT_VON></ARTIKEL_PRUEFPLAN>${mkXml}</TestPlanImportExportSet>`;
+    const agMasterXml = [...agMasterSet].map(([id,bez]) => `<ARBEITSGANG><AG_ID>${id}</AG_ID><AG_BEZ>${escapeXml(bez.slice(0,50))}</AG_BEZ><MA_ID>0</MA_ID><AG_DEAKTIVIERT>0</AG_DEAKTIVIERT></ARBEITSGANG>`).join('');
+    const pegrpName = Number(config.pegrpId) === 83 ? 'ACT-Werkzeuge' : '4-fach Werkzeug';
+
+    const xml = `<?xml version="1.0" standalone="yes"?>
+<TestPlanImportExportSet xmlns="http://tempuri.org/TestPlanImportExportSet.xsd">
+  <xs:schema id="TestPlanImportExportSet" targetNamespace="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:mstns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+    <xs:element name="TestPlanImportExportSet" msdata:IsDataSet="true" msdata:Locale="en" msdata:EnforceConstraints="False" msprop:ModuleId="Pruefplanung" msprop:BusinessVersion="8.2.3.0" msprop:Target="PRUEFPLAN" msprop:DatabaseVersion="8023">
+      <xs:complexType>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="PRUEFPLAN"><xs:complexType><xs:sequence>
+            <xs:element name="PP_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" />
+            <xs:element name="PP_NR" type="xs:string" /><xs:element name="PP_BEZ" type="xs:string" minOccurs="0" />
+            <xs:element name="PP_BEREICH" type="xs:int" /><xs:element name="PP_ERSTELLT_VON" type="xs:int" />
+            <xs:element name="PP_ERSTELLT_AM" type="xs:dateTime" /><xs:element name="PP_FPP" type="xs:short" />
+            <xs:element name="PP_GESPERRT" type="xs:short" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="PP_FREIGABE_STATUS" type="xs:int" /><xs:element name="PP_VERANTWORTLICH" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PPARBEITSGANG"><xs:complexType><xs:sequence>
+            <xs:element name="PPAG_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
+            <xs:element name="PL_ID" type="xs:int" /><xs:element name="AG_ID" type="xs:int" /><xs:element name="PPAG_SORT" type="xs:int" />
+            <xs:element name="PPAG_ERSTELLT_VON" type="xs:int" /><xs:element name="PPAG_ERSTELLT_AM" type="xs:dateTime" />
+            <xs:element name="PPAG_UEBERWTYP" type="xs:int" minOccurs="0" /><xs:element name="PEGRP_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="PPAG_MKABHAENGIG" type="xs:short" /><xs:element name="PPAG_PRUEFART" type="xs:int" />
+            <xs:element name="PPAG_ERFORDERT_ESIG" type="xs:short" /><xs:element name="PPAG_STICHFORTSETZEN" type="xs:short" />
+            <xs:element name="PPAG_FREIE_MKWAHL" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PPMERKMAL"><xs:complexType><xs:sequence>
+            <xs:element name="PPMK_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
+            <xs:element name="PPAG_ID" type="xs:int" /><xs:element name="PPMK_SORT" type="xs:int" />
+            <xs:element name="PPMK_ERSTELLT_VON" type="xs:int" /><xs:element name="PPMK_ERSTELLT_AM" type="xs:dateTime" />
+            <xs:element name="MK_ID" type="xs:int" minOccurs="0" /><xs:element name="MK_VERSION" type="xs:int" minOccurs="0" />
+            <xs:element name="PPMK_PRUEFABLAUF" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="MERKMAL"><xs:complexType><xs:sequence>
+            <xs:element name="MK_ID" type="xs:int" /><xs:element name="MK_VERSION" type="xs:int" /><xs:element name="MK_BEZ" type="xs:string" />
+            <xs:element name="MK_MERKTYP" type="xs:int" /><xs:element name="MK_KLASSIFIZ" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_DOKUPFLICHT" type="xs:short" /><xs:element name="MK_STICHPROBE" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_FREQUENZ" type="xs:int" minOccurs="0" /><xs:element name="MK_FREQEINH" type="xs:int" />
+            <xs:element name="MK_DYN_ZYKLUS" type="xs:short" minOccurs="0" /><xs:element name="MK_NENNMASS" type="xs:decimal" minOccurs="0" />
+            <xs:element name="MK_USG" type="xs:decimal" minOccurs="0" /><xs:element name="MK_OSG" type="xs:decimal" minOccurs="0" />
+            <xs:element name="MK_NK" type="xs:int" minOccurs="0" /><xs:element name="MK_MASSEINH" type="xs:string" minOccurs="0" />
+            <xs:element name="PMTYP_ID" type="xs:int" minOccurs="0" /><xs:element name="MK_PMINFO" type="xs:string" minOccurs="0" />
+            <xs:element name="QRK_ID" type="xs:int" minOccurs="0" /><xs:element name="PMK_ID" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="ARTIKEL"><xs:complexType><xs:sequence>
+            <xs:element name="ART_ID" type="xs:int" /><xs:element name="ART_NR" type="xs:string" />
+            <xs:element name="ART_BEZ1" type="xs:string" minOccurs="0" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="ART_DEAKTIVIERT" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="ARTIKEL_PRUEFPLAN"><xs:complexType><xs:sequence>
+            <xs:element name="ARTP_ID" type="xs:int" /><xs:element name="ART_ID" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
+            <xs:element name="ARTP_ERSTELLT_AM" type="xs:dateTime" minOccurs="0" /><xs:element name="ARTP_ERSTELLT_VON" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PRODGRUPPE"><xs:complexType><xs:sequence>
+            <xs:element name="PEGRP_ID" type="xs:int" /><xs:element name="PEGRP_NR" type="xs:string" minOccurs="0" />
+            <xs:element name="PEGRP_BEZ" type="xs:string" minOccurs="0" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="PEGRP_DEAKTIVIERT" type="xs:short" /><xs:element name="PEGRP_NESTER" type="xs:short" />
+            <xs:element name="PEGRP_NESTWECHSEL_ART" type="xs:int" /><xs:element name="PEGRP_NESTWECHSEL_BEST" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PRUEFPLATZ"><xs:complexType><xs:sequence>
+            <xs:element name="PL_ID" type="xs:int" /><xs:element name="PL_NR" type="xs:string" />
+            <xs:element name="PL_BEZ" type="xs:string" minOccurs="0" /><xs:element name="PL_ISTGRUPPE" type="xs:short" />
+            <xs:element name="PL_ISTERFASSUNG" type="xs:short" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="PL_DEAKTIVIERT" type="xs:short" /><xs:element name="PL_ISTMOBIL" type="xs:short" />
+            <xs:element name="PL_MOBIL_AUTOUPLOAD" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="ARBEITSGANG"><xs:complexType><xs:sequence>
+            <xs:element name="AG_ID" type="xs:int" /><xs:element name="AG_BEZ" type="xs:string" />
+            <xs:element name="MA_ID" type="xs:int" /><xs:element name="AG_DEAKTIVIERT" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="KONFIG_SYS"><xs:complexType><xs:sequence>
+            <xs:element name="NAME" type="xs:string" /><xs:element name="WERT" type="xs:int" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <PRUEFPLAN><PP_ID>${ppId}</PP_ID><PP_VERSION>1</PP_VERSION><PP_NR>${escapeXml(planNo)}</PP_NR><PP_BEZ>${escapeXml(planName)}</PP_BEZ><PP_BEREICH>${config.bereich}</PP_BEREICH><PP_ERSTELLT_VON>${config.userId}</PP_ERSTELLT_VON><PP_ERSTELLT_AM>${nowIso}</PP_ERSTELLT_AM><PP_FPP>0</PP_FPP><PP_GESPERRT>0</PP_GESPERRT><MA_ID>2</MA_ID><PP_FREIGABE_STATUS>0</PP_FREIGABE_STATUS><PP_VERANTWORTLICH>${config.respId}</PP_VERANTWORTLICH></PRUEFPLAN>${ppagXml}${ppmkXml}<PRODGRUPPE><PEGRP_ID>${config.pegrpId}</PEGRP_ID><PEGRP_NR>${pegrpName}</PEGRP_NR><PEGRP_BEZ>${pegrpName}</PEGRP_BEZ><MA_ID>0</MA_ID><PEGRP_DEAKTIVIERT>0</PEGRP_DEAKTIVIERT><PEGRP_NESTER>0</PEGRP_NESTER><PEGRP_NESTWECHSEL_ART>0</PEGRP_NESTWECHSEL_ART><PEGRP_NESTWECHSEL_BEST>0</PEGRP_NESTWECHSEL_BEST></PRODGRUPPE><ARTIKEL><ART_ID>${artId}</ART_ID><ART_NR>${escapeXml(partNo)}</ART_NR><ART_BEZ1>${escapeXml(meta.partName||partNo)}</ART_BEZ1><MA_ID>0</MA_ID><ART_DEAKTIVIERT>0</ART_DEAKTIVIERT></ARTIKEL><ARTIKEL_PRUEFPLAN><ARTP_ID>99001</ARTP_ID><ART_ID>${artId}</ART_ID><PP_ID>${ppId}</PP_ID><ARTP_ERSTELLT_AM>${nowIso}</ARTP_ERSTELLT_AM><ARTP_ERSTELLT_VON>${config.userId}</ARTP_ERSTELLT_VON></ARTIKEL_PRUEFPLAN>${mkXml}<PRUEFPLATZ><PL_ID>${config.plId}</PL_ID><PL_NR>FP</PL_NR><PL_BEZ>Fertigung</PL_BEZ><PL_ISTGRUPPE>1</PL_ISTGRUPPE><PL_ISTERFASSUNG>0</PL_ISTERFASSUNG><MA_ID>2</MA_ID><PL_DEAKTIVIERT>0</PL_DEAKTIVIERT><PL_ISTMOBIL>0</PL_ISTMOBIL><PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD></PRUEFPLATZ>${agMasterXml}<KONFIG_SYS><NAME>DATABASE VERSION</NAME><WERT>8023</WERT></KONFIG_SYS>
+</TestPlanImportExportSet>`;
     downloadFile(`${planNo}_BabtecQ.xml`, xml, 'application/xml;charset=utf-8;');
     showToast('BabtecQ XML elkészült!');
   }
