@@ -133,8 +133,8 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px;">v12 • FP (PL_ID=25)</span></h1>
-      <div class="subtitle">1. CASQ-it PDF beolvasás • 2. Mind a 4 blokk + Típus & Megjegyzés sorok • 3. BabtecQ XML (XSD sémával) / DFQ / CSV export</div>
+      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px;">v13 • FP (PL_ID=25)</span></h1>
+      <div class="subtitle">1. CASQ-it PDF beolvasás • 2. Mind a 4 blokk + Típus & Megjegyzés sorok • 3. BabtecQ XML (visszaállított séma) / DFQ / CSV export</div>
     </div>
     <div class="header-right">
       <div class="dev-credit">Fejlesztő: Horváth Péter © 2026</div>
@@ -243,7 +243,7 @@
     agIdTester: 659, agTester: 'KS-HU / je Schicht / Überprüfung EOL-Tester',
     agIdMoisture: 641, agMoisture: 'KS-HU / täglich / Restfeuchtemessung',
     agIdCmm: 658, agCmm: 'KS-HU / je Schicht / Werth',
-    pmIdVisual: 139, pmkIdVisual: 505, pmIdWerth: 194, pmkIdWerth: 1341
+    pmIdVisual: 139, pmkIdVisual: 505, pmIdWerth: 194, pmkIdWerth: 1341, pmIdZeiss: 194, pmIdKeyence: 194
   };
   let config = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem('babtec_xml_cfg_v6') || '{}') };
   let groupOrder = JSON.parse(localStorage.getItem('babtec_group_order_v1') || 'null') || ['visual', 'tester', 'moisture', 'cmm'];
@@ -505,8 +505,8 @@
         nom = n.toFixed(3); usgDirect = (lo <= 0 ? n + lo : n - lo).toFixed(3); osgDirect = (n + Math.abs(up)).toFixed(3);
       } else if (oneLow) {
         isVariable = true;
-        const n = parseFloat(oneLow[1].replace(',', '.'));
-        nom = n.toFixed(3); usgDirect = (n + parseFloat(oneLow[2].replace(',', '.'))).toFixed(3);
+        const n = parseFloat(oneLow[1].replace(',','.'));
+        nom = n.toFixed(3); usgDirect = (n + parseFloat(oneLow[2].replace(',','.'))).toFixed(3);
       } else if (/Poz\.|Abstand|Höhe|Breite|Drehmoment|Gewicht|\+\-/i.test(cleanName)) {
         isVariable = true; nom = '0.000'; usgDirect = '0.000'; osgDirect = '0.000';
       }
@@ -534,6 +534,7 @@
 
   const fmtView = (v) => (!v && v !== 0) ? '' : (document.getElementById('commaDecimal').checked ? String(v).replace('.', ',') : String(v).replace(',', '.'));
   const applyPat = (p, m) => stripInvalidXmlChars(p.replace(/\{partNo\}/g, m.partNo || '').replace(/\{partName\}/g, m.partName || ''));
+  const isoDateOrNow = (d) => (d && /^\d{2}\.\d{2}\.\d{4}$/.test(d)) ? `${d.split('.')[2]}-${d.split('.')[1]}-${d.split('.')[0]}T00:00:00+01:00` : new Date().toISOString();
 
   function renderAll() {
     controls.style.display = 'flex'; metaGrid.style.display = 'grid';
@@ -627,29 +628,35 @@
     const planNo = stripInvalidXmlChars(document.getElementById('metaPlanNo')?.value || applyPat(config.planPattern, { ...meta, partNo })).trim();
     const planName = stripInvalidXmlChars(document.getElementById('metaPlanName')?.value || applyPat(config.planNamePattern, { ...meta, partNo })).trim();
     const nowIso = new Date().toISOString();
+    const standIso = isoDateOrNow(meta.drawingDate);
 
-    const ppId = 9901, artId = 199001;
-    let ppagXml = '', ppmkXml = '', mkXml = '', agMasterSet = new Map(), nextPpag = 29001, nextPpmk = 390001, nextMk = 890001, sortOrder = 0;
+    const ppId = 9901, ppVersion = 1, artId = 199001;
+    let ppagXml = '', ppmkXml = '', mkXml = '', agMasterSet = new Map(), pmTypeSet = new Map();
+    let nextPpag = 29001, nextPpmk = 390001, nextMk = 890001, sortOrder = 0;
 
     getAllGroups().forEach(gd => {
       const rows = active.filter(x => x.category === gd.key);
       if (!rows.length) return;
-      const ppagId = nextPpag++; sortOrder++;
-      agMasterSet.set(gd.agId, gd.title);
-      ppagXml += `<PPARBEITSGANG><PPAG_ID>${ppagId}</PPAG_ID><PP_VERSION>1</PP_VERSION><PP_ID>${ppId}</PP_ID><PL_ID>${config.plId}</PL_ID><AG_ID>${gd.agId}</AG_ID><PPAG_SORT>${sortOrder}</PPAG_SORT><PPAG_ERSTELLT_VON>${config.userId}</PPAG_ERSTELLT_VON><PPAG_ERSTELLT_AM>${nowIso}</PPAG_ERSTELLT_AM><PPAG_UEBERWTYP>2</PPAG_UEBERWTYP>${gd.usePegrp && config.pegrpId ? `<PEGRP_ID>${config.pegrpId}</PEGRP_ID>` : ''}<PPAG_MKABHAENGIG>0</PPAG_MKABHAENGIG><PPAG_PRUEFART>0</PPAG_PRUEFART><PPAG_ERFORDERT_ESIG>1</PPAG_ERFORDERT_ESIG><PPAG_STICHFORTSETZEN>0</PPAG_STICHFORTSETZEN><PPAG_FREIE_MKWAHL>0</PPAG_FREIE_MKWAHL></PPARBEITSGANG>`;
+      const ppagId = nextPpag++; sortOrder++; agMasterSet.set(gd.agId, gd.title);
+      ppagXml += `<PPARBEITSGANG><PPAG_ID>${ppagId}</PPAG_ID><PP_VERSION>${ppVersion}</PP_VERSION><PP_ID>${ppId}</PP_ID><PL_ID>${config.plId}</PL_ID><AG_ID>${gd.agId}</AG_ID><PPAG_SORT>${sortOrder}</PPAG_SORT><PPAG_ERSTELLT_VON>${config.userId}</PPAG_ERSTELLT_VON><PPAG_ERSTELLT_AM>${nowIso}</PPAG_ERSTELLT_AM><PPAG_UEBERWTYP>2</PPAG_UEBERWTYP>${gd.usePegrp && config.pegrpId ? `<PEGRP_ID>${config.pegrpId}</PEGRP_ID>` : ''}<PPAG_MKABHAENGIG>0</PPAG_MKABHAENGIG><PPAG_PRUEFART>0</PPAG_PRUEFART><PPAG_ERFORDERT_ESIG>1</PPAG_ERFORDERT_ESIG><PPAG_STICHFORTSETZEN>0</PPAG_STICHFORTSETZEN><PPAG_FREIE_MKWAHL>0</PPAG_FREIE_MKWAHL></PPARBEITSGANG>`;
+      let mkposCounter = 0;
       rows.forEach((r, idx) => {
         const ppmkId = nextPpmk++, mkId = nextMk++, isVar = Boolean(r.isVariable);
+        if (isVar) mkposCounter++;
         const mkBez = includeNo ? `${r.charNo} ${r.cleanName}` : r.cleanName;
         const nom = parseFloat(String(r.nom).replace(',','.')), usg = parseFloat(String(r.usgDirect).replace(',','.')), osg = parseFloat(String(r.osgDirect).replace(',','.'));
-        ppmkXml += `<PPMERKMAL><PPMK_ID>${ppmkId}</PPMK_ID><PP_VERSION>1</PP_VERSION><PP_ID>${ppId}</PP_ID><PPAG_ID>${ppagId}</PPAG_ID><PPMK_SORT>${idx+1}</PPMK_SORT><PPMK_ERSTELLT_VON>${config.userId}</PPMK_ERSTELLT_VON><PPMK_ERSTELLT_AM>${nowIso}</PPMK_ERSTELLT_AM><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><PPMK_PRUEFABLAUF>${isVar?1:0}</PPMK_PRUEFABLAUF></PPMERKMAL>`;
-        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH><PMTYP_ID>${config.pmIdWerth}</PMTYP_ID><MK_PMINFO>${escapeXml(r.customMkpos||('MKPOS='+(idx+1)))}</MK_PMINFO><PMK_ID>${config.pmkIdWerth}</PMK_ID>`:`<PMTYP_ID>${config.pmIdVisual}</PMTYP_ID><PMK_ID>${config.pmkIdVisual}</PMK_ID>`}<QRK_ID>${gd.key==='tester'?3:config.qrkId}</QRK_ID></MERKMAL>`;
+        const pmtypId = isVar ? (r.machineType === 'Zeiss' ? config.pmIdZeiss : r.machineType === 'Keyence' ? config.pmIdKeyence : config.pmIdWerth) : config.pmIdVisual;
+        pmTypeSet.set(pmtypId, isVar ? { nr: 'G-E-13-020', bez: 'Messmaschine optisch-taktil' } : { nr: 'ViP', bez: 'Visuelle Prüfung / visuell check' });
+        ppmkXml += `<PPMERKMAL><PPMK_ID>${ppmkId}</PPMK_ID><PP_VERSION>${ppVersion}</PP_VERSION><PP_ID>${ppId}</PP_ID><PPAG_ID>${ppagId}</PPAG_ID><PPMK_SORT>${idx+1}</PPMK_SORT><PPMK_ERSTELLT_VON>${config.userId}</PPMK_ERSTELLT_VON><PPMK_ERSTELLT_AM>${nowIso}</PPMK_ERSTELLT_AM><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><PPMK_PRUEFABLAUF>${isVar?1:0}</PPMK_PRUEFABLAUF></PPMERKMAL>`;
+        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH><PMTYP_ID>${pmtypId}</PMTYP_ID><MK_PMINFO>${escapeXml(r.customMkpos||('MKPOS='+mkposCounter))}</MK_PMINFO><PMK_ID>${config.pmkIdWerth}</PMK_ID>`:`<PMTYP_ID>${pmtypId}</PMTYP_ID><PMK_ID>${config.pmkIdVisual}</PMK_ID>`}<QRK_ID>${gd.key==='tester'?3:config.qrkId}</QRK_ID>${r.stampNo?`<MK_STEMPELNR>${escapeXml(r.stampNo)}</MK_STEMPELNR>`:''}</MERKMAL>`;
       });
     });
 
     const agMasterXml = [...agMasterSet].map(([id,bez]) => `<ARBEITSGANG><AG_ID>${id}</AG_ID><AG_BEZ>${escapeXml(bez.slice(0,50))}</AG_BEZ><MA_ID>0</MA_ID><AG_DEAKTIVIERT>0</AG_DEAKTIVIERT></ARBEITSGANG>`).join('');
+    const pmMasterXml = [...pmTypeSet].map(([id,o]) => `<PMTYPEN><PMTYP_ID>${id}</PMTYP_ID><PMTYP_DEAKTIVIERT>0</PMTYP_DEAKTIVIERT><PMTYP_NR>${escapeXml(o.nr)}</PMTYP_NR><PMTYP_BEZ>${escapeXml(o.bez)}</PMTYP_BEZ><PMTYP_INTV_EINHEIT>6</PMTYP_INTV_EINHEIT><PMTYP_ISGROUP>0</PMTYP_ISGROUP><PMTYP_PRF_BEI_NEU>0</PMTYP_PRF_BEI_NEU><PMTYP_INTV_FROM_PMTYP>1</PMTYP_INTV_FROM_PMTYP><PMTYP_PRF_INTV_DYN>0</PMTYP_PRF_INTV_DYN><PMTYP_PRF_EREIGNIS_IGNORIEREN>0</PMTYP_PRF_EREIGNIS_IGNORIEREN></PMTYPEN>`).join('');
     const pegrpName = Number(config.pegrpId) === 83 ? 'ACT-Werkzeuge' : '4-fach Werkzeug';
 
-    const xml = `<?xml version="1.0" standalone="yes"?>
+    const xml = stripInvalidXmlChars(`<?xml version="1.0" standalone="yes"?>
 <TestPlanImportExportSet xmlns="http://tempuri.org/TestPlanImportExportSet.xsd">
   <xs:schema id="TestPlanImportExportSet" targetNamespace="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:mstns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns="http://tempuri.org/TestPlanImportExportSet.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
     <xs:element name="TestPlanImportExportSet" msdata:IsDataSet="true" msdata:Locale="en" msdata:EnforceConstraints="False" msprop:ModuleId="Pruefplanung" msprop:BusinessVersion="8.2.3.0" msprop:Target="PRUEFPLAN" msprop:DatabaseVersion="8023">
@@ -659,9 +666,11 @@
             <xs:element name="PP_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" />
             <xs:element name="PP_NR" type="xs:string" /><xs:element name="PP_BEZ" type="xs:string" minOccurs="0" />
             <xs:element name="PP_BEREICH" type="xs:int" /><xs:element name="PP_ERSTELLT_VON" type="xs:int" />
-            <xs:element name="PP_ERSTELLT_AM" type="xs:dateTime" /><xs:element name="PP_FPP" type="xs:short" />
-            <xs:element name="PP_GESPERRT" type="xs:short" /><xs:element name="MA_ID" type="xs:int" />
-            <xs:element name="PP_FREIGABE_STATUS" type="xs:int" /><xs:element name="PP_VERANTWORTLICH" type="xs:int" minOccurs="0" />
+            <xs:element name="PP_ERSTELLT_AM" type="xs:dateTime" /><xs:element name="PP_ZEICHNR" type="xs:string" minOccurs="0" />
+            <xs:element name="PP_ZEICHINDEX" type="xs:string" minOccurs="0" /><xs:element name="PP_ZEICHSTAND" type="xs:dateTime" minOccurs="0" />
+            <xs:element name="PP_FPP" type="xs:short" /><xs:element name="PP_GESPERRT" type="xs:short" />
+            <xs:element name="MA_ID" type="xs:int" /><xs:element name="PP_FREIGABE_STATUS" type="xs:int" />
+            <xs:element name="PP_VERANTWORTLICH" type="xs:int" minOccurs="0" />
           </xs:sequence></xs:complexType></xs:element>
           <xs:element name="PPARBEITSGANG"><xs:complexType><xs:sequence>
             <xs:element name="PPAG_ID" type="xs:int" /><xs:element name="PP_VERSION" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
@@ -684,15 +693,17 @@
             <xs:element name="MK_MERKTYP" type="xs:int" /><xs:element name="MK_KLASSIFIZ" type="xs:int" minOccurs="0" />
             <xs:element name="MK_DOKUPFLICHT" type="xs:short" /><xs:element name="MK_STICHPROBE" type="xs:int" minOccurs="0" />
             <xs:element name="MK_FREQUENZ" type="xs:int" minOccurs="0" /><xs:element name="MK_FREQEINH" type="xs:int" />
-            <xs:element name="MK_DYN_ZYKLUS" type="xs:short" minOccurs="0" /><xs:element name="MK_NENNMASS" type="xs:decimal" minOccurs="0" />
-            <xs:element name="MK_USG" type="xs:decimal" minOccurs="0" /><xs:element name="MK_OSG" type="xs:decimal" minOccurs="0" />
-            <xs:element name="MK_NK" type="xs:int" minOccurs="0" /><xs:element name="MK_MASSEINH" type="xs:string" minOccurs="0" />
-            <xs:element name="PMTYP_ID" type="xs:int" minOccurs="0" /><xs:element name="MK_PMINFO" type="xs:string" minOccurs="0" />
-            <xs:element name="QRK_ID" type="xs:int" minOccurs="0" /><xs:element name="PMK_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_DYN_ZYKLUS" type="xs:short" minOccurs="0" /><xs:element name="MK_ZEICHMASS" type="xs:string" minOccurs="0" />
+            <xs:element name="MK_NENNMASS" type="xs:decimal" minOccurs="0" /><xs:element name="MK_USG" type="xs:decimal" minOccurs="0" />
+            <xs:element name="MK_OSG" type="xs:decimal" minOccurs="0" /><xs:element name="MK_NK" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_MASSEINH" type="xs:string" minOccurs="0" /><xs:element name="PMTYP_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_PMINFO" type="xs:string" minOccurs="0" /><xs:element name="QRK_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_STEMPELNR" type="xs:string" minOccurs="0" /><xs:element name="PMK_ID" type="xs:int" minOccurs="0" />
           </xs:sequence></xs:complexType></xs:element>
           <xs:element name="ARTIKEL"><xs:complexType><xs:sequence>
             <xs:element name="ART_ID" type="xs:int" /><xs:element name="ART_NR" type="xs:string" />
-            <xs:element name="ART_BEZ1" type="xs:string" minOccurs="0" /><xs:element name="MA_ID" type="xs:int" />
+            <xs:element name="ART_BEZ1" type="xs:string" minOccurs="0" /><xs:element name="ART_ZEICHNR" type="xs:string" minOccurs="0" />
+            <xs:element name="ART_ZEICHINDEX" type="xs:string" minOccurs="0" /><xs:element name="MA_ID" type="xs:int" />
             <xs:element name="ART_DEAKTIVIERT" type="xs:short" />
           </xs:sequence></xs:complexType></xs:element>
           <xs:element name="ARTIKEL_PRUEFPLAN"><xs:complexType><xs:sequence>
@@ -716,6 +727,20 @@
             <xs:element name="AG_ID" type="xs:int" /><xs:element name="AG_BEZ" type="xs:string" />
             <xs:element name="MA_ID" type="xs:int" /><xs:element name="AG_DEAKTIVIERT" type="xs:short" />
           </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="PMTYPEN"><xs:complexType><xs:sequence>
+            <xs:element name="PMTYP_ID" type="xs:int" /><xs:element name="PMTYP_DEAKTIVIERT" type="xs:short" />
+            <xs:element name="PMTYP_NR" type="xs:string" minOccurs="0" /><xs:element name="PMTYP_BEZ" type="xs:string" minOccurs="0" />
+            <xs:element name="PMTYP_INTV_EINHEIT" type="xs:int" /><xs:element name="PMTYP_ISGROUP" type="xs:short" />
+            <xs:element name="PMTYP_PRF_BEI_NEU" type="xs:short" /><xs:element name="PMTYP_INTV_FROM_PMTYP" type="xs:short" />
+            <xs:element name="PMTYP_PRF_INTV_DYN" type="xs:short" /><xs:element name="PMTYP_PRF_EREIGNIS_IGNORIEREN" type="xs:short" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="QRKDATA"><xs:complexType><xs:sequence>
+            <xs:element name="QRK_ID" type="xs:int" /><xs:element name="QRK_NR" type="xs:string" minOccurs="0" />
+            <xs:element name="QRK_VKARTE" type="xs:int" minOccurs="0" /><xs:element name="QRK_AKARTE" type="xs:int" minOccurs="0" />
+            <xs:element name="QRK_AUTOVORLAUF" type="xs:short" /><xs:element name="QRK_STICHPROBEN" type="xs:int" minOccurs="0" />
+            <xs:element name="QRK_DEAKTIVIERT" type="xs:short" /><xs:element name="QRK_STATISTIKFENSTER" type="xs:short" />
+            <xs:element name="QRK_NOTIZ" type="xs:int" /><xs:element name="QRK_NOTIZ_PFLICHT" type="xs:short" minOccurs="0" />
+          </xs:sequence></xs:complexType></xs:element>
           <xs:element name="KONFIG_SYS"><xs:complexType><xs:sequence>
             <xs:element name="NAME" type="xs:string" /><xs:element name="WERT" type="xs:int" minOccurs="0" />
           </xs:sequence></xs:complexType></xs:element>
@@ -723,8 +748,8 @@
       </xs:complexType>
     </xs:element>
   </xs:schema>
-  <PRUEFPLAN><PP_ID>${ppId}</PP_ID><PP_VERSION>1</PP_VERSION><PP_NR>${escapeXml(planNo)}</PP_NR><PP_BEZ>${escapeXml(planName)}</PP_BEZ><PP_BEREICH>${config.bereich}</PP_BEREICH><PP_ERSTELLT_VON>${config.userId}</PP_ERSTELLT_VON><PP_ERSTELLT_AM>${nowIso}</PP_ERSTELLT_AM><PP_FPP>0</PP_FPP><PP_GESPERRT>0</PP_GESPERRT><MA_ID>2</MA_ID><PP_FREIGABE_STATUS>0</PP_FREIGABE_STATUS><PP_VERANTWORTLICH>${config.respId}</PP_VERANTWORTLICH></PRUEFPLAN>${ppagXml}${ppmkXml}<PRODGRUPPE><PEGRP_ID>${config.pegrpId}</PEGRP_ID><PEGRP_NR>${pegrpName}</PEGRP_NR><PEGRP_BEZ>${pegrpName}</PEGRP_BEZ><MA_ID>0</MA_ID><PEGRP_DEAKTIVIERT>0</PEGRP_DEAKTIVIERT><PEGRP_NESTER>0</PEGRP_NESTER><PEGRP_NESTWECHSEL_ART>0</PEGRP_NESTWECHSEL_ART><PEGRP_NESTWECHSEL_BEST>0</PEGRP_NESTWECHSEL_BEST></PRODGRUPPE><ARTIKEL><ART_ID>${artId}</ART_ID><ART_NR>${escapeXml(partNo)}</ART_NR><ART_BEZ1>${escapeXml(meta.partName||partNo)}</ART_BEZ1><MA_ID>0</MA_ID><ART_DEAKTIVIERT>0</ART_DEAKTIVIERT></ARTIKEL><ARTIKEL_PRUEFPLAN><ARTP_ID>99001</ARTP_ID><ART_ID>${artId}</ART_ID><PP_ID>${ppId}</PP_ID><ARTP_ERSTELLT_AM>${nowIso}</ARTP_ERSTELLT_AM><ARTP_ERSTELLT_VON>${config.userId}</ARTP_ERSTELLT_VON></ARTIKEL_PRUEFPLAN>${mkXml}<PRUEFPLATZ><PL_ID>${config.plId}</PL_ID><PL_NR>FP</PL_NR><PL_BEZ>Fertigung</PL_BEZ><PL_ISTGRUPPE>1</PL_ISTGRUPPE><PL_ISTERFASSUNG>0</PL_ISTERFASSUNG><MA_ID>2</MA_ID><PL_DEAKTIVIERT>0</PL_DEAKTIVIERT><PL_ISTMOBIL>0</PL_ISTMOBIL><PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD></PRUEFPLATZ>${agMasterXml}<KONFIG_SYS><NAME>DATABASE VERSION</NAME><WERT>8023</WERT></KONFIG_SYS>
-</TestPlanImportExportSet>`;
+  <PRUEFPLAN><PP_ID>${ppId}</PP_ID><PP_VERSION>${ppVersion}</PP_VERSION><PP_NR>${escapeXml(planNo.slice(0,50))}</PP_NR><PP_BEZ>${escapeXml(planName.slice(0,50))}</PP_BEZ><PP_BEREICH>${config.bereich}</PP_BEREICH><PP_ERSTELLT_VON>${config.userId}</PP_ERSTELLT_VON><PP_ERSTELLT_AM>${nowIso}</PP_ERSTELLT_AM>${meta.drawingNo?`<PP_ZEICHNR>${escapeXml(meta.drawingNo.slice(0,50))}</PP_ZEICHNR>`:''}${meta.drawingIndex?`<PP_ZEICHINDEX>${escapeXml(meta.drawingIndex.slice(0,30))}</PP_ZEICHINDEX>`:''}<PP_ZEICHSTAND>${standIso}</PP_ZEICHSTAND><PP_FPP>0</PP_FPP><PP_GESPERRT>0</PP_GESPERRT><MA_ID>2</MA_ID><PP_FREIGABE_STATUS>0</PP_FREIGABE_STATUS><PP_VERANTWORTLICH>${config.respId}</PP_VERANTWORTLICH></PRUEFPLAN>${ppagXml}${ppmkXml}<PRODGRUPPE><PEGRP_ID>${config.pegrpId}</PEGRP_ID><PEGRP_NR>${pegrpName}</PEGRP_NR><PEGRP_BEZ>${pegrpName}</PEGRP_BEZ><MA_ID>0</MA_ID><PEGRP_DEAKTIVIERT>0</PEGRP_DEAKTIVIERT><PEGRP_NESTER>0</PEGRP_NESTER><PEGRP_NESTWECHSEL_ART>0</PEGRP_NESTWECHSEL_ART><PEGRP_NESTWECHSEL_BEST>0</PEGRP_NESTWECHSEL_BEST></PRODGRUPPE><ARTIKEL><ART_ID>${artId}</ART_ID><ART_NR>${escapeXml(partNo.slice(0,50))}</ART_NR><ART_BEZ1>${escapeXml((meta.partName||partNo).slice(0,50))}</ART_BEZ1><MA_ID>0</MA_ID><ART_DEAKTIVIERT>0</ART_DEAKTIVIERT></ARTIKEL><ARTIKEL_PRUEFPLAN><ARTP_ID>99001</ARTP_ID><ART_ID>${artId}</ART_ID><PP_ID>${ppId}</PP_ID><ARTP_ERSTELLT_AM>${nowIso}</ARTP_ERSTELLT_AM><ARTP_ERSTELLT_VON>${config.userId}</ARTP_ERSTELLT_VON></ARTIKEL_PRUEFPLAN>${mkXml}<PRUEFPLATZ><PL_ID>${config.plId}</PL_ID><PL_NR>FP</PL_NR><PL_BEZ>Fertigung</PL_BEZ><PL_ISTGRUPPE>1</PL_ISTGRUPPE><PL_ISTERFASSUNG>0</PL_ISTERFASSUNG><MA_ID>2</MA_ID><PL_DEAKTIVIERT>0</PL_DEAKTIVIERT><PL_ISTMOBIL>0</PL_ISTMOBIL><PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD></PRUEFPLATZ>${agMasterXml}${pmMasterXml}<QRKDATA><QRK_ID>3</QRK_ID><QRK_NR>Nur Soll- und Eingriffsgrenzen</QRK_NR><QRK_VKARTE>0</QRK_VKARTE><QRK_AKARTE>0</QRK_AKARTE><QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF><QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT><QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER><QRK_NOTIZ>1</QRK_NOTIZ><QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT></QRKDATA><QRKDATA><QRK_ID>4</QRK_ID><QRK_NR>Nur Sollgrenzen / Debit Limits</QRK_NR><QRK_VKARTE>0</QRK_VKARTE><QRK_AKARTE>0</QRK_AKARTE><QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF><QRK_STICHPROBEN>1</QRK_STICHPROBEN><QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT><QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER><QRK_NOTIZ>1</QRK_NOTIZ><QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT></QRKDATA><KONFIG_SYS><NAME>DATABASE VERSION</NAME><WERT>8023</WERT></KONFIG_SYS>
+</TestPlanImportExportSet>`);
     downloadFile(`${planNo}_BabtecQ.xml`, xml, 'application/xml;charset=utf-8;');
     showToast('BabtecQ XML elkészült!');
   }
