@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HP BabtecQ Plan Converter 2026 • v15</title>
+  <title>HP BabtecQ Plan Converter 2026 • </title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
@@ -223,8 +223,8 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span class="badge-ver">v15 • PRO</span></h1>
-      <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás (tisztított leírásokkal + pontos fejléc) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV</div>
+      <h1>HP BabtecQ Plan Converter 2026 <span class="badge-ver">v16 • PRO</span></h1>
+      <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás (univerzális fejléc + tiszta leírások) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV</div>
     </div>
     <div class="header-right">
       <div class="lang-switch">
@@ -257,7 +257,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a CASQ-it PDF ellenőrzési tervet</div>
-    <div class="dz-sub" data-i18n="dzSub">Pontos fejléc (Cikkszám, Megnevezés, Rajzszám, Index, Érvényesség, EMPB) • Böhme &amp; Weihs / dátum / névrövidítés szűrése a leírásokból</div>
+    <div class="dz-sub" data-i18n="dzSub">Univerzális fejléc (107150 &amp; 106779 layout) • Tiszta leírások (nincs /, AA, Böhme &amp; Weihs, dátum, névrövidítés) • Pontos tételszétválasztás</div>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
@@ -335,26 +335,26 @@
 <script>
   const I18N = {
     hu: {
-      subtitle: '1. CASQ-it PDF beolvasás (tisztított leírásokkal + pontos fejléc) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV',
+      subtitle: '1. CASQ-it PDF beolvasás (univerzális fejléc + tiszta leírások) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV',
       applyMachine: 'Gép alkalmazása', settingsBtn: '⚙️ Sablon & XML ID-k', addGroup: '+ Új blokk', addRow: '+ Új tétel', addNote: '+ Megjegyzés',
       dzTitle: 'Kattints ide vagy húzd be a CASQ-it PDF ellenőrzési tervet',
-      dzSub: 'Pontos fejléc (Cikkszám, Megnevezés, Rajzszám, Index, Érvényesség, EMPB) • Böhme & Weihs / dátum / névrövidítés szűrése a leírásokból',
+      dzSub: 'Univerzális fejléc (107150 & 106779 layout) • Tiszta leírások (nincs /, AA, Böhme & Weihs, dátum, névrövidítés) • Pontos tételszétválasztás',
       optDup: 'Ismétlődők (500+) rejtése', optComma: 'Tizedesvessző', optNo: 'Sorszám a név előtt', optDescXml: 'Leírás XML-be', optHideEmpty: 'Üres blokkok rejtése',
       rawSummary: 'PDF nyers szöveg / kézi újraelemzés', reparseBtn: 'Újraelemzés'
     },
     de: {
-      subtitle: '1. CASQ-it PDF-Import (bereinigte Texte + exakte Kopfdaten) • 2. Editierbare Blöcke • 3. BabtecQ XML (v13 Schema) / DFQ / CSV',
+      subtitle: '1. CASQ-it PDF-Import (universelle Kopfdaten + bereinigte Texte) • 2. Editierbare Blöcke • 3. BabtecQ XML (v13 Schema) / DFQ / CSV',
       applyMachine: 'Gerät anwenden', settingsBtn: '⚙️ Vorlage & XML-IDs', addGroup: '+ Neuer Block', addRow: '+ Merkmal', addNote: '+ Notiz',
       dzTitle: 'Klicken oder CASQ-it PDF-Prüfplan hierher ziehen',
-      dzSub: 'Exakte Kopfdaten (Artikelnr., Bez., Zeichnungsnr., Index, Gültig von, EMPB) • Filtert Böhme & Weihs / Datum / Namenskürzel',
+      dzSub: 'Universelle Kopfdaten • Bereinigte Beschreibungen (ohne /, AA, Böhme & Weihs, Datum, Kürzel) • Exakte Trennung',
       optDup: 'Duplikate (500+) ausblenden', optComma: 'Dezimalkomma', optNo: 'Nr. vor Name', optDescXml: 'Text ins XML', optHideEmpty: 'Leere Blöcke ausblenden',
       rawSummary: 'PDF-Rohtext / neu analysieren', reparseBtn: 'Neu analysieren'
     },
     en: {
-      subtitle: '1. CASQ-it PDF parsing (cleaned descriptions + exact header) • 2. Editable blocks • 3. BabtecQ XML (v13 schema) / DFQ / CSV',
+      subtitle: '1. CASQ-it PDF parsing (universal header + clean descriptions) • 2. Editable blocks • 3. BabtecQ XML (v13 schema) / DFQ / CSV',
       applyMachine: 'Apply machine', settingsBtn: '⚙️ Template & XML IDs', addGroup: '+ New block', addRow: '+ New item', addNote: '+ Note',
       dzTitle: 'Click here or drop your CASQ-it PDF inspection plan',
-      dzSub: 'Exact header (Part No., Name, Drawing No., Index, Valid from, PPAP) • Filters Böhme & Weihs / dates / author initials',
+      dzSub: 'Universal header • Clean descriptions (no /, AA, Böhme & Weihs, dates, initials) • Accurate row splitting',
       optDup: 'Hide duplicates (500+)', optComma: 'Decimal comma', optNo: 'No. before name', optDescXml: 'Include text in XML', optHideEmpty: 'Hide empty blocks',
       rawSummary: 'Raw PDF text / re-parse', reparseBtn: 'Re-parse'
     }
@@ -601,7 +601,7 @@
     showToast(`Beolvasva: ${parsedData.items.length} tétel • Rajzszám: ${parsedData.meta.drawingNo || '—'}`);
   }
 
-  // Removes Böhme & Weihs copyright/footer, dates with author initials, and CASQ-it noise
+  // Aggressive line cleaner: strips Böhme & Weihs copyright, dates, initials, stray punctuation & table tokens
   function cleanNoiseFromLine(s) {
     return String(s || '')
       .replace(/Böhme\s*&\s*Weihs.*$/ig, '')
@@ -612,6 +612,10 @@
       .replace(/Seite\s+\d+\s*\/\s*\d+/ig, '')
       .replace(/\b\d{2}\.\d{2}\.\d{2,4}\s*\/\s*[A-Za-z0-9_.-]+\b/g, '')
       .replace(/\b\d{2}\.\d{2}\.\d{2,4}\s*-\s*(?:\d{2}\.\d{2}\.\d{2,4})?/g, '')
+      .replace(/\b(AA|AO|A|O|v\d+|m\d+|LOFAR)\b(?=\s|$)/g, '')
+      .replace(/^\s*[/|,:;-]+\s*$/, '')
+      .replace(/^\s*[/|]+\s+/, '')
+      .replace(/\s+[/|]+\s*$/, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
   }
@@ -619,81 +623,100 @@
   function isHardNoiseLine(l) {
     const s = l.trim();
     if (!s) return true;
-    return /^(Page|Seite\s+\d|Böhme|Systemtechnik|gedruckt|SPC-Prüfplan|SPC\/|Merkmal$|Spec\.\s*Character|Prüfmittel$|Fehlereingabe|Prüffrequenz|Merkmalstyp|cpk\s*min|Verfahren|Prüfkosten|Erstanlage|Letzte\s*Änderung|gültig|AO$|A$|O$|0$|70\s*\/|41\s*\/|v1$|m3$|orobech|protech|הكم|☑|✔)/i.test(s)
+    return /^[/\\|,.;:_\-–—•*]+$/.test(s)
+      || /^(Page|Seite\s+\d|Böhme|Systemtechnik|gedruckt|SPC-Prüfplan|SPC\/|Merkmal$|Spec\.\s*Character|Prüfmittel$|Fehlereingabe|Prüffrequenz|Merkmalstyp|cpk\s*min|Verfahren|Prüfkosten|Erstanlage|Letzte\s*Änderung|gültig|AA$|AO$|A$|O$|0$|1$|70\s*\/|41\s*\/|v\d+$|m\d+$|orobech|protech|הكم|☑|✔|LOFAR$|AQUATRAC|^\.+)/i.test(s)
       || /^(\d{2}\.\d{2}\.\d{2,4}\s*\/)/.test(s)
       || /^(\d{2}\.\d{2}\.\d{2,4}\s*-)$/.test(s)
       || /^\$Rev:/i.test(s)
-      || /^copyright|©/i.test(s);
+      || /^copyright|©/i.test(s)
+      || /^Maß\s*\/?$/i.test(s)
+      || /^\d+\s*\/\s*\d+\s*Min\.?$/i.test(s)
+      || /^(Sichtprüfung|Meßuhr|Meßschieber|Mess-Schieber|Mikroskop|Waage|ScopeCheck|Restfeuchte-?Messgerät|Visuell|Prüfteile|Lupe|Lup\/Mikroskop)(\s*\/\s*Lupe|\s*\/\s*Mikroskop)?$/i.test(s);
   }
 
   function parseCasqText(text) {
     const lines = stripInvalidXmlChars(text).split('\n').map(l => l.trim()).filter(Boolean);
     const meta = { partNo: '', partName: '', partGroup: '', drawingNo: '', drawingIndex: '', validFrom: '', empb: '', lastChange: '', drawingDate: '' };
 
-    // 1. Robust header extraction across the first ~60 lines (before first Prüffolge)
     let firstPrueffolgeIdx = lines.findIndex(l => /^Prüffolge\b/i.test(l));
     if (firstPrueffolgeIdx < 0) firstPrueffolgeIdx = 60;
-    const headText = lines.slice(0, Math.min(lines.length, Math.max(40, firstPrueffolgeIdx))).join('\n');
+    const headLines = lines.slice(0, Math.min(lines.length, Math.max(40, firstPrueffolgeIdx)));
+    const headText = headLines.join('\n');
 
     // Part number
     const mPart = headText.match(/(?:Artikelnummer|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i);
     if (mPart) meta.partNo = mPart[1];
 
-    // Part name (Artikelbezeichnung) - look for line containing label or following line, stop before next label
-    for (let i = 0; i < Math.min(lines.length, firstPrueffolgeIdx); i++) {
-      const l = lines[i];
+    // Part name (strip leading partNo if repeated on same line!)
+    for (let i = 0; i < headLines.length; i++) {
+      const l = headLines[i];
       if (/Artikelbezeichnung/i.test(l)) {
         let candidate = l.replace(/.*Artikelbezeichnung\s*:?\s*/i, '').trim();
         if (!candidate || /^(Artikelgruppe|Werkstoff|EMPB|Zeichnungsnummer|Index|D-Typ)/i.test(candidate)) {
-          candidate = (lines[i + 1] || '').trim();
+          candidate = (headLines[i + 1] || '').trim();
         }
-        // Strip trailing label fragments if merged on same line
-        candidate = candidate.replace(/\s+(?:Artikelgruppe|Werkstoff|EMPB|Zeichnungsnummer).*$/i, '').trim();
+        candidate = candidate.replace(/\s+(?:Artikelgruppe|Werkstoff|EMPB|Zeichnungsnummer|Index).*$/i, '').trim();
+        if (meta.partNo && candidate.startsWith(meta.partNo)) {
+          candidate = candidate.slice(meta.partNo.length).replace(/^[\s_-]+/, '').trim();
+        }
         if (candidate && candidate !== meta.partNo && !/^\d{3,6}$/.test(candidate)) {
           meta.partName = candidate;
+          break;
         }
       }
-      if (!meta.partName && /Stecker\b/i.test(l) && !/Prüffolge/i.test(l) && l.length > 8 && l.length < 60) {
-        meta.partName = l.replace(/\s+(?:Artikelgruppe|Werkstoff|EMPB).*$/i, '').trim();
+    }
+    if (!meta.partName) {
+      for (const l of headLines) {
+        if (/^(Stecker|Steckerplatte|Buchse|Gehäuse|Deckel|Kontakt|Halter|Rahmen)\b/i.test(l) && !/Prüffolge/i.test(l)) {
+          meta.partName = l.replace(/\s+(?:Artikelgruppe|Werkstoff|EMPB).*$/i, '').trim();
+          break;
+        }
       }
     }
 
-    // Drawing number: match direct pattern like 100000062788_Z02_000 or 100000062788 Z02 000 anywhere in header
-    const mDrawDirect = headText.match(/\b(\d{6,15}[\s_-]+Z\d{2}[\s_-]+\d{3})\b/i)
+    // Drawing number: supports BOTH 100000062788_Z02_000 AND 123-013-0003 / 123-013-0001
+    const mDrawPattern = headText.match(/\b(\d{6,15}[\s_-]+Z\d{2}[\s_-]+\d{3})\b/i)
+      || headText.match(/\b(\d{3}-\d{3}-\d{4})\b/i)
       || headText.match(/Zeichnungsnummer\s*[:\n\r]+\s*([^\n\r]+)/i);
-    if (mDrawDirect) {
-      let dRaw = mDrawDirect[1].trim().replace(/\s+(?:Index|D-Typ|Bemerkungen|Werkstoff|EMPB).*$/i, '').trim();
-      meta.drawingNo = dRaw.replace(/\s+/g, '_');
+    if (mDrawPattern) {
+      let dRaw = mDrawPattern[1].trim().replace(/\s+(?:Index|D-Typ|Bemerkungen|Werkstoff|EMPB).*$/i, '').trim();
+      if (!/^(Index|D-Typ|Werkstoff|EMPB|Artikelgruppe|Bemerkungen)$/i.test(dRaw)) {
+        meta.drawingNo = dRaw.replace(/\s+/g, '_');
+      }
     }
 
-    // Index: ONLY from explicit Index label (2 digits like 06 or 1-2 letters, never matching random "D" from "D-Typ")
-    const mIdx = headText.match(/\bIndex\s*[:\s\n\r]+\s*(\d{2}|[A-Z]{1,2})\b(?!\s*-?\s*Typ)/i);
+    // Index: strictly 2-digit number (e.g. 06, 07) right after Index label or drawing no
+    const mIdx = headText.match(/\bIndex\s*[:\s\n\r]+\s*(\d{2})\b/i)
+      || headText.match(/\b(?:123-\d{3}-\d{4}|Z\d{2}[\s_-]+\d{3})\s+(\d{2})\b/i);
     if (mIdx) meta.drawingIndex = mIdx[1];
 
-    // Part group (Artikelgruppe)
+    // Part group
     const mGrp = headText.match(/Artikelgruppe\s*[:\s\n\r]+\s*(\d{3,6})\b/i);
     if (mGrp) meta.partGroup = mGrp[1];
 
-    // EMPB (strictly match "frei dd.mm.yyyy" or "EMPB: ...")
-    const mEmpb = headText.match(/\b(frei\s+\d{2}\.\d{2}\.\d{2,4})\b/i)
-      || headText.match(/EMPB\s*[:\s\n\r]+\s*(frei[^\n\r]*|\d{2}\.\d{2}\.\d{2,4})/i);
+    // EMPB: strictly "frei dd.mm.yyyy" or explicit label with value (never repeating partNo!)
+    const mEmpb = headText.match(/\b(frei\s+\d{2}\.\d{2}\.\d{2,4})\b/i);
     if (mEmpb) meta.empb = mEmpb[1].trim();
 
-    // Valid from (Gültig von)
-    const mValid = headText.match(/Gültig\s+von\s*[:\s\n\r]+(\d{2}\.\d{2}\.\d{2,4})/i);
+    // Valid from (Gültig von) — handles merged header line "Gültig von Gültig bis Erstanlage ... 25.09.23"
+    const mValid = headText.match(/Gültig\s+von\s*[:\s\n\r]+(\d{2}\.\d{2}\.\d{2,4})/i)
+      || headText.match(/Gültig\s+von[^\n]*\n\s*(\d{2}\.\d{2}\.\d{2,4})\b/i);
     if (mValid) meta.validFrom = mValid[1];
 
     const items = [];
     let currentFolder = 'visual';
-    const isFolderHeader = (l) => /^Prüffolge\b/i.test(l) || /^\d+\s+(Allgemein|allgemein|Restfeuchte|Prüfteile|Messprogramm|Visuelle|EOL|Kamerasystem|100%\s*Prüfung)\b/i.test(l);
+    const isFolderHeader = (l) => /^Prüffolge\b/i.test(l) || /^\d+\s+(Allgemein|allgemein|Restfeuchte|Prüfteile|Messprogramm|Visuelle|Gewicht|EOL|Kamerasystem|100%\s*Prüfung)\b/i.test(l);
     const isImageRef = (l) => /pcx[\\\/]?[^\s]+?\.(jpg|jpeg|png|bmp)/i.test(l);
+
+    // Regex matching a real characteristic start line (supports both "22 4,38 ± 0,10" and "10 Allg. Zustand")
+    const charStartRe = /^(?:M\s+)?(\d{1,4})\s+(.+)$/;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (isFolderHeader(line)) {
         const combined = line + ' ' + (lines[i + 1] || '');
         if (/Restfeuchte|Nedvesség/i.test(combined)) currentFolder = 'moisture';
-        else if (/24V|Prüfteile für|EOL|9882|100%\s*Prüfung/i.test(combined)) currentFolder = 'tester';
+        else if (/24V|Prüfteile für|EOL|9882|100%\s*Prüfung|Kamerasystem|Kamerarendszer/i.test(combined)) currentFolder = 'tester';
         else if (/Messprogramm|ScopeCheck|VideoCheck|CMM/i.test(combined)) currentFolder = 'cmm';
         else currentFolder = 'visual';
         if (/^Prüffolge$/i.test(line)) i++;
@@ -703,50 +726,56 @@
       if (i < Math.min(35, firstPrueffolgeIdx) && !items.length) continue;
       if (isHardNoiseLine(line)) continue;
 
-      const m = line.match(/^(?:M\s+)?(\d{1,4})\s+(.+)$/);
+      const m = line.match(charStartRe);
       if (!m) continue;
       const charNo = parseInt(m[1], 10);
       if (charNo < 1 || charNo > 9999) continue;
-      if (/^\/\s*\d+/.test(m[2].trim()) || /^Min\.?$/i.test(m[2].trim())) continue;
-      if (m[2].trim().length < 2) continue;
+      const rest = m[2].trim();
+      if (/^\/\s*\d+/.test(rest) || /^Min\.?$/i.test(rest) || rest.length < 2) continue;
+      // Avoid mistaking "1-, 2-,3-,4-..." or "2 Teile je..." as a new characteristic
+      if (/^[-,]|^Teile\b|^fészek\b/i.test(rest)) continue;
 
-      const blockLines = [m[2].trim()];
-      let descLines = [];
-      let imageRef = '';
+      const blockLines = [rest];
       let j = i + 1;
-      for (; j < Math.min(lines.length, i + 28); j++) {
+      for (; j < Math.min(lines.length, i + 26); j++) {
         const bl = lines[j];
         if (isFolderHeader(bl)) break;
-        if (/^(Böhme|Systemtechnik|gedruckt|Seite\s+\d)/i.test(bl)) continue; // skip footer line without cutting off item
-        if (/^(?:M\s+)?(\d{1,4})\s+[A-Za-zÄÖÜäöüØø]/.test(bl) && !/^\d+\s*\/\s*\d+\s*Min/i.test(bl) && !/^\d+\s+Teile\b/i.test(bl) && !/^\d{1,2}\.\d{2}\.\d{2}/i.test(bl)) {
-          break;
+        if (/^(Böhme|Systemtechnik|gedruckt|Seite\s+\d)/i.test(bl)) continue;
+        // Stop before next item (number + name or number + measurement)
+        const nextM = bl.match(charStartRe);
+        if (nextM) {
+          const nNo = parseInt(nextM[1], 10);
+          const nRest = nextM[2].trim();
+          const looksLikeNewItem = nNo >= 5 && nNo <= 2000 && !/^\d+\s*\/\s*\d+\s*Min/i.test(bl) && !/^\d+\s+Teile\b/i.test(bl) && !/^\d{1,2}\.\d{2}\.\d{2}/i.test(bl) && !/^[-,]|^fészek/i.test(nRest) && /^[A-Za-zÄÖÜäöüØø0-9]/.test(nRest);
+          if (looksLikeNewItem) break;
         }
         blockLines.push(bl);
       }
       i = j - 1;
 
       const blockText = blockLines.join(' ');
+      // Deduplicate pcx image refs inside THIS item only
       const imgMatches = blockText.match(/pcx[\\\/]?[^\s,;]+?\.(?:jpg|jpeg|png|bmp)/ig);
-      if (imgMatches) imageRef = [...new Set(imgMatches)].join(', ');
+      const imageRef = imgMatches ? [...new Set(imgMatches.map(x => x.replace(/\/$/, '')))].join(', ') : '';
 
+      const descLines = [];
       for (let k = 1; k < blockLines.length; k++) {
         let bl = blockLines[k].trim();
         if (!bl || isHardNoiseLine(bl)) continue;
-        bl = cleanNoiseFromLine(bl);
-        if (!bl) continue;
-        if (isImageRef(bl) && bl.replace(/pcx[\\\/]?[^\s]+?\.(jpg|jpeg|png|bmp)/ig, '').trim().length < 4) continue;
-        if (/^(Restfeuchte-Messgerät|Sichtprüfung|Lupe|Lup\/Mikroskop|Waage|Mess-Schieber|ScopeCheck|Prüfteile|Maß\s*\/|v\d+\s*\d*|1\.0\.|n\.i\.0\.|D$)/i.test(bl)) continue;
+        if (isImageRef(bl) && bl.replace(/pcx[\\\/]?[^\s,;]+?\.(?:jpg|jpeg|png|bmp)\/?/ig, '').trim().length < 4) continue;
         if (/^(-?\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4})/.test(bl)) continue;
-        if (/^\d+\s*\/\s*\d+\s*Min\.?$/i.test(bl)) continue;
+        if (/^\d+[.,]\d+\s*±\s*\d+[.,]\d+/.test(bl)) continue;
+        bl = cleanNoiseFromLine(bl);
+        if (!bl || isHardNoiseLine(bl)) continue;
         descLines.push(bl);
       }
       const description = descLines.join('\n').trim();
 
-      let cleanName = cleanNoiseFromLine(m[2].trim())
-        .replace(/\s+(Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Lupe\s*\/\s*Mikroskop|Lup\/Mikroskop|Waage|Mess-Schieber|Restfeuchte-Messgerät|ScopeCheck|Prüfteile|O-Inspect|Werth|Zeiss|Keyence)\b.*$/i, '')
+      let cleanName = cleanNoiseFromLine(rest)
+        .replace(/\s+(Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Lupe\s*\/\s*Mikroskop|Lup\/Mikroskop|Meßuhr|Meßschieber|Mess-Schieber|Mikroskop|Waage|Restfeuchte-?Messgerät|ScopeCheck|Prüfteile|O-Inspect|Werth|Zeiss|Keyence)\b.*$/i, '')
         .replace(/\s+\d+\s*\/\s*\d+\s*Min\.?.*$/i, '')
         .replace(/\s+-?\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4}.*$/, '')
-        .replace(/pcx[\\\/]?[^\s]+?\.(jpg|jpeg|png|bmp)/ig, '')
+        .replace(/pcx[\\\/]?[^\s,;]+?\.(jpg|jpeg|png|bmp)\/?/ig, '')
         .trim();
 
       const triplet = blockText.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/);
@@ -767,8 +796,8 @@
 
       const freqMatch = blockText.match(/\b(\d+)\s*\/\s*(\d+)\s*Min/i);
       let category = currentFolder;
-      if (/Restfeuchte/i.test(cleanName)) category = 'moisture';
-      else if (/Überprüf\.Prüfvorr|9882|24V/i.test(blockText)) category = 'tester';
+      if (/Restfeuchte|Nedvesség/i.test(cleanName)) category = 'moisture';
+      else if (/Überprüf\.Prüfvorr|9882|24V|kamera/i.test(blockText)) category = 'tester';
       else if (currentFolder === 'cmm') category = 'cmm';
 
       let machineType = 'Werth';
@@ -778,7 +807,7 @@
       let unit = '';
       if (isVariable) {
         if (/%/.test(blockText) && /Restfeuchte/i.test(cleanName)) unit = '%';
-        else if (/Gewicht|\bg\b/i.test(blockText)) unit = 'g';
+        else if (/Gewicht|Gramm|\bg\b/i.test(blockText)) unit = 'g';
         else if (/Drehmoment|Nm/i.test(blockText)) unit = 'Nm';
         else unit = 'mm';
       }
