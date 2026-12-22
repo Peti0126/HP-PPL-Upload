@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HP BabtecQ Plan Converter 2026 • v17</title>
+  <title>HP BabtecQ Plan Converter 2026 • v18</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
@@ -223,7 +223,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span class="badge-ver">v17 • PRO</span></h1>
+      <h1>HP BabtecQ Plan Converter 2026 <span class="badge-ver">v18 • PRO</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás (univerzális fejléc + tiszta leírások) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV</div>
     </div>
     <div class="header-right">
@@ -265,7 +265,7 @@
       <label class="toggle"><input type="checkbox" id="filterDuplicates" checked /> <span data-i18n="optDup">Ismétlődők (500+) rejtése</span></label>
       <label class="toggle"><input type="checkbox" id="commaDecimal" checked /> <span data-i18n="optComma">Tizedesvessző</span></label>
       <label class="toggle"><input type="checkbox" id="includeCharNoInName" checked /> <span data-i18n="optNo">Sorszám a név előtt</span></label>
-      <label class="toggle"><input type="checkbox" id="includeDescInXml" checked /> <span data-i18n="optDescXml">Leírás XML-be</span></label>
+      <label class="toggle"><input type="checkbox" id="includeDescInXml" checked /> <span data-i18n="optDescXml">Leírás a Notiz fülre (XML)</span></label>
       <label class="toggle"><input type="checkbox" id="hideEmptyBaseGroups" /> <span data-i18n="optHideEmpty">Üres blokkok rejtése</span></label>
     </div>
     <div class="control-group">
@@ -339,7 +339,7 @@
       applyMachine: 'Gép alkalmazása', settingsBtn: '⚙️ Sablon & XML ID-k', addGroup: '+ Új blokk', addRow: '+ Új tétel', addNote: '+ Megjegyzés',
       dzTitle: 'Kattints ide vagy húzd be a CASQ-it PDF ellenőrzési tervet',
       dzSub: 'Univerzális fejléc (107150 & 106779 layout) • Tiszta leírások (nincs /, AA, Böhme & Weihs, dátum, névrövidítés) • Pontos tételszétválasztás',
-      optDup: 'Ismétlődők (500+) rejtése', optComma: 'Tizedesvessző', optNo: 'Sorszám a név előtt', optDescXml: 'Leírás XML-be', optHideEmpty: 'Üres blokkok rejtése',
+      optDup: 'Ismétlődők (500+) rejtése', optComma: 'Tizedesvessző', optNo: 'Sorszám a név előtt', optDescXml: 'Leírás a Notiz fülre (XML)', optHideEmpty: 'Üres blokkok rejtése',
       rawSummary: 'PDF nyers szöveg / kézi újraelemzés', reparseBtn: 'Újraelemzés'
     },
     de: {
@@ -347,7 +347,7 @@
       applyMachine: 'Gerät anwenden', settingsBtn: '⚙️ Vorlage & XML-IDs', addGroup: '+ Neuer Block', addRow: '+ Merkmal', addNote: '+ Notiz',
       dzTitle: 'Klicken oder CASQ-it PDF-Prüfplan hierher ziehen',
       dzSub: 'Universelle Kopfdaten • Bereinigte Beschreibungen (ohne /, AA, Böhme & Weihs, Datum, Kürzel) • Exakte Trennung',
-      optDup: 'Duplikate (500+) ausblenden', optComma: 'Dezimalkomma', optNo: 'Nr. vor Name', optDescXml: 'Text ins XML', optHideEmpty: 'Leere Blöcke ausblenden',
+      optDup: 'Duplikate (500+) ausblenden', optComma: 'Dezimalkomma', optNo: 'Nr. vor Name', optDescXml: 'Text in Notiz-Tab (XML)', optHideEmpty: 'Leere Blöcke ausblenden',
       rawSummary: 'PDF-Rohtext / neu analysieren', reparseBtn: 'Neu analysieren'
     },
     en: {
@@ -355,7 +355,7 @@
       applyMachine: 'Apply machine', settingsBtn: '⚙️ Template & XML IDs', addGroup: '+ New block', addRow: '+ New item', addNote: '+ Note',
       dzTitle: 'Click here or drop your CASQ-it PDF inspection plan',
       dzSub: 'Universal header • Clean descriptions (no /, AA, Böhme & Weihs, dates, initials) • Accurate row splitting',
-      optDup: 'Hide duplicates (500+)', optComma: 'Decimal comma', optNo: 'No. before name', optDescXml: 'Include text in XML', optHideEmpty: 'Hide empty blocks',
+      optDup: 'Hide duplicates (500+)', optComma: 'Decimal comma', optNo: 'No. before name', optDescXml: 'Text to Notiz tab (XML)', optHideEmpty: 'Hide empty blocks',
       rawSummary: 'Raw PDF text / re-parse', reparseBtn: 'Re-parse'
     }
   };
@@ -943,6 +943,30 @@
     }).join('');
   }
 
+  function textToRtfBase64(text) {
+    const clean = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+    if (!clean) return '';
+    let rtfBody = '';
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      const code = clean.charCodeAt(i);
+      if (ch === '\n') { rtfBody += '\\par '; }
+      else if (ch === '\\' || ch === '{' || ch === '}') { rtfBody += '\\' + ch; }
+      else if (code > 127) {
+        const signed = code > 32767 ? code - 65536 : code;
+        rtfBody += '\\u' + signed + '?';
+      } else {
+        rtfBody += ch;
+      }
+    }
+    const rtf = `{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\fcharset238 Arial;}}{\\colortbl;}\\pard\\f0\\fs20 ${rtfBody}\\par}`;
+    const bytes = new Uint8Array(rtf.length);
+    for (let i = 0; i < rtf.length; i++) bytes[i] = rtf.charCodeAt(i) & 0xff;
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
   function exportBabtecXml() {
     const { meta, items } = parsedData;
     const includeNo = document.getElementById('includeCharNoInName').checked;
@@ -957,8 +981,8 @@
     const standIso = isoDateOrNow(meta.validFrom || meta.drawingDate);
 
     const ppId = 9901, ppVersion = 1, artId = 199001;
-    let ppagXml = '', ppmkXml = '', mkXml = '', agMasterSet = new Map(), pmTypeSet = new Map();
-    let nextPpag = 29001, nextPpmk = 390001, nextMk = 890001, sortOrder = 0;
+    let ppagXml = '', ppmkXml = '', mkXml = '', bindXml = '', agMasterSet = new Map(), pmTypeSet = new Map();
+    let nextPpag = 29001, nextPpmk = 390001, nextMk = 890001, nextBind = 2800001, sortOrder = 0;
 
     getAllGroups().forEach(gd => {
       const rows = active.filter(x => x.category === gd.key);
@@ -974,12 +998,20 @@
         const pmtypId = isVar ? (r.machineType === 'Zeiss' ? config.pmIdZeiss : r.machineType === 'Keyence' ? config.pmIdKeyence : config.pmIdWerth) : config.pmIdVisual;
         pmTypeSet.set(pmtypId, isVar ? { nr: 'G-E-13-020', bez: 'Messmaschine optisch-taktil' } : { nr: 'ViP', bez: 'Visuelle Prüfung / visuell check' });
 
-        const descClean = (r.description || '').replace(/\r?\n/g, ' | ').trim();
-        const imgTag = r.imageRef ? ` [BILD: ${r.imageRef}]` : '';
-        const pmInfoAttr = includeDesc && (descClean || imgTag) ? `${descClean}${imgTag}`.slice(0, 240) : '';
+        // Put description into BabtecQ Notiz tab via BINDATA (BIND_TYP=1, RTF base64) + MK_NOTIZEN
+        let notizTag = '';
+        const rawDesc = (r.description || '').trim();
+        if (includeDesc && rawDesc) {
+          const bindDataB64 = textToRtfBase64(rawDesc);
+          if (bindDataB64) {
+            const bindId = nextBind++;
+            bindXml += `<BINDATA><BIND_ID>${bindId}</BIND_ID><BIND_TYP>1</BIND_TYP><BIND_DATA>${bindDataB64}</BIND_DATA></BINDATA>`;
+            notizTag = `<MK_NOTIZEN>${bindId}</MK_NOTIZEN>`;
+          }
+        }
 
         ppmkXml += `<PPMERKMAL><PPMK_ID>${ppmkId}</PPMK_ID><PP_VERSION>${ppVersion}</PP_VERSION><PP_ID>${ppId}</PP_ID><PPAG_ID>${ppagId}</PPAG_ID><PPMK_SORT>${idx+1}</PPMK_SORT><PPMK_ERSTELLT_VON>${config.userId}</PPMK_ERSTELLT_VON><PPMK_ERSTELLT_AM>${nowIso}</PPMK_ERSTELLT_AM><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><PPMK_PRUEFABLAUF>${isVar?1:0}</PPMK_PRUEFABLAUF></PPMERKMAL>`;
-        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH><PMTYP_ID>${pmtypId}</PMTYP_ID><MK_PMINFO>${escapeXml(r.customMkpos||('MKPOS='+mkposCounter))}</MK_PMINFO><PMK_ID>${config.pmkIdWerth}</PMK_ID>`:`<PMTYP_ID>${pmtypId}</PMTYP_ID>${pmInfoAttr?`<MK_PMINFO>${escapeXml(pmInfoAttr)}</MK_PMINFO>`:''}<PMK_ID>${config.pmkIdVisual}</PMK_ID>`}<QRK_ID>${gd.key==='tester'?3:config.qrkId}</QRK_ID>${r.stampNo?`<MK_STEMPELNR>${escapeXml(r.stampNo)}</MK_STEMPELNR>`:''}</MERKMAL>`;
+        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH><PMTYP_ID>${pmtypId}</PMTYP_ID><MK_PMINFO>${escapeXml(r.customMkpos||('MKPOS='+mkposCounter))}</MK_PMINFO><PMK_ID>${config.pmkIdWerth}</PMK_ID>`:`<PMTYP_ID>${pmtypId}</PMTYP_ID><PMK_ID>${config.pmkIdVisual}</PMK_ID>`}<QRK_ID>${gd.key==='tester'?3:config.qrkId}</QRK_ID>${notizTag}${r.stampNo?`<MK_STEMPELNR>${escapeXml(r.stampNo)}</MK_STEMPELNR>`:''}</MERKMAL>`;
       });
     });
 
@@ -1029,7 +1061,7 @@
             <xs:element name="MK_OSG" type="xs:decimal" minOccurs="0" /><xs:element name="MK_NK" type="xs:int" minOccurs="0" />
             <xs:element name="MK_MASSEINH" type="xs:string" minOccurs="0" /><xs:element name="PMTYP_ID" type="xs:int" minOccurs="0" />
             <xs:element name="MK_PMINFO" type="xs:string" minOccurs="0" /><xs:element name="QRK_ID" type="xs:int" minOccurs="0" />
-            <xs:element name="MK_STEMPELNR" type="xs:string" minOccurs="0" /><xs:element name="PMK_ID" type="xs:int" minOccurs="0" />
+            <xs:element name="MK_NOTIZEN" type="xs:int" minOccurs="0" /><xs:element name="MK_STEMPELNR" type="xs:string" minOccurs="0" /><xs:element name="PMK_ID" type="xs:int" minOccurs="0" />
           </xs:sequence></xs:complexType></xs:element>
           <xs:element name="ARTIKEL"><xs:complexType><xs:sequence>
             <xs:element name="ART_ID" type="xs:int" /><xs:element name="ART_NR" type="xs:string" />
@@ -1041,7 +1073,7 @@
             <xs:element name="ARTP_ID" type="xs:int" /><xs:element name="ART_ID" type="xs:int" /><xs:element name="PP_ID" type="xs:int" />
             <xs:element name="ARTP_ERSTELLT_AM" type="xs:dateTime" minOccurs="0" /><xs:element name="ARTP_ERSTELLT_VON" type="xs:int" minOccurs="0" />
           </xs:sequence></xs:complexType></xs:element>
-          <xs:element name="PRODGRUPPE"><xs:complexType><xs:sequence>
+          <xs:element name="BINDATA"><xs:complexType><xs:sequence><xs:element name="BIND_ID" type="xs:int" /><xs:element name="BIND_TYP" type="xs:int" minOccurs="0" /><xs:element name="BIND_DATA" type="xs:base64Binary" minOccurs="0" /></xs:sequence></xs:complexType></xs:element><xs:element name="PRODGRUPPE"><xs:complexType><xs:sequence>
             <xs:element name="PEGRP_ID" type="xs:int" /><xs:element name="PEGRP_NR" type="xs:string" minOccurs="0" />
             <xs:element name="PEGRP_BEZ" type="xs:string" minOccurs="0" /><xs:element name="MA_ID" type="xs:int" />
             <xs:element name="PEGRP_DEAKTIVIERT" type="xs:short" /><xs:element name="PEGRP_NESTER" type="xs:short" />
@@ -1079,7 +1111,7 @@
       </xs:complexType>
     </xs:element>
   </xs:schema>
-  <PRUEFPLAN><PP_ID>${ppId}</PP_ID><PP_VERSION>${ppVersion}</PP_VERSION><PP_NR>${escapeXml(planNo.slice(0,50))}</PP_NR><PP_BEZ>${escapeXml(planName.slice(0,50))}</PP_BEZ><PP_BEREICH>${config.bereich}</PP_BEREICH><PP_ERSTELLT_VON>${config.userId}</PP_ERSTELLT_VON><PP_ERSTELLT_AM>${nowIso}</PP_ERSTELLT_AM>${meta.drawingNo?`<PP_ZEICHNR>${escapeXml(meta.drawingNo.slice(0,50))}</PP_ZEICHNR>`:''}${meta.drawingIndex?`<PP_ZEICHINDEX>${escapeXml(meta.drawingIndex.slice(0,30))}</PP_ZEICHINDEX>`:''}<PP_ZEICHSTAND>${standIso}</PP_ZEICHSTAND><PP_FPP>0</PP_FPP><PP_GESPERRT>0</PP_GESPERRT><MA_ID>2</MA_ID><PP_FREIGABE_STATUS>0</PP_FREIGABE_STATUS><PP_VERANTWORTLICH>${config.respId}</PP_VERANTWORTLICH></PRUEFPLAN>${ppagXml}${ppmkXml}<PRODGRUPPE><PEGRP_ID>${config.pegrpId}</PEGRP_ID><PEGRP_NR>${pegrpName}</PEGRP_NR><PEGRP_BEZ>${pegrpName}</PEGRP_BEZ><MA_ID>0</MA_ID><PEGRP_DEAKTIVIERT>0</PEGRP_DEAKTIVIERT><PEGRP_NESTER>0</PEGRP_NESTER><PEGRP_NESTWECHSEL_ART>0</PEGRP_NESTWECHSEL_ART><PEGRP_NESTWECHSEL_BEST>0</PEGRP_NESTWECHSEL_BEST></PRODGRUPPE><ARTIKEL><ART_ID>${artId}</ART_ID><ART_NR>${escapeXml(partNo.slice(0,50))}</ART_NR><ART_BEZ1>${escapeXml((meta.partName||partNo).slice(0,50))}</ART_BEZ1><MA_ID>0</MA_ID><ART_DEAKTIVIERT>0</ART_DEAKTIVIERT></ARTIKEL><ARTIKEL_PRUEFPLAN><ARTP_ID>99001</ARTP_ID><ART_ID>${artId}</ART_ID><PP_ID>${ppId}</PP_ID><ARTP_ERSTELLT_AM>${nowIso}</ARTP_ERSTELLT_AM><ARTP_ERSTELLT_VON>${config.userId}</ARTP_ERSTELLT_VON></ARTIKEL_PRUEFPLAN>${mkXml}<PRUEFPLATZ><PL_ID>${config.plId}</PL_ID><PL_NR>FP</PL_NR><PL_BEZ>Fertigung</PL_BEZ><PL_ISTGRUPPE>1</PL_ISTGRUPPE><PL_ISTERFASSUNG>0</PL_ISTERFASSUNG><MA_ID>2</MA_ID><PL_DEAKTIVIERT>0</PL_DEAKTIVIERT><PL_ISTMOBIL>0</PL_ISTMOBIL><PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD></PRUEFPLATZ>${agMasterXml}${pmMasterXml}<QRKDATA><QRK_ID>3</QRK_ID><QRK_NR>Nur Soll- und Eingriffsgrenzen</QRK_NR><QRK_VKARTE>0</QRK_VKARTE><QRK_AKARTE>0</QRK_AKARTE><QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF><QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT><QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER><QRK_NOTIZ>1</QRK_NOTIZ><QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT></QRKDATA><QRKDATA><QRK_ID>4</QRK_ID><QRK_NR>Nur Sollgrenzen / Debit Limits</QRK_NR><QRK_VKARTE>0</QRK_VKARTE><QRK_AKARTE>0</QRK_AKARTE><QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF><QRK_STICHPROBEN>1</QRK_STICHPROBEN><QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT><QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER><QRK_NOTIZ>1</QRK_NOTIZ><QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT></QRKDATA><KONFIG_SYS><NAME>DATABASE VERSION</NAME><WERT>8023</WERT></KONFIG_SYS>
+  <PRUEFPLAN><PP_ID>${ppId}</PP_ID><PP_VERSION>${ppVersion}</PP_VERSION><PP_NR>${escapeXml(planNo.slice(0,50))}</PP_NR><PP_BEZ>${escapeXml(planName.slice(0,50))}</PP_BEZ><PP_BEREICH>${config.bereich}</PP_BEREICH><PP_ERSTELLT_VON>${config.userId}</PP_ERSTELLT_VON><PP_ERSTELLT_AM>${nowIso}</PP_ERSTELLT_AM>${meta.drawingNo?`<PP_ZEICHNR>${escapeXml(meta.drawingNo.slice(0,50))}</PP_ZEICHNR>`:''}${meta.drawingIndex?`<PP_ZEICHINDEX>${escapeXml(meta.drawingIndex.slice(0,30))}</PP_ZEICHINDEX>`:''}<PP_ZEICHSTAND>${standIso}</PP_ZEICHSTAND><PP_FPP>0</PP_FPP><PP_GESPERRT>0</PP_GESPERRT><MA_ID>2</MA_ID><PP_FREIGABE_STATUS>0</PP_FREIGABE_STATUS><PP_VERANTWORTLICH>${config.respId}</PP_VERANTWORTLICH></PRUEFPLAN>${ppagXml}${ppmkXml}<PRODGRUPPE><PEGRP_ID>${config.pegrpId}</PEGRP_ID><PEGRP_NR>${pegrpName}</PEGRP_NR><PEGRP_BEZ>${pegrpName}</PEGRP_BEZ><MA_ID>0</MA_ID><PEGRP_DEAKTIVIERT>0</PEGRP_DEAKTIVIERT><PEGRP_NESTER>0</PEGRP_NESTER><PEGRP_NESTWECHSEL_ART>0</PEGRP_NESTWECHSEL_ART><PEGRP_NESTWECHSEL_BEST>0</PEGRP_NESTWECHSEL_BEST></PRODGRUPPE>${bindXml}<ARTIKEL><ART_ID>${artId}</ART_ID><ART_NR>${escapeXml(partNo.slice(0,50))}</ART_NR><ART_BEZ1>${escapeXml((meta.partName||partNo).slice(0,50))}</ART_BEZ1><MA_ID>0</MA_ID><ART_DEAKTIVIERT>0</ART_DEAKTIVIERT></ARTIKEL><ARTIKEL_PRUEFPLAN><ARTP_ID>99001</ARTP_ID><ART_ID>${artId}</ART_ID><PP_ID>${ppId}</PP_ID><ARTP_ERSTELLT_AM>${nowIso}</ARTP_ERSTELLT_AM><ARTP_ERSTELLT_VON>${config.userId}</ARTP_ERSTELLT_VON></ARTIKEL_PRUEFPLAN>${mkXml}<PRUEFPLATZ><PL_ID>${config.plId}</PL_ID><PL_NR>FP</PL_NR><PL_BEZ>Fertigung</PL_BEZ><PL_ISTGRUPPE>1</PL_ISTGRUPPE><PL_ISTERFASSUNG>0</PL_ISTERFASSUNG><MA_ID>2</MA_ID><PL_DEAKTIVIERT>0</PL_DEAKTIVIERT><PL_ISTMOBIL>0</PL_ISTMOBIL><PL_MOBIL_AUTOUPLOAD>0</PL_MOBIL_AUTOUPLOAD></PRUEFPLATZ>${agMasterXml}${pmMasterXml}<QRKDATA><QRK_ID>3</QRK_ID><QRK_NR>Nur Soll- und Eingriffsgrenzen</QRK_NR><QRK_VKARTE>0</QRK_VKARTE><QRK_AKARTE>0</QRK_AKARTE><QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF><QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT><QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER><QRK_NOTIZ>1</QRK_NOTIZ><QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT></QRKDATA><QRKDATA><QRK_ID>4</QRK_ID><QRK_NR>Nur Sollgrenzen / Debit Limits</QRK_NR><QRK_VKARTE>0</QRK_VKARTE><QRK_AKARTE>0</QRK_AKARTE><QRK_AUTOVORLAUF>0</QRK_AUTOVORLAUF><QRK_STICHPROBEN>1</QRK_STICHPROBEN><QRK_DEAKTIVIERT>0</QRK_DEAKTIVIERT><QRK_STATISTIKFENSTER>0</QRK_STATISTIKFENSTER><QRK_NOTIZ>1</QRK_NOTIZ><QRK_NOTIZ_PFLICHT>1</QRK_NOTIZ_PFLICHT></QRKDATA><KONFIG_SYS><NAME>DATABASE VERSION</NAME><WERT>8023</WERT></KONFIG_SYS>
 </TestPlanImportExportSet>`);
     downloadFile(`${planNo}_BabtecQ.xml`, xml, 'application/xml;charset=utf-8;');
     showToast('BabtecQ XML elkészült!');
