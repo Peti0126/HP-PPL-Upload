@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HP BabtecQ Plan Converter 2026 • </title>
+  <title>HP BabtecQ Plan Converter 2026 • v17</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
@@ -223,7 +223,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span class="badge-ver">v16 • PRO</span></h1>
+      <h1>HP BabtecQ Plan Converter 2026 <span class="badge-ver">v17 • PRO</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás (univerzális fejléc + tiszta leírások) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV</div>
     </div>
     <div class="header-right">
@@ -706,7 +706,7 @@
     const items = [];
     let currentFolder = 'visual';
     const isFolderHeader = (l) => /^Prüffolge\b/i.test(l) || /^\d+\s+(Allgemein|allgemein|Restfeuchte|Prüfteile|Messprogramm|Visuelle|Gewicht|EOL|Kamerasystem|100%\s*Prüfung)\b/i.test(l);
-    const isImageRef = (l) => /pcx[\\\/]?[^\s]+?\.(jpg|jpeg|png|bmp)/i.test(l);
+    const isImageRef = (l) => /pcx[\\\/]?[^\r\n]*?\.(jpg|jpeg|png|bmp)/i.test(l);
 
     // Regex matching a real characteristic start line (supports both "22 4,38 ± 0,10" and "10 Allg. Zustand")
     const charStartRe = /^(?:M\s+)?(\d{1,4})\s+(.+)$/;
@@ -755,15 +755,16 @@
 
       const blockText = blockLines.join(' ');
       // Deduplicate pcx image refs inside THIS item only
-      const imgMatches = blockText.match(/pcx[\\\/]?[^\s,;]+?\.(?:jpg|jpeg|png|bmp)/ig);
+      const imgMatches = blockText.match(/pcx[\\\/]?[A-Za-z0-9_.\-()\s]{1,60}?\.(?:jpg|jpeg|png|bmp)/ig);
       const imageRef = imgMatches ? [...new Set(imgMatches.map(x => x.replace(/\/$/, '')))].join(', ') : '';
 
       const descLines = [];
       for (let k = 1; k < blockLines.length; k++) {
         let bl = blockLines[k].trim();
         if (!bl || isHardNoiseLine(bl)) continue;
-        if (isImageRef(bl) && bl.replace(/pcx[\\\/]?[^\s,;]+?\.(?:jpg|jpeg|png|bmp)\/?/ig, '').trim().length < 4) continue;
-        if (/^(-?\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4})/.test(bl)) continue;
+        bl = bl.replace(/pcx[\\\/]?[A-Za-z0-9_.\-()\s]{1,60}?\.(?:jpg|jpeg|png|bmp)\/?/ig, '').trim();
+        if (!bl || isHardNoiseLine(bl)) continue;
+        if (/^(-?\d+[.,]\d{2,4}\s+(?:-?\d+[.,]\d{2,4}|--)\s*\/\s*(?:-?\d+[.,]\d{2,4}|--))/.test(bl)) continue;
         if (/^\d+[.,]\d+\s*±\s*\d+[.,]\d+/.test(bl)) continue;
         bl = cleanNoiseFromLine(bl);
         if (!bl || isHardNoiseLine(bl)) continue;
@@ -775,10 +776,11 @@
         .replace(/\s+(Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Lupe\s*\/\s*Mikroskop|Lup\/Mikroskop|Meßuhr|Meßschieber|Mess-Schieber|Mikroskop|Waage|Restfeuchte-?Messgerät|ScopeCheck|Prüfteile|O-Inspect|Werth|Zeiss|Keyence)\b.*$/i, '')
         .replace(/\s+\d+\s*\/\s*\d+\s*Min\.?.*$/i, '')
         .replace(/\s+-?\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4}.*$/, '')
-        .replace(/pcx[\\\/]?[^\s,;]+?\.(jpg|jpeg|png|bmp)\/?/ig, '')
+        .replace(/pcx[\\\/]?[A-Za-z0-9_.\-()\s]{1,60}?\.(jpg|jpeg|png|bmp)\/?/ig, '')
         .trim();
 
       const triplet = blockText.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/);
+      const oneUp = blockText.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*--/);
       const oneLow = blockText.match(/(-?\d+[.,]\d{2,4})\s+--\s*\/\s*(-?\d+[.,]\d{2,4})/);
       let nom = '', usgDirect = '', osgDirect = '', isVariable = false;
       if (triplet) {
@@ -787,6 +789,11 @@
         nom = n.toFixed(3);
         usgDirect = (lo <= 0 ? n + lo : n - lo).toFixed(3);
         osgDirect = (n + Math.abs(up)).toFixed(3);
+      } else if (oneUp) {
+        isVariable = true;
+        const n = parseFloat(oneUp[1].replace(',','.'));
+        nom = n.toFixed(3);
+        osgDirect = (n + Math.abs(parseFloat(oneUp[2].replace(',','.')))).toFixed(3);
       } else if (oneLow) {
         isVariable = true;
         const n = parseFloat(oneLow[1].replace(',','.'));
