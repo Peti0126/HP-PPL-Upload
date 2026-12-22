@@ -3,16 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HP BabtecQ Plan Converter 2026</title>
+  <title>HP BabtecQ Plan Converter 2026 • v14</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root {
-      --bg: #f1f5f9; --panel: #ffffff; --panel-hover: #f8fafc; --input-bg: #f8fafc;
-      --border: #cbd5e1; --text: #0f172a; --muted: #64748b; --accent: #0284c7;
-      --accent-hover: #0369a1; --accent-soft: #e0f2fe; --green: #16a34a;
-      --green-hover: #15803d; --green-soft: #dcfce7; --amber: #d97706;
-      --amber-soft: #fef3c7; --purple: #7e22ce; --purple-soft: #f3e8ff;
-      --rose: #e11d48; --rose-soft: #ffe4e6; --shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-hover: #f8fafc;
+      --input-bg: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7e22ce;
+      --purple-soft: #f3e8ff;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -21,111 +37,185 @@
       padding: 16px; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
     }
     .container { max-width: 100%; width: 100%; margin: 0 auto; flex: 1; }
+
+    /* Header */
     header {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 14px; box-shadow: var(--shadow); margin-bottom: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; border-radius: 14px; padding: 16px 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14); margin-bottom: 14px;
     }
-    .brand-block h1 { font-size: 1.32rem; font-weight: 700; }
-    .brand-block .subtitle { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .brand-block h1 { font-size: 1.35rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+    .badge-ver { font-size: 0.72rem; background: #22c55e; color: #052e16; padding: 2px 9px; border-radius: 999px; font-weight: 800; }
+    .brand-block .subtitle { font-size: 0.82rem; color: #cbd5e1; margin-top: 3px; }
     .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .dev-credit { font-size: 0.8rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
-
-    .action-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .action-bar-left, .action-bar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .search-input { background: var(--panel); border: 1px solid var(--border); border-radius: 7px; padding: 7px 11px; font-size: 0.84rem; min-width: 210px; color: var(--text); }
-
-    .dropzone {
-      border: 1.5px dashed #38bdf8; background: #f0f9ff; border-radius: 12px;
-      padding: 18px 20px; text-align: center; cursor: pointer; transition: 0.2s ease; margin-bottom: 14px;
+    .lang-switch { display: inline-flex; background: rgba(255,255,255,0.1); border-radius: 8px; padding: 3px; gap: 2px; }
+    .lang-btn {
+      background: transparent; color: #cbd5e1; border: none; padding: 4px 9px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: #e0f2fe; }
-    .dropzone .dz-title { color: var(--accent); font-size: 1rem; font-weight: 700; }
-    .dropzone .dz-sub { color: var(--muted); font-size: 0.83rem; margin-top: 3px; }
+    .lang-btn.active { background: #38bdf8; color: #082f49; }
+    .dev-credit { font-size: 0.78rem; color: #94a3b8; font-weight: 500; white-space: nowrap; }
 
+    /* Action Bar */
+    .action-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .action-bar-left, .action-bar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .search-input {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 12px; font-size: 0.84rem; min-width: 220px; color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #38bdf8; background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-radius: 14px; padding: 20px 22px; text-align: center; cursor: pointer;
+      transition: 0.2s ease; margin-bottom: 14px;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent-hover); background: #bae6fd; transform: translateY(-1px); }
+    .dropzone .dz-title { color: var(--accent-hover); font-size: 1.02rem; font-weight: 700; }
+    .dropzone .dz-sub { color: #334155; font-size: 0.83rem; margin-top: 4px; }
+
+    /* Controls */
     .controls {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: var(--panel); padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel); padding: 10px 16px; border-radius: var(--radius); border: 1px solid var(--border);
       box-shadow: var(--shadow); margin-bottom: 14px;
     }
     .control-group { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    label.toggle { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 500; cursor: pointer; user-select: none; }
+    label.toggle { display: flex; align-items: center; gap: 6px; font-size: 0.83rem; font-weight: 500; cursor: pointer; user-select: none; }
 
+    /* Buttons */
     button.btn {
-      background: var(--accent); color: #fff; border: none; padding: 7px 12px; border-radius: 7px;
-      font-size: 0.83rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      background: var(--accent); color: #fff; border: none; padding: 7px 13px; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
     button.btn:hover { background: var(--accent-hover); }
-    button.btn-sm { padding: 3px 7px; font-size: 0.74rem; }
+    button.btn-sm { padding: 4px 8px; font-size: 0.74rem; }
     button.xml-btn { background: var(--green); }
     button.xml-btn:hover { background: var(--green-hover); }
-    button.dfq-btn { background: #fff; border: 1px solid #0284c7; color: #0284c7; }
+    button.dfq-btn { background: #fff; border: 1px solid var(--accent); color: var(--accent); }
+    button.dfq-btn:hover { background: var(--accent-soft); }
     button.secondary { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    button.danger { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; padding: 3px 6px; font-size: 0.74rem; border-radius: 5px; cursor: pointer; }
+    button.secondary:hover { background: var(--panel-hover); }
+    button.danger { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; padding: 3px 6px; font-size: 0.74rem; border-radius: 6px; cursor: pointer; }
+    button.danger:hover { background: #fecdd3; }
 
+    /* Stats bar */
+    .stats-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .stat-pill {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 11px; font-size: 0.78rem; font-weight: 600; color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+    .stat-pill b { color: var(--text); }
+
+    /* Meta Grid */
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .meta-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 9px 12px; box-shadow: var(--shadow);
+    }
+    .meta-card .label { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .meta-card .row { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+    .meta-card input {
+      width: 100%; background: var(--input-bg); border: 1px solid var(--border-light);
+      padding: 5px 8px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; color: var(--text);
+    }
+    .meta-card input:focus { outline: none; border-color: var(--accent); background: #fff; }
+
+    /* Chips */
     .mode-chip {
-      border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; font-size: 0.71rem;
+      font-weight: 700; cursor: pointer; background: #f8fafc; width: 100%;
     }
     .mode-chip.var { background: var(--accent-soft); color: var(--accent); border-color: #bae6fd; }
     .mode-chip.attr { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
     .mode-chip.note { background: var(--amber-soft); color: #b45309; border-color: #fde68a; }
 
-    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .meta-card { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; box-shadow: var(--shadow); }
-    .meta-card .label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .meta-card .row { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
-    .meta-card input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); padding: 5px 7px; border-radius: 5px; font-weight: 600; font-size: 0.86rem; }
+    .copy-btn { background: var(--accent-soft); color: var(--accent); border: 1px solid #bae6fd; padding: 3px 6px; border-radius: 6px; font-size: 0.74rem; cursor: pointer; flex-shrink: 0; }
+    .copy-btn:hover { background: #bae6fd; }
 
-    .copy-btn { background: var(--accent-soft); color: var(--accent); border: 1px solid #bae6fd; padding: 3px 6px; border-radius: 5px; font-size: 0.74rem; cursor: pointer; flex-shrink: 0; }
-    .copy-btn.copied { background: var(--green) !important; color: #fff !important; }
-
-    .section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    /* Sections */
+    .section {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow);
+    }
     .section.group-dragging { opacity: 0.55; border: 2px dashed var(--accent); }
     .section.group-drag-over-top { box-shadow: 0 -4px 0 0 var(--accent); }
     .section.group-drag-over-bottom { box-shadow: 0 4px 0 0 var(--accent); }
     .section.drag-target-section { border: 2px dashed var(--accent); background: #f0f9ff; }
-    .section-header { padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); background: #f8fafc; }
+    .section-header {
+      padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; border-bottom: 1px solid var(--border-light); background: #f8fafc;
+    }
     .section.collapsed .table-wrap { display: none; }
     .section.collapsed .section-header { border-bottom: none; }
-    .section-title { font-weight: 700; font-size: 0.96rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .collapse-btn { background: transparent; border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; font-size: 0.78rem; cursor: pointer; }
-    .pill { font-size: 0.71rem; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+    .section-title { font-weight: 700; font-size: 0.94rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .collapse-btn { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; font-size: 0.76rem; cursor: pointer; }
+    .pill { font-size: 0.71rem; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
     .pill.cmm { background: var(--accent-soft); color: var(--accent); }
     .pill.visual { background: var(--green-soft); color: var(--green); }
     .pill.tester { background: var(--purple-soft); color: var(--purple); }
-    .pill.moisture { background: var(--amber-soft); color: var(--amber); }
+    .pill.moisture { background: var(--amber-soft); color: #b45309; }
 
+    /* Table */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; table-layout: fixed; }
-    th, td { padding: 5px 5px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; overflow: hidden; }
-    th { color: var(--muted); font-weight: 700; font-size: 0.68rem; text-transform: uppercase; background: #f1f5f9; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; table-layout: fixed; min-width: 1120px; }
+    th, td { padding: 6px 5px; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+    th { color: var(--muted); font-weight: 700; font-size: 0.67rem; text-transform: uppercase; background: #f1f5f9; white-space: nowrap; }
     tr.done-row { opacity: 0.45; background: #f8fafc; }
     tr.note-row { background: #fffbeb; }
     tr.dragging { opacity: 0.45; background: #e0f2fe !important; }
     tr.drag-over-top { box-shadow: inset 0 3px 0 0 var(--accent); }
     tr.drag-over-bottom { box-shadow: inset 0 -3px 0 0 var(--accent); }
 
-    .drag-handle { cursor: grab; color: #475569; font-weight: 700; padding: 2px 5px; border-radius: 4px; user-select: none; }
+    .drag-handle { cursor: grab; color: #64748b; font-weight: 700; padding: 2px 5px; border-radius: 4px; user-select: none; display: inline-block; }
     .cell-flex { display: flex; align-items: center; gap: 3px; width: 100%; }
-    .cell-input { background: var(--input-bg); border: 1px solid #e2e8f0; padding: 3px 5px; border-radius: 4px; font-size: 0.79rem; width: 100%; min-width: 0; }
+    .cell-input {
+      background: var(--input-bg); border: 1px solid var(--border-light); padding: 4px 6px;
+      border-radius: 5px; font-size: 0.79rem; width: 100%; min-width: 0; color: var(--text);
+    }
+    .cell-input:focus, .desc-input:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .desc-input {
+      width: 100%; margin-top: 4px; background: #fff; border: 1px dashed #cbd5e1;
+      border-radius: 5px; padding: 4px 6px; font-size: 0.74rem; color: #334155;
+      font-family: inherit; resize: vertical; min-height: 28px; line-height: 1.3;
+    }
+    .img-ref-badge {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 3px;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px;
+      padding: 1px 6px; font-size: 0.68rem; font-family: Consolas, monospace; color: #475569;
+    }
     .w-name { font-weight: 600; }
     .w-sm { text-align: center; }
     .w-num { text-align: right; font-family: Consolas, monospace; }
     .w-mk { font-family: Consolas, monospace; }
     select.cell-select { background: var(--input-bg); border: 1px solid var(--border); padding: 4px; border-radius: 5px; font-size: 0.76rem; width: 100%; }
 
+    /* Modals */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; max-width: 920px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 22px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .field label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    .field input, .field select { width: 100%; background: var(--input-bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 6px; }
+    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; max-width: 920px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal h2 { margin-bottom: 14px; font-size: 1.15rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select { width: 100%; background: var(--input-bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 7px; }
     .modal-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border); }
 
     .raw-box { margin-top: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
-    textarea { width: 100%; min-height: 120px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-family: Consolas, monospace; font-size: 0.8rem; margin-top: 8px; }
+    textarea.raw-area { width: 100%; min-height: 140px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-family: Consolas, monospace; font-size: 0.78rem; margin-top: 8px; }
     footer.site-footer { width: 100%; margin: 22px auto 4px; padding-top: 12px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 0.8rem; color: var(--muted); }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; font-weight: 600; padding: 10px 16px; border-radius: 8px; opacity: 0; transform: translateY(10px); transition: 0.2s; pointer-events: none; z-index: 1100; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; font-weight: 600; padding: 10px 16px; border-radius: 9px; opacity: 0; transform: translateY(10px); transition: 0.2s; pointer-events: none; z-index: 1100; }
     .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
@@ -133,44 +223,50 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP BabtecQ Plan Converter 2026 <span style="font-size:0.75rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px;">v13 • FP (PL_ID=25)</span></h1>
-      <div class="subtitle">1. CASQ-it PDF beolvasás • 2. Mind a 4 blokk + Típus & Megjegyzés sorok • 3. BabtecQ XML (visszaállított séma) / DFQ / CSV export</div>
+      <h1>HP BabtecQ Plan Converter 2026 <span class="badge-ver">v14 • PRO</span></h1>
+      <div class="subtitle" data-i18n="subtitle">1. CASQ-it PDF beolvasás (leírásokkal + rajzszám + képhivatkozás) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV</div>
     </div>
     <div class="header-right">
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" onclick="setLang('hu')">HU</button>
+        <button type="button" class="lang-btn" onclick="setLang('de')">DE</button>
+        <button type="button" class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
       <div class="dev-credit">Fejlesztő: Horváth Péter © 2026</div>
     </div>
   </header>
 
   <div class="action-bar">
     <div class="action-bar-left">
-      <input type="text" id="quickSearch" class="search-input" placeholder="🔍 Keresés tételre / névre..." oninput="renderAll()" />
-      <select id="bulkMachineSelect" class="cell-select" style="width:140px; padding:7px 8px;">
+      <input type="text" id="quickSearch" class="search-input" placeholder="🔍 Keresés tételre / leírásra / képre..." oninput="renderAll()" />
+      <select id="bulkMachineSelect" class="cell-select" style="width:145px; padding:7px 8px;">
         <option value="Werth">Werth</option>
         <option value="Zeiss">Zeiss / O-Inspect</option>
         <option value="Keyence">Keyence</option>
       </select>
-      <button type="button" class="btn secondary" id="btnBulkMachine">Gép alkalmazása</button>
+      <button type="button" class="btn secondary" id="btnBulkMachine" data-i18n="applyMachine">Gép alkalmazása</button>
     </div>
     <div class="action-bar-right">
-      <button type="button" class="btn secondary" id="btnOpenSettings">⚙️ BabtecQ Sablon & XML ID-k</button>
-      <button type="button" class="btn secondary" id="btnAddGroup">+ Új blokk</button>
-      <button type="button" class="btn secondary" id="btnAddRow">+ Új tétel</button>
-      <button type="button" class="btn secondary" id="btnAddNote">+ Megjegyzés sor</button>
+      <button type="button" class="btn secondary" id="btnOpenSettings" data-i18n="settingsBtn">⚙️ Sablon & XML ID-k</button>
+      <button type="button" class="btn secondary" id="btnAddGroup" data-i18n="addGroup">+ Új blokk</button>
+      <button type="button" class="btn secondary" id="btnAddRow" data-i18n="addRow">+ Új tétel</button>
+      <button type="button" class="btn secondary" id="btnAddNote" data-i18n="addNote">+ Megjegyzés</button>
     </div>
   </div>
 
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".pdf" hidden />
-    <div class="dz-title">Kattints ide vagy húzd be a CASQ-it-ből nyomtatott PDF ellenőrzési tervet</div>
-    <div class="dz-sub">Mind a 4 alapblokk mindig látszik • Soronkénti Mérős / Attr. / Megj. váltó • Sorok közti beszúrás (↳+)</div>
+    <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a CASQ-it PDF ellenőrzési tervet</div>
+    <div class="dz-sub" data-i18n="dzSub">Automatikus fejléc (Cikkszám, Rajzszám, Index, Érvényesség, EMPB), Prüffolge-felismerés, teljes leírás &amp; pcx képhivatkozás kinyerés</div>
   </div>
 
   <div class="controls" id="controls" style="display:none;">
     <div class="control-group">
-      <label class="toggle"><input type="checkbox" id="filterDuplicates" checked /> Ismétlődő blokkok (500+) elrejtése</label>
-      <label class="toggle"><input type="checkbox" id="commaDecimal" checked /> Tizedesvessző</label>
-      <label class="toggle"><input type="checkbox" id="includeCharNoInName" checked /> Sorszám a név előtt</label>
-      <label class="toggle"><input type="checkbox" id="hideEmptyBaseGroups" /> Üres alapblokkok elrejtése nézetben</label>
+      <label class="toggle"><input type="checkbox" id="filterDuplicates" checked /> <span data-i18n="optDup">Ismétlődők (500+) rejtése</span></label>
+      <label class="toggle"><input type="checkbox" id="commaDecimal" checked /> <span data-i18n="optComma">Tizedesvessző</span></label>
+      <label class="toggle"><input type="checkbox" id="includeCharNoInName" checked /> <span data-i18n="optNo">Sorszám a név előtt</span></label>
+      <label class="toggle"><input type="checkbox" id="includeDescInXml" checked /> <span data-i18n="optDescXml">Leírás XML-be (MK_PMINFO / Note)</span></label>
+      <label class="toggle"><input type="checkbox" id="hideEmptyBaseGroups" /> <span data-i18n="optHideEmpty">Üres blokkok rejtése</span></label>
     </div>
     <div class="control-group">
       <button type="button" class="btn secondary" id="btnExportCsv">CSV export</button>
@@ -179,13 +275,14 @@
     </div>
   </div>
 
+  <div class="stats-strip" id="statsStrip" style="display:none;"></div>
   <div class="meta-grid" id="metaGrid" style="display:none;"></div>
   <div id="output"></div>
 
   <details class="raw-box" id="rawBox">
-    <summary style="cursor:pointer; font-weight:600; color:var(--muted);">PDF nyers szöveg / újraelemzés</summary>
-    <textarea id="rawText" placeholder="PDF szöveg..."></textarea>
-    <div style="margin-top:8px;"><button type="button" class="btn secondary" id="btnReparse">Elemzés</button></div>
+    <summary style="cursor:pointer; font-weight:600; color:var(--muted);" data-i18n="rawSummary">PDF nyers szöveg / kézi újraelemzés</summary>
+    <textarea id="rawText" class="raw-area" placeholder="PDF szöveg..."></textarea>
+    <div style="margin-top:8px;"><button type="button" class="btn secondary" id="btnReparse" data-i18n="reparseBtn">Újraelemzés</button></div>
   </details>
 </div>
 
@@ -193,7 +290,7 @@
 
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-    <h2>⚙️ BabtecQ Sablon & XML ID-k</h2>
+    <h2 data-i18n="settingsBtn">⚙️ BabtecQ Sablon &amp; XML ID-k</h2>
     <div class="form-grid">
       <div class="field"><label>Prüfplan-Nr. sablon</label><input type="text" id="cfgPlanPattern" /></div>
       <div class="field"><label>Prüfplan-Bez. sablon</label><input type="text" id="cfgPlanNamePattern" /></div>
@@ -216,7 +313,7 @@
 </div>
 
 <div class="modal-backdrop" id="addGroupModal">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal" style="max-width:540px;">
     <h2>+ Új munkaművelet (blokk)</h2>
     <div class="form-grid">
       <div class="field" style="grid-column:1/-1;"><label>Megnevezés</label><input type="text" id="newGroupTitle" /></div>
@@ -236,9 +333,46 @@
 <div class="toast" id="toast">Kész!</div>
 
 <script>
+  const I18N = {
+    hu: {
+      subtitle: '1. CASQ-it PDF beolvasás (leírásokkal + rajzszám + képhivatkozás) • 2. Szerkeszthető blokkok • 3. BabtecQ XML (v13 séma) / DFQ / CSV',
+      applyMachine: 'Gép alkalmazása', settingsBtn: '⚙️ Sablon & XML ID-k', addGroup: '+ Új blokk', addRow: '+ Új tétel', addNote: '+ Megjegyzés',
+      dzTitle: 'Kattints ide vagy húzd be a CASQ-it PDF ellenőrzési tervet',
+      dzSub: 'Automatikus fejléc (Cikkszám, Rajzszám, Index, Érvényesség, EMPB), Prüffolge-felismerés, teljes leírás & pcx képhivatkozás kinyerés',
+      optDup: 'Ismétlődők (500+) rejtése', optComma: 'Tizedesvessző', optNo: 'Sorszám a név előtt', optDescXml: 'Leírás XML-be', optHideEmpty: 'Üres blokkok rejtése',
+      rawSummary: 'PDF nyers szöveg / kézi újraelemzés', reparseBtn: 'Újraelemzés'
+    },
+    de: {
+      subtitle: '1. CASQ-it PDF-Import (inkl. Beschreibung, Zeichnungsnr. & Bildpfad) • 2. Editierbare Blöcke • 3. BabtecQ XML (v13 Schema) / DFQ / CSV',
+      applyMachine: 'Gerät anwenden', settingsBtn: '⚙️ Vorlage & XML-IDs', addGroup: '+ Neuer Block', addRow: '+ Merkmal', addNote: '+ Notiz',
+      dzTitle: 'Klicken oder CASQ-it PDF-Prüfplan hierher ziehen',
+      dzSub: 'Automatische Kopfdaten (Artikelnr., Zeichnungsnr., Index, Gültig von, EMPB), Prüffolge-Erkennung, Texte & pcx-Bildreferenzen',
+      optDup: 'Duplikate (500+) ausblenden', optComma: 'Dezimalkomma', optNo: 'Nr. vor Name', optDescXml: 'Text ins XML', optHideEmpty: 'Leere Blöcke ausblenden',
+      rawSummary: 'PDF-Rohtext / neu analysieren', reparseBtn: 'Neu analysieren'
+    },
+    en: {
+      subtitle: '1. CASQ-it PDF parsing (with descriptions, drawing no. & image refs) • 2. Editable blocks • 3. BabtecQ XML (v13 schema) / DFQ / CSV',
+      applyMachine: 'Apply machine', settingsBtn: '⚙️ Template & XML IDs', addGroup: '+ New block', addRow: '+ New item', addNote: '+ Note',
+      dzTitle: 'Click here or drop your CASQ-it PDF inspection plan',
+      dzSub: 'Auto header (Part No., Drawing No., Index, Valid from, PPAP), Prüffolge routing, full descriptions & pcx image references',
+      optDup: 'Hide duplicates (500+)', optComma: 'Decimal comma', optNo: 'No. before name', optDescXml: 'Include text in XML', optHideEmpty: 'Hide empty blocks',
+      rawSummary: 'Raw PDF text / re-parse', reparseBtn: 'Re-parse'
+    }
+  };
+  let currentLang = localStorage.getItem('hp_babtec_lang') || 'hu';
+  function setLang(l) {
+    currentLang = l;
+    localStorage.setItem('hp_babtec_lang', l);
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === l));
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[l]?.[k]) el.textContent = I18N[l][k];
+    });
+  }
+
   const DEFAULT_CONFIG = {
     planPattern: '{partNo}-FP', planNamePattern: '{partNo}_{partName}',
-    bereich: 2, plId: 25, pegrpId: 83, qrkId: 4, attrMerktyp: 0, userId: 983, respId: 8121, mkposMode: 'seq',
+    bereich: 2, plId: 25, pegrpId: 83, qrkId: 4, attrMerktyp: 0, userId: 983, respId: 8121,
     agIdVisual: 632, agVisual: 'KS-HU / je Schicht / Allgemein',
     agIdTester: 659, agTester: 'KS-HU / je Schicht / Überprüfung EOL-Tester',
     agIdMoisture: 641, agMoisture: 'KS-HU / täglich / Restfeuchtemessung',
@@ -249,7 +383,10 @@
   let groupOrder = JSON.parse(localStorage.getItem('babtec_group_order_v1') || 'null') || ['visual', 'tester', 'moisture', 'cmm'];
   let customGroups = [];
   let collapsedGroups = new Set();
-  let parsedData = { meta: { partNo: '', partName: '', drawingNo: '', drawingIndex: '', drawingDate: '' }, items: [] };
+  let parsedData = {
+    meta: { partNo: '', partName: '', partGroup: '', drawingNo: '', drawingIndex: '', validFrom: '', empb: '', lastChange: '', drawingDate: '' },
+    items: []
+  };
 
   const stripInvalidXmlChars = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
   const escapeXml = (s) => stripInvalidXmlChars(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
@@ -290,15 +427,17 @@
   const fileInput = document.getElementById('fileInput');
   const output = document.getElementById('output');
   const metaGrid = document.getElementById('metaGrid');
+  const statsStrip = document.getElementById('statsStrip');
   const controls = document.getElementById('controls');
   const rawTextEl = document.getElementById('rawText');
   const toast = document.getElementById('toast');
 
   const isFileDrag = (e) => Boolean(e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files'));
-  function showToast(m) { toast.textContent = m; toast.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => toast.classList.remove('show'), 1800); }
+  function showToast(m) { toast.textContent = m; toast.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => toast.classList.remove('show'), 2000); }
 
   window.addEventListener('DOMContentLoaded', () => {
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    setLang(currentLang);
     renderAll();
   });
 
@@ -310,8 +449,8 @@
   window.addEventListener('dragover', (e) => { if (isFileDrag(e)) e.preventDefault(); });
   window.addEventListener('drop', (e) => { if (isFileDrag(e)) e.preventDefault(); });
 
-  ['filterDuplicates', 'commaDecimal', 'includeCharNoInName', 'hideEmptyBaseGroups'].forEach(id => document.getElementById(id).addEventListener('change', renderAll));
-  document.getElementById('btnReparse').addEventListener('click', () => { parsedData = parseCasqText(rawTextEl.value); renderAll(); });
+  ['filterDuplicates', 'commaDecimal', 'includeCharNoInName', 'includeDescInXml', 'hideEmptyBaseGroups'].forEach(id => document.getElementById(id).addEventListener('change', renderAll));
+  document.getElementById('btnReparse').addEventListener('click', () => { parsedData = parseCasqText(rawTextEl.value); renderAll(); showToast('Újraelemezve!'); });
   document.getElementById('btnExportXml').addEventListener('click', exportBabtecXml);
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('btnExportDfq').addEventListener('click', exportDfq);
@@ -332,9 +471,10 @@
     const nextNo = base ? (Number(base.charNo) || 0) + 1 : (parsedData.items.length ? Math.max(...parsedData.items.map(i => Number(i.charNo) || 0)) + 10 : 10);
     const row = {
       id: genId(), charNo: nextNo, cleanName: isNote ? 'Megjegyzés / nem méret' : 'Új tétel',
+      description: '', imageRef: '',
       stampNo: '', isVariable: isVar, isNote, category, machineType: base?.machineType || 'Werth',
-      specClass: '', customMkpos: '', nom: isVar ? '0.000' : '', usgDirect: isVar ? '0.000' : '', osgDirect: isVar ? '0.000' : '',
-      unit: isVar ? 'mm' : '', sampleSize: 8, freqVal: 500
+      customMkpos: '', nom: isVar ? '0.000' : '', usgDirect: isVar ? '0.000' : '', osgDirect: isVar ? '0.000' : '',
+      unit: isVar ? 'mm' : '', sampleSize: 4, freqVal: 500
     };
     if (afterId) {
       const idx = parsedData.items.findIndex(x => x.id === afterId);
@@ -448,53 +588,134 @@
       const items = content.items.map(it => ({ str: stripInvalidXmlChars(it.str), x: Math.round(it.transform[4]), y: Math.round(it.transform[5]) }));
       items.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
       let cy = null, line = [];
-      for (const it of items) { if (cy === null || Math.abs(it.y - cy) <= 4) line.push(it.str); else { fullText += line.join(' ').trim() + '\n'; line = [it.str]; } cy = it.y; }
+      for (const it of items) {
+        if (cy === null || Math.abs(it.y - cy) <= 4) line.push(it.str);
+        else { fullText += line.join(' ').trim() + '\n'; line = [it.str]; }
+        cy = it.y;
+      }
       if (line.length) fullText += line.join(' ').trim() + '\n';
     }
-    rawTextEl.value = fullText; parsedData = parseCasqText(fullText); renderAll(); showToast(`Kiolvasva: ${parsedData.items.length} tétel`);
+    rawTextEl.value = fullText;
+    parsedData = parseCasqText(fullText);
+    renderAll();
+    showToast(`Beolvasva: ${parsedData.items.length} tétel • Rajzszám: ${parsedData.meta.drawingNo || '—'}`);
   }
 
   function parseCasqText(text) {
     const lines = stripInvalidXmlChars(text).split('\n').map(l => l.trim()).filter(Boolean);
-    const meta = { partNo: '', partName: '', drawingNo: '', drawingIndex: '', drawingDate: '' };
-    const metaStop = /^(Artikelnummer|Zeichnungsnummer|Bemerkungen|Index|Artikelbezeichnung|D-Typ|Werkstoff|Artikelgruppe|EMPB|Gültig|Erstanlage|Letzte|Prüffolge|ppuser)/i;
+    const meta = { partNo: '', partName: '', partGroup: '', drawingNo: '', drawingIndex: '', validFrom: '', empb: '', lastChange: '', drawingDate: '' };
 
-    for (let i = 0; i < Math.min(lines.length, 40); i++) {
-      const l = lines[i];
-      if (!meta.partNo) { const m = l.match(/(?:Artikelnummer|Part No\.?|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i) || l.match(/^(\d{5,10})$/); if (m) meta.partNo = m[1]; }
-      if (!meta.partName && /Artikelbezeichnung/i.test(l)) { let nc = (l.replace(/.*Artikelbezeichnung\s*:?\s*/i, '').trim() || lines[i + 1] || ''); if (meta.partNo && nc.startsWith(meta.partNo)) nc = nc.slice(meta.partNo.length).replace(/^[\s_-]+/, '').trim(); if (nc && !metaStop.test(nc)) meta.partName = nc; }
-      if (!meta.drawingNo && /Zeichnungsnummer/i.test(l)) { const dm = (l.replace(/.*Zeichnungsnummer\s*:?\s*/i, '').trim() || lines[i + 1] || '').trim(); if (dm && !metaStop.test(dm)) meta.drawingNo = dm; }
+    // Header extraction (robust for Böhme & Weihs / CASQ-it PDF layout)
+    const headLines = lines.slice(0, 60);
+    for (let i = 0; i < headLines.length; i++) {
+      const l = headLines[i];
+      const next = headLines[i + 1] || '';
+      if (!meta.partNo) {
+        const m = l.match(/(?:Artikelnummer|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i) || (l.match(/^(\d{5,10})$/) ? [null, l] : null);
+        if (m) meta.partNo = m[1];
+      }
+      if (!meta.partName && /Artikelbezeichnung/i.test(l)) {
+        const val = l.replace(/.*Artikelbezeichnung\s*:?\s*/i, '').trim() || next;
+        if (val && !/^(Werkstoff|Artikelgruppe|Zeichnungsnummer|EMPB)/i.test(val)) meta.partName = val;
+      }
+      if (!meta.partGroup && /Artikelgruppe/i.test(l)) {
+        const m = l.match(/Artikelgruppe\s*:?\s*(\d{3,6})/i) || next.match(/^(\d{3,6})$/);
+        if (m) meta.partGroup = m[1];
+      }
+      if (!meta.drawingNo && /Zeichnungsnummer/i.test(l)) {
+        const val = l.replace(/.*Zeichnungsnummer\s*:?\s*/i, '').trim() || next;
+        if (val && !/^(Index|D-Typ|Bemerkungen)/i.test(val)) meta.drawingNo = val.replace(/\s+/g, '_');
+      }
+      if (!meta.drawingIndex && /^Index$/i.test(l) && next) {
+        meta.drawingIndex = next.trim();
+      } else if (!meta.drawingIndex && /Index\s+(\d{1,3}|[A-Z]{1,3})\b/i.test(l)) {
+        meta.drawingIndex = l.match(/Index\s+(\d{1,3}|[A-Z]{1,3})\b/i)[1];
+      }
+      if (!meta.validFrom && /Gültig von/i.test(l)) {
+        const m = l.match(/(\d{2}\.\d{2}\.\d{2,4})/) || next.match(/(\d{2}\.\d{2}\.\d{2,4})/);
+        if (m) meta.validFrom = m[1];
+      }
+      if (!meta.empb && /EMPB/i.test(l)) {
+        const m = l.match(/EMPB\s*:?\s*(.+)/i) || (next ? [null, next] : null);
+        if (m && !/Artikelgruppe/i.test(m[1])) meta.empb = m[1].trim();
+      }
+      if (!meta.lastChange && /Letzte Änderung/i.test(l)) {
+        const m = l.match(/(\d{2}\.\d{2}\.\d{2,4}\/\w+)/) || next.match(/(\d{2}\.\d{2}\.\d{2,4}\/\w+)/);
+        if (m) meta.lastChange = m[1];
+      }
     }
 
     const items = [];
     let currentFolder = 'visual';
-    const isFolderHeader = (l) => /^Prüffolge\b/i.test(l) || /^\d+\s+(Allgemein|allgemein|Visuelle|Gewicht|Drehmoment|EOL|Werkzeug\s*\d*|Messprogramm|Restfeuchte|Kamerasystem|100%\s*Prüfung)\b/i.test(l);
-    const isNoiseLine = (l) => /^(Page|Seite|Böhme|gedruckt|SPC-Prüfplan|Messbene|pcx\/|\d{2}\.\d{2}\.\d{2,4}|\d+\s*\/\s*\d+\s*Min|Maß\s*\/|v\d+\b|100\/|A\b|AO\b|0\b|Prüfe zuerst|Nest \d)/i.test(l);
+    const isFolderHeader = (l) => /^Prüffolge\b/i.test(l) || /^\d+\s+(Allgemein|allgemein|Restfeuchte|Prüfteile|Messprogramm|Visuelle|EOL|Kamerasystem|100%\s*Prüfung)\b/i.test(l);
+    const isNoiseLine = (l) => /^(Page|Seite|Böhme|gedruckt|SPC-Prüfplan|Merkmal$|Spec\.\s*Character|Prüfmittel$|Fehlereingabe|Prüffrequenz|Merkmalstyp|cpk\s*min|Verfahren|Prüfkosten|Erstanlage|Letzte\s*Änderung|gültig|AO$|A$|O$|0$|70\s*\/|41\s*\/|v1$|m3$|\d{2}\.\d{2}\.\d{2}\/|\d{2}\.\d{2}\.\d{2}\s*-|orobech|protech|הكم|☑|✔)/i.test(l);
+    const isImageRef = (l) => /pcx[\\\/]?[^\s]+?\.(jpg|jpeg|png|bmp)/i.test(l);
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (isFolderHeader(line)) {
-        if (/Restfeuchte|Nedvesség/i.test(line)) currentFolder = 'moisture';
-        else if (/EOL|100%\s*Prüfung|Kamerasystem/i.test(line)) currentFolder = 'tester';
-        else if (/Drehmoment|Messprogramm|ScopeCheck/i.test(line)) currentFolder = 'cmm';
+        const combined = line + ' ' + (lines[i + 1] || '');
+        if (/Restfeuchte|Nedvesség/i.test(combined)) currentFolder = 'moisture';
+        else if (/24V|Prüfteile für|EOL|9882|100%\s*Prüfung/i.test(combined)) currentFolder = 'tester';
+        else if (/Messprogramm|ScopeCheck|VideoCheck|CMM/i.test(combined)) currentFolder = 'cmm';
         else currentFolder = 'visual';
+        if (/^Prüffolge$/i.test(line)) i++;
         continue;
       }
-      if (isNoiseLine(line)) continue;
-      const m = line.match(/^(\d{1,4})\s+(.+)$/);
-      if (!m || /^\/\s*\d+$/.test(m[2].trim())) continue;
 
+      // Skip metadata header before first Prüffolge item
+      if (i < 35 && !items.length && /^(Artikel|Werkstoff|EMPB|Zeichnungs|Bemerkungen|Index|D-Typ|ppuser|Gültig|107150|6200)/i.test(line)) continue;
+      if (isNoiseLine(line)) continue;
+
+      const m = line.match(/^(?:M\s+)?(\d{1,4})\s+(.+)$/);
+      if (!m) continue;
       const charNo = parseInt(m[1], 10);
+      // Filter out page numbers, stray years/dates, and duplicate noise numbers
+      if (charNo < 1 || charNo > 9999) continue;
+      if (/^\/\s*\d+/.test(m[2].trim()) || /^Min\.?$/i.test(m[2].trim())) continue;
+      if (m[2].trim().length < 2) continue;
+
+      // Gather block lines until next characteristic or folder header
       const blockLines = [m[2].trim()];
-      for (let k = i + 1; k < Math.min(lines.length, i + 8); k++) {
-        if (isFolderHeader(lines[k]) || /^(Böhme|gedruckt|Seite\s+\d|SPC-Prüfplan)/i.test(lines[k]) || (/^(\d{1,4})\s+/.test(lines[k]) && !isNoiseLine(lines[k]))) break;
-        blockLines.push(lines[k]);
+      let descLines = [];
+      let imageRef = '';
+      let j = i + 1;
+      for (; j < Math.min(lines.length, i + 26); j++) {
+        const bl = lines[j];
+        if (isFolderHeader(bl)) break;
+        if (/^(Böhme|gedruckt|Seite\s+\d)/i.test(bl)) break;
+        if (/^(?:M\s+)?(\d{1,4})\s+[A-Za-zÄÖÜäöüØø]/.test(bl) && !/^\d+\s*\/\s*\d+\s*Min/i.test(bl) && !/^\d+\s+Teile\b/i.test(bl) && !/^\d{1,2}\.\d{2}\.\d{2}/i.test(bl)) {
+          // Stop before next item
+          break;
+        }
+        blockLines.push(bl);
       }
+      i = j - 1;
+
       const blockText = blockLines.join(' ');
+
+      // Extract pcx image reference(s)
+      const imgMatches = blockText.match(/pcx[\\\/]?[^\s,;]+?\.(?:jpg|jpeg|png|bmp)/ig);
+      if (imgMatches) imageRef = [...new Set(imgMatches)].join(', ');
+
+      // Build clean description lines (keep meaningful HU + DE instructions)
+      for (let k = 1; k < blockLines.length; k++) {
+        const bl = blockLines[k].trim();
+        if (!bl || isNoiseLine(bl)) continue;
+        if (isImageRef(bl) && bl.replace(/pcx[\\\/]?[^\s]+?\.(jpg|jpeg|png|bmp)/ig, '').trim().length < 4) continue;
+        if (/^(Restfeuchte-Messgerät|Sichtprüfung|Lupe|Lup\/Mikroskop|Waage|Mess-Schieber|ScopeCheck|Prüfteile|Maß\s*\/|v\d+\s*\d*|1\.0\.|n\.i\.0\.|D$)/i.test(bl)) continue;
+        if (/^(-?\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4})/.test(bl)) continue;
+        if (/^\d+\s*\/\s*\d+\s*Min\.?$/i.test(bl)) continue;
+        descLines.push(bl);
+      }
+      const description = descLines.join('\n').trim();
+
       let cleanName = m[2].trim()
-        .replace(/\s+(O-Inspect|Werth\s*Scopecheck|Werth|ScopeCheck|Zeiss|Keyence|Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Waage|Restfeuchte\s*Messgerät)\b.*$/i, '')
+        .replace(/\s+(Sichtprüfung\s*\/\s*Lupe|Sichtprüfung|Lupe\s*\/\s*Mikroskop|Lup\/Mikroskop|Waage|Mess-Schieber|Restfeuchte-Messgerät|ScopeCheck|Prüfteile|O-Inspect|Werth|Zeiss|Keyence)\b.*$/i, '')
         .replace(/\s+\d+\s*\/\s*\d+\s*Min\.?.*$/i, '')
-        .replace(/\s+\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4}.*$/, '').trim();
+        .replace(/\s+-?\d+[.,]\d{2,4}\s+-?\d+[.,]\d{2,4}\s*\/\s*-?\d+[.,]\d{2,4}.*$/, '')
+        .replace(/pcx[\\\/]?[^\s]+?\.(jpg|jpeg|png|bmp)/ig, '')
+        .trim();
 
       const triplet = blockText.match(/(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/);
       const oneLow = blockText.match(/(-?\d+[.,]\d{2,4})\s+--\s*\/\s*(-?\d+[.,]\d{2,4})/);
@@ -502,30 +723,39 @@
       if (triplet) {
         isVariable = true;
         const n = parseFloat(triplet[1].replace(',','.')), up = parseFloat(triplet[2].replace(',','.')), lo = parseFloat(triplet[3].replace(',','.'));
-        nom = n.toFixed(3); usgDirect = (lo <= 0 ? n + lo : n - lo).toFixed(3); osgDirect = (n + Math.abs(up)).toFixed(3);
+        nom = n.toFixed(3);
+        usgDirect = (lo <= 0 ? n + lo : n - lo).toFixed(3);
+        osgDirect = (n + Math.abs(up)).toFixed(3);
       } else if (oneLow) {
         isVariable = true;
         const n = parseFloat(oneLow[1].replace(',','.'));
-        nom = n.toFixed(3); usgDirect = (n + parseFloat(oneLow[2].replace(',','.'))).toFixed(3);
-      } else if (/Poz\.|Abstand|Höhe|Breite|Drehmoment|Gewicht|\+\-/i.test(cleanName)) {
-        isVariable = true; nom = '0.000'; usgDirect = '0.000'; osgDirect = '0.000';
+        nom = n.toFixed(3);
+        usgDirect = (n + parseFloat(oneLow[2].replace(',','.'))).toFixed(3);
       }
 
-      const freqMatch = blockText.match(/\b(\d+)\s*\/\s*(\d+)\s*Min/i) || blockText.match(/\b(\d+)\s*\/\s*(\d+)\b/);
+      const freqMatch = blockText.match(/\b(\d+)\s*\/\s*(\d+)\s*Min/i);
       let category = currentFolder;
-      if (/Restfeuchte|Nedvesség/i.test(blockText)) { category = 'moisture'; isVariable = false; }
-      else if (/100%|Mintadarabok|Jó darab jelölés|Tömítettség|kamerarendszer/i.test(blockText)) { category = 'tester'; isVariable = false; }
-      else if (isVariable) category = 'cmm';
+      if (/Restfeuchte/i.test(cleanName)) category = 'moisture';
+      else if (/Überprüf\.Prüfvorr|9882|24V/i.test(blockText)) category = 'tester';
+      else if (currentFolder === 'cmm') category = 'cmm';
 
       let machineType = 'Werth';
       if (/O-Inspect|Zeiss|Calypso/i.test(blockText)) machineType = 'Zeiss';
       else if (/Keyence/i.test(blockText)) machineType = 'Keyence';
 
+      let unit = '';
+      if (isVariable) {
+        if (/%/.test(blockText) && /Restfeuchte/i.test(cleanName)) unit = '%';
+        else if (/Gewicht|\bg\b/i.test(blockText)) unit = 'g';
+        else if (/Drehmoment|Nm/i.test(blockText)) unit = 'Nm';
+        else unit = 'mm';
+      }
+
       items.push({
-        id: genId(), charNo, cleanName, stampNo: '', isVariable, isNote: false, category, machineType,
-        specClass: '', customMkpos: '', nom, usgDirect, osgDirect,
-        unit: isVariable ? (/Drehmoment|Nm/i.test(blockText) ? 'Nm' : (/Gewicht|Gramm/i.test(blockText) ? 'g' : 'mm')) : '',
-        sampleSize: freqMatch ? parseInt(freqMatch[1], 10) : 8,
+        id: genId(), charNo, cleanName, description, imageRef,
+        stampNo: '', isVariable, isNote: false, category, machineType,
+        customMkpos: '', nom, usgDirect, osgDirect, unit,
+        sampleSize: freqMatch ? parseInt(freqMatch[1], 10) : 4,
         freqVal: freqMatch ? parseInt(freqMatch[2], 10) : 500
       });
     }
@@ -534,25 +764,48 @@
 
   const fmtView = (v) => (!v && v !== 0) ? '' : (document.getElementById('commaDecimal').checked ? String(v).replace('.', ',') : String(v).replace(',', '.'));
   const applyPat = (p, m) => stripInvalidXmlChars(p.replace(/\{partNo\}/g, m.partNo || '').replace(/\{partName\}/g, m.partName || ''));
-  const isoDateOrNow = (d) => (d && /^\d{2}\.\d{2}\.\d{4}$/.test(d)) ? `${d.split('.')[2]}-${d.split('.')[1]}-${d.split('.')[0]}T00:00:00+01:00` : new Date().toISOString();
+  const isoDateOrNow = (d) => {
+    if (!d) return new Date().toISOString();
+    const m = d.match(/^(\d{2})\.(\d{2})\.(\d{2,4})$/);
+    if (!m) return new Date().toISOString();
+    const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+    return `${yr}-${m[2]}-${m[1]}T00:00:00+01:00`;
+  };
 
   function renderAll() {
-    controls.style.display = 'flex'; metaGrid.style.display = 'grid';
+    controls.style.display = 'flex'; metaGrid.style.display = 'grid'; statsStrip.style.display = 'flex';
     const { meta, items } = parsedData;
-    const hideDup = document.getElementById('filterDuplicates').checked, includeNo = document.getElementById('includeCharNoInName').checked;
+    const hideDup = document.getElementById('filterDuplicates').checked;
     const hideEmptyBase = document.getElementById('hideEmptyBaseGroups').checked;
     const q = (document.getElementById('quickSearch')?.value || '').toLowerCase().trim();
 
+    const varCount = items.filter(x => x.isVariable && !x.isNote).length;
+    const attrCount = items.filter(x => !x.isVariable && !x.isNote).length;
+    const noteCount = items.filter(x => x.isNote).length;
+    const imgCount = items.filter(x => x.imageRef).length;
+    statsStrip.innerHTML = `
+      <span class="stat-pill">Összes: <b>${items.length}</b></span>
+      <span class="stat-pill">Mérős: <b>${varCount}</b></span>
+      <span class="stat-pill">Attr.: <b>${attrCount}</b></span>
+      <span class="stat-pill">Megj.: <b>${noteCount}</b></span>
+      <span class="stat-pill">Képhivatkozás (pcx): <b>${imgCount}</b></span>
+    `;
+
     metaGrid.innerHTML = `
-      <div class="meta-card"><div class="label">Cikkszám</div><div class="row"><input type="text" value="${meta.partNo}" oninput="parsedData.meta.partNo=this.value;renderAll();" /></div></div>
-      <div class="meta-card"><div class="label">Prüfplan-Nr.</div><div class="row"><input type="text" id="metaPlanNo" value="${applyPat(config.planPattern, meta)}" /></div></div>
-      <div class="meta-card"><div class="label">Prüfplan-Bez.</div><div class="row"><input type="text" id="metaPlanName" value="${applyPat(config.planNamePattern, meta)}" /></div></div>
+      <div class="meta-card"><div class="label">Artikelnummer / Cikkszám</div><div class="row"><input type="text" value="${escapeXml(meta.partNo)}" oninput="parsedData.meta.partNo=this.value;" /></div></div>
+      <div class="meta-card"><div class="label">Artikelbezeichnung / Megnevezés</div><div class="row"><input type="text" value="${escapeXml(meta.partName)}" oninput="parsedData.meta.partName=this.value;" /></div></div>
+      <div class="meta-card"><div class="label">Zeichnungsnummer / Rajzszám</div><div class="row"><input type="text" value="${escapeXml(meta.drawingNo)}" oninput="parsedData.meta.drawingNo=this.value;" /></div></div>
+      <div class="meta-card"><div class="label">Index</div><div class="row"><input type="text" value="${escapeXml(meta.drawingIndex)}" oninput="parsedData.meta.drawingIndex=this.value;" /></div></div>
+      <div class="meta-card"><div class="label">Gültig von / Érvényes</div><div class="row"><input type="text" value="${escapeXml(meta.validFrom)}" oninput="parsedData.meta.validFrom=this.value;" /></div></div>
+      <div class="meta-card"><div class="label">EMPB / Csoport</div><div class="row"><input type="text" value="${escapeXml(meta.empb || meta.partGroup)}" oninput="parsedData.meta.empb=this.value;" /></div></div>
+      <div class="meta-card"><div class="label">Prüfplan-Nr.</div><div class="row"><input type="text" id="metaPlanNo" value="${escapeXml(applyPat(config.planPattern, meta))}" /></div></div>
+      <div class="meta-card"><div class="label">Prüfplan-Bez.</div><div class="row"><input type="text" id="metaPlanName" value="${escapeXml(applyPat(config.planNamePattern, meta))}" /></div></div>
     `;
 
     const baseNames = new Set(items.filter(x => !x.isNote && Number(x.charNo) < 500).map(x => x.cleanName.toLowerCase()));
     const filtered = items.filter(it => {
       if (hideDup && !it.isNote && Number(it.charNo) >= 500 && baseNames.has(it.cleanName.toLowerCase())) return false;
-      if (q && !String(it.charNo).includes(q) && !it.cleanName.toLowerCase().includes(q)) return false;
+      if (q && !String(it.charNo).includes(q) && !it.cleanName.toLowerCase().includes(q) && !(it.description || '').toLowerCase().includes(q) && !(it.imageRef || '').toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -581,10 +834,10 @@
           <div class="table-wrap">
             <table>
               <colgroup>
-                <col style="width:28px"><col style="width:34px"><col style="width:74px"><col style="width:54px"><col style="width:auto">
-                <col style="width:52px"><col style="width:88px"><col style="width:76px"><col style="width:68px"><col style="width:68px"><col style="width:68px"><col style="width:50px"><col style="width:88px"><col style="width:86px">
+                <col style="width:28px"><col style="width:32px"><col style="width:68px"><col style="width:52px"><col style="width:auto">
+                <col style="width:52px"><col style="width:82px"><col style="width:76px"><col style="width:64px"><col style="width:64px"><col style="width:64px"><col style="width:46px"><col style="width:82px"><col style="width:78px">
               </colgroup>
-              <thead><tr><th></th><th>OK</th><th>Típus</th><th>Nr.</th><th>Prüfmerkmal / Megjegyzés</th><th>St.</th><th>Gép</th><th>MKPOS</th><th>Nenn</th><th>USG</th><th>OSG</th><th>Egys.</th><th>Minta/Gyak.</th><th>Műv.</th></tr></thead>
+              <thead><tr><th></th><th>OK</th><th>Típus</th><th>Nr.</th><th>Prüfmerkmal • Leírás • Képhivatkozás</th><th>St.</th><th>Gép</th><th>MKPOS</th><th>Nenn</th><th>USG</th><th>OSG</th><th>Egys.</th><th>Minta/Gy.</th><th>Műv.</th></tr></thead>
               <tbody>
                 ${rows.length ? rows.map(r => {
                   const showVar = r.isVariable && !r.isNote;
@@ -596,20 +849,24 @@
                       <td><span class="drag-handle" onmousedown="armRowDrag(event,'${r.id}')">⋮⋮</span></td>
                       <td><input type="checkbox" onchange="this.closest('tr').classList.toggle('done-row',this.checked)" /></td>
                       <td><button type="button" class="mode-chip ${chipClass}" onclick="cycleRowMode('${r.id}')" title="Kattints a váltáshoz">${chipText}</button></td>
-                      <td><input class="cell-input w-sm" value="${r.charNo}" onchange="updateItem('${r.id}','charNo',this.value);renderAll();" /></td>
-                      <td><input class="cell-input w-name" value="${r.cleanName}" onchange="updateItem('${r.id}','cleanName',this.value);renderAll();" /></td>
-                      <td><input class="cell-input w-sm" value="${r.stampNo}" oninput="updateItem('${r.id}','stampNo',this.value)" /></td>
+                      <td><input class="cell-input w-sm" value="${escapeXml(r.charNo)}" onchange="updateItem('${r.id}','charNo',this.value);renderAll();" /></td>
+                      <td>
+                        <input class="cell-input w-name" value="${escapeXml(r.cleanName)}" onchange="updateItem('${r.id}','cleanName',this.value);renderAll();" />
+                        <textarea class="desc-input" placeholder="Részletes leírás / utasítás (HU / DE)..." oninput="updateItem('${r.id}','description',this.value)">${escapeXml(r.description || '')}</textarea>
+                        ${r.imageRef ? `<div class="img-ref-badge" title="A PDF-ben található képhivatkozás (BabtecQ Bilder fülön manuálisan csatolható)">🖼️ ${escapeXml(r.imageRef)}</div>` : ''}
+                      </td>
+                      <td><input class="cell-input w-sm" value="${escapeXml(r.stampNo)}" oninput="updateItem('${r.id}','stampNo',this.value)" /></td>
                       <td>${showVar ? `<select class="cell-select" onchange="updateItem('${r.id}','machineType',this.value)"><option ${r.machineType==='Werth'?'selected':''}>Werth</option><option ${r.machineType==='Zeiss'?'selected':''}>Zeiss</option><option ${r.machineType==='Keyence'?'selected':''}>Keyence</option></select>` : '<span style="color:var(--muted);font-size:0.72rem;">—</span>'}</td>
-                      <td>${showVar ? `<input class="cell-input w-mk" value="${r.customMkpos || ('MKPOS='+mkpos)}" oninput="updateItem('${r.id}','customMkpos',this.value)" />` : ''}</td>
+                      <td>${showVar ? `<input class="cell-input w-mk" value="${escapeXml(r.customMkpos || ('MKPOS='+mkpos))}" oninput="updateItem('${r.id}','customMkpos',this.value)" />` : ''}</td>
                       <td>${showVar ? `<input class="cell-input w-num" value="${fmtView(r.nom)}" onchange="updateItem('${r.id}','nom',this.value.replace(',','.'))" />` : ''}</td>
                       <td>${showVar ? `<input class="cell-input w-num" value="${fmtView(r.usgDirect)}" onchange="updateItem('${r.id}','usgDirect',this.value.replace(',','.'))" />` : ''}</td>
                       <td>${showVar ? `<input class="cell-input w-num" value="${fmtView(r.osgDirect)}" onchange="updateItem('${r.id}','osgDirect',this.value.replace(',','.'))" />` : ''}</td>
-                      <td>${showVar ? `<input class="cell-input w-sm" value="${r.unit}" oninput="updateItem('${r.id}','unit',this.value)" />` : ''}</td>
+                      <td>${showVar ? `<input class="cell-input w-sm" value="${escapeXml(r.unit)}" oninput="updateItem('${r.id}','unit',this.value)" />` : ''}</td>
                       <td><div class="cell-flex"><input class="cell-input w-sm" type="number" value="${r.sampleSize}" oninput="updateItem('${r.id}','sampleSize',Number(this.value))" />/<input class="cell-input w-sm" type="number" value="${r.freqVal}" oninput="updateItem('${r.id}','freqVal',Number(this.value))" /></div></td>
                       <td><div class="cell-flex"><button type="button" class="copy-btn" title="Sor beszúrása alá" onclick="insertRowAfter('${r.id}','${g.key}',false)">↳+</button><button type="button" class="danger" onclick="deleteItem('${r.id}')">✕</button></div></td>
                     </tr>
                   `;
-                }).join('') : `<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:10px;">Üres blokk — húzz ide sort vagy kattints a + Tétel gombra.</td></tr>`}
+                }).join('') : `<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:12px;">Üres blokk — húzz ide sort vagy kattints a + Tétel gombra.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -621,6 +878,7 @@
   function exportBabtecXml() {
     const { meta, items } = parsedData;
     const includeNo = document.getElementById('includeCharNoInName').checked;
+    const includeDesc = document.getElementById('includeDescInXml').checked;
     const active = items.filter(x => !x.isNote);
     if (!active.length) { showToast('Nincs exportálható tétel!'); return; }
 
@@ -628,7 +886,7 @@
     const planNo = stripInvalidXmlChars(document.getElementById('metaPlanNo')?.value || applyPat(config.planPattern, { ...meta, partNo })).trim();
     const planName = stripInvalidXmlChars(document.getElementById('metaPlanName')?.value || applyPat(config.planNamePattern, { ...meta, partNo })).trim();
     const nowIso = new Date().toISOString();
-    const standIso = isoDateOrNow(meta.drawingDate);
+    const standIso = isoDateOrNow(meta.validFrom || meta.drawingDate);
 
     const ppId = 9901, ppVersion = 1, artId = 199001;
     let ppagXml = '', ppmkXml = '', mkXml = '', agMasterSet = new Map(), pmTypeSet = new Map();
@@ -647,8 +905,14 @@
         const nom = parseFloat(String(r.nom).replace(',','.')), usg = parseFloat(String(r.usgDirect).replace(',','.')), osg = parseFloat(String(r.osgDirect).replace(',','.'));
         const pmtypId = isVar ? (r.machineType === 'Zeiss' ? config.pmIdZeiss : r.machineType === 'Keyence' ? config.pmIdKeyence : config.pmIdWerth) : config.pmIdVisual;
         pmTypeSet.set(pmtypId, isVar ? { nr: 'G-E-13-020', bez: 'Messmaschine optisch-taktil' } : { nr: 'ViP', bez: 'Visuelle Prüfung / visuell check' });
+
+        // Combine description + imageRef into MK_PMINFO for attributive items (or keep MKPOS for variable items)
+        const descClean = (r.description || '').replace(/\r?\n/g, ' | ').trim();
+        const imgTag = r.imageRef ? ` [BILD: ${r.imageRef}]` : '';
+        const pmInfoAttr = includeDesc && (descClean || imgTag) ? `${descClean}${imgTag}`.slice(0, 240) : '';
+
         ppmkXml += `<PPMERKMAL><PPMK_ID>${ppmkId}</PPMK_ID><PP_VERSION>${ppVersion}</PP_VERSION><PP_ID>${ppId}</PP_ID><PPAG_ID>${ppagId}</PPAG_ID><PPMK_SORT>${idx+1}</PPMK_SORT><PPMK_ERSTELLT_VON>${config.userId}</PPMK_ERSTELLT_VON><PPMK_ERSTELLT_AM>${nowIso}</PPMK_ERSTELLT_AM><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><PPMK_PRUEFABLAUF>${isVar?1:0}</PPMK_PRUEFABLAUF></PPMERKMAL>`;
-        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH><PMTYP_ID>${pmtypId}</PMTYP_ID><MK_PMINFO>${escapeXml(r.customMkpos||('MKPOS='+mkposCounter))}</MK_PMINFO><PMK_ID>${config.pmkIdWerth}</PMK_ID>`:`<PMTYP_ID>${pmtypId}</PMTYP_ID><PMK_ID>${config.pmkIdVisual}</PMK_ID>`}<QRK_ID>${gd.key==='tester'?3:config.qrkId}</QRK_ID>${r.stampNo?`<MK_STEMPELNR>${escapeXml(r.stampNo)}</MK_STEMPELNR>`:''}</MERKMAL>`;
+        mkXml += `<MERKMAL><MK_ID>${mkId}</MK_ID><MK_VERSION>1</MK_VERSION><MK_BEZ>${escapeXml(mkBez.slice(0,80))}</MK_BEZ><MK_MERKTYP>${isVar?1:config.attrMerktyp}</MK_MERKTYP><MK_KLASSIFIZ>1</MK_KLASSIFIZ><MK_DOKUPFLICHT>0</MK_DOKUPFLICHT><MK_STICHPROBE>${r.sampleSize||1}</MK_STICHPROBE><MK_FREQUENZ>${r.freqVal||1}</MK_FREQUENZ><MK_FREQEINH>0</MK_FREQEINH><MK_DYN_ZYKLUS>0</MK_DYN_ZYKLUS>${isVar?`${!isNaN(nom)?`<MK_NENNMASS>${nom.toFixed(4)}</MK_NENNMASS>`:''}${!isNaN(usg)?`<MK_USG>${usg.toFixed(4)}</MK_USG>`:''}${!isNaN(osg)?`<MK_OSG>${osg.toFixed(4)}</MK_OSG>`:''}<MK_NK>3</MK_NK><MK_MASSEINH>${escapeXml(r.unit||'mm')}</MK_MASSEINH><PMTYP_ID>${pmtypId}</PMTYP_ID><MK_PMINFO>${escapeXml(r.customMkpos||('MKPOS='+mkposCounter))}</MK_PMINFO><PMK_ID>${config.pmkIdWerth}</PMK_ID>`:`<PMTYP_ID>${pmtypId}</PMTYP_ID>${pmInfoAttr?`<MK_PMINFO>${escapeXml(pmInfoAttr)}</MK_PMINFO>`:''}<PMK_ID>${config.pmkIdVisual}</PMK_ID>`}<QRK_ID>${gd.key==='tester'?3:config.qrkId}</QRK_ID>${r.stampNo?`<MK_STEMPELNR>${escapeXml(r.stampNo)}</MK_STEMPELNR>`:''}</MERKMAL>`;
       });
     });
 
@@ -755,15 +1019,24 @@
   }
 
   function exportCsv() {
-    const lines = ['Tipus;Nr;Megnevezes;Nom;USG;OSG'].concat(parsedData.items.map(r => [r.isNote?'Megj':(r.isVariable?'Meros':'Attr'), r.charNo, r.cleanName, r.nom, r.usgDirect, r.osgDirect].join(';')));
-    downloadFile('Babtec_Plan.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+    const lines = ['Tipus;Kategoria;Nr;Megnevezes;Leiras;KepHivatkozas;StempelNr;Nom;USG;OSG;Egys;Minta;Gyakorisag']
+      .concat(parsedData.items.map(r => [
+        r.isNote ? 'Megj' : (r.isVariable ? 'Meros' : 'Attr'),
+        r.category, r.charNo,
+        `"${(r.cleanName || '').replace(/"/g, '""')}"`,
+        `"${(r.description || '').replace(/\r?\n/g, ' | ').replace(/"/g, '""')}"`,
+        r.imageRef || '', r.stampNo || '', r.nom, r.usgDirect, r.osgDirect, r.unit, r.sampleSize, r.freqVal
+      ].join(';')));
+    downloadFile(`${parsedData.meta.partNo || 'Babtec'}_Plan.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+    showToast('CSV exportálva!');
   }
 
   function exportDfq() {
     const rows = parsedData.items.filter(r => r.isVariable && !r.isNote);
     const out = [`K0100 ${rows.length}`, `K1001 ${parsedData.meta.partNo || '000000'}`];
     rows.forEach((r, i) => out.push(`K2001/${i+1} ${r.charNo}`, `K2002/${i+1} ${r.cleanName}`, `K2101/${i+1} ${r.nom}`, `K2110/${i+1} ${r.usgDirect}`, `K2111/${i+1} ${r.osgDirect}`));
-    downloadFile('Babtec_Plan.dfq', out.join('\r\n'), 'text/plain;charset=utf-8;');
+    downloadFile(`${parsedData.meta.partNo || 'Babtec'}_Plan.dfq`, out.join('\r\n'), 'text/plain;charset=utf-8;');
+    showToast('DFQ exportálva!');
   }
 
   function downloadFile(name, content, mime) {
